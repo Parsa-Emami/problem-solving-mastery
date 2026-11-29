@@ -39,16 +39,16 @@ h2 { font-size:clamp(1.55rem,3vw,2.2rem) }
 .scroll-track { pointer-events:none; position:fixed; z-index:4; height:2px; top:0; width:100% }
 .scroll-track div { height:100%; transform:scaleX(0); transform-origin:left center; background:#a389ff }
 main { padding-top:34px }
-.hero { position:relative; isolation:isolate; overflow:hidden; min-height:420px; display:flex; align-items:center; border:1px solid #423357; border-radius:24px; background:#1a112d; box-shadow:0 18px 80px #05040d5e,inset 0 1px 0 #4b3e60 }
+.hero { position:relative; isolation:isolate; overflow:hidden; min-height:432px; display:flex; align-items:center; border:1px solid #423357; border-radius:24px; background:#1a112d; box-shadow:0 18px 80px #05040d5e,inset 0 1px 0 #4b3e60 }
 .hero-surface,.hero-surface canvas,.hero-grid { position:absolute; inset:0; width:100%; height:100%; z-index:-2 }
 .hero-surface { background:radial-gradient(ellipse at 82% 42%,#7753c6 0,#442779 31%,#23143b 58%,#171023 90%) }
 .hero-surface::after { content:""; position:absolute; z-index:0; inset:0; background:linear-gradient(90deg,#191125 2%,#191126f5 28%,#19112670 53%,transparent 84%),linear-gradient(0deg,#18102571,transparent 40%) }
 .hero-grid { z-index:0; opacity:.45; background-image:linear-gradient(#dac1ff22 1px,transparent 1px),linear-gradient(90deg,#dac1ff22 1px,transparent 1px); background-size:39px 39px; mask-image:linear-gradient(90deg,transparent 36%,black) }
-.hero-copy { padding:3.4rem 3.8rem 3.65rem; max-width:670px }
+.hero-copy { padding:3rem 3.8rem 3.2rem; max-width:790px }
 .eyebrow { font:680 .77rem/1.35 var(--mono); letter-spacing:.13em; text-transform:uppercase; color:#b8aaff }
 .hero-eyebrow { display:flex; align-items:center; gap:.65rem; margin-bottom:1.1rem; color:#d0bfff }
 .status-dot { width:.45rem; height:.45rem; border-radius:50%; display:inline-block; flex:none; background:#ad95ff; box-shadow:0 0 .7rem #af90ffad }
-.hero h1 { font:760 clamp(3.2rem,6.3vw,5.9rem)/.96 var(--display); letter-spacing:-.078em }
+.hero h1 { font:760 clamp(3.2rem,5.75vw,5.4rem)/.96 var(--display); letter-spacing:-.078em }
 .hero h1 em { font-style:normal; color:#c0acff }
 .hero-note { margin-top:1.4rem; max-width:470px; color:#ddd4f1; font-size:1.025rem; line-height:1.55 }
 .hero-actions { display:flex; flex-wrap:wrap; gap:.7rem; margin-top:1.75rem }
@@ -172,7 +172,7 @@ dialog::backdrop { background:#08060dbd; backdrop-filter:blur(6px) }
   main { padding-top:1rem }
   .hero { min-height:390px; border-radius:17px }
   .hero-copy { padding:2.25rem 1.1rem 3.2rem }
-  .hero h1 { font-size:clamp(2.75rem,11.2vw,4.8rem) }
+  .hero h1 { font-size:clamp(2.55rem,10.6vw,4.45rem) }
   .hero-note { font-size:.96rem }
   .hero-surface::after { background:linear-gradient(90deg,#191126ed,#19112691 70%,#1911264a),linear-gradient(0deg,#18102580,transparent 40%) }
   .hero-coordinate { bottom:.8rem; right:.8rem }

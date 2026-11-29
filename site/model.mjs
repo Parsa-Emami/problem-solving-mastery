@@ -96,7 +96,7 @@ export function metrics(state, today) {
   const finalGate = state.gates[phases.at(-1).id];
   const panel = finalGate && [...new Set([finalGate.attempt,...finalGate.additional])].filter(id=>days.some(item=>item.id===id && item.phase===15));
   return {
-    total:required.length, completed, percent: Math.floor(100*completed/required.length), passed, streak,
+    total:required.length, completed, percent: Math.round(1000*completed/required.length)/10, passed, streak,
     baseline:gradedBaseline.length, baselineScore:gradedBaseline.length === baseline.length
       ? Math.round(gradedBaseline.reduce((total,item)=>total+score(state.attempts[item.id].rubric),0)/baseline.length) : null,
     independent: Object.values(state.attempts).filter(independent).length,

@@ -6,7 +6,7 @@ A build-free ES module app keeps the GitHub Pages deployment portable. `site/dat
 
 The UI uses original implementations of a silk-style WebGL shader, a cursor spotlight, and a scroll progress indicator, following these 21st.dev references. [Silk shader](https://preview.21st.dev/%40jakob.visintin.dev/components/background) · [Spotlight bento grid](https://news.21st.dev/%40my/components/bento-grid) · [Scroll progress](https://dev.21st.dev/%40skyleen77/components/scroll-progress)
 
-The shader pauses offscreen and while the tab is hidden. A static background is available without WebGL. Reduced-motion preferences disable animation and smooth movement.
+The shader pauses offscreen and while the tab is hidden. A Canvas 2D version runs when WebGL is unavailable, with a CSS gradient as the final fallback. Reduced-motion preferences disable animation and smooth movement.
 
 ## Release and deployment
 
