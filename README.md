@@ -2,11 +2,11 @@
 
 A 24-week training lab for independent problem solving, engineering judgment and technical interviews.
 
-[**Open Mastery Lab**](https://parsa-emami.github.io/problem-solving-mastery/) · [Roadmap](ROADMAP.md) · [Daily exercises](daily/) · [Progress and scoring](PROGRESS.md) · [Skill matrix](SKILL-MATRIX.md)
+[**Open Mastery Lab**](https://parsa-emami.github.io/problem-solving-mastery/) · [Practice library](https://parsa-emami.github.io/problem-solving-mastery/#practice) · [Roadmap](ROADMAP.md) · [Daily exercises](daily/) · [Progress and scoring](PROGRESS.md) · [Skill matrix](SKILL-MATRIX.md)
 
 ## Start the baseline
 
-1. Open the dashboard and select **Start baseline**, or read [the first exercise](daily/2026-11-29.md) in GitHub.
+1. Select **Start baseline** on the dashboard or [open the first exercise directly](https://parsa-emami.github.io/problem-solving-mastery/#exercise/PSM-00-Q01). You can also read [the first exercise](daily/2026-11-29.md) in GitHub.
 2. Spend 15 minutes on **PSM-00-Q01 · The last available seat**. Work independently and describe your reasoning without writing code.
 3. Record your elapsed time, assumptions, competing hypotheses and proposed evidence. Use the rubric after the attempt.
 4. Finish all 30 baseline prompts before treating the baseline average as your starting level.
@@ -21,7 +21,7 @@ A 24-week training lab for independent problem solving, engineering judgment and
 | 12 mock interview slots and a final blind panel | Comparison against original baseline artifacts |
 | 1, 3, 7, 14 and 30 days | Independent retrieval and retesting |
 
-The dashboard stores attempts and evidence notes in your browser. Its progress bar counts completed core sessions. Passing phase gates and determining a mastery level require additional evidence. Use export and import to carry your work between browsers. Share only artifacts you intend to publish.
+The dashboard stores drafts, attempts and review evidence in your browser. It displays independent baseline prompts and completed core sessions separately. Passing phase gates and determining a mastery level require additional evidence. Use export and import to carry your work between browsers. Share only artifacts you intend to publish.
 
 A calendar release publishes to `daily/` on the default branch at approximately **08:17 Asia/Tehran**. The dashboard also computes the current release locally if the scheduled workflow is delayed. The public release calendar and your personal place in the curriculum are independent. Start at the baseline whenever you join.
 
@@ -30,11 +30,17 @@ A calendar release publishes to `daily/` on the default branch at approximately 
 Use Node.js 24 and Python 3.11+.
 
 ```sh
-python3 -m http.server 8080 --directory site
+npm ci --ignore-scripts
+npm run build
+python3 -m http.server 8080 --directory dist
 # Open http://localhost:8080
-node --test
+npm test
 python3 -m unittest discover -s tests -p 'test_*.py'
 python3 benchmarks/join.py
+npx playwright install chromium
+npm run test:browser
 ```
 
-The daily publisher can be run with `node scripts/publish-daily.mjs --date YYYY-MM-DD`. Duplicate invocations preserve existing exercises. See [architecture and operations](docs/architecture.md) and [assessment formats](assessments/README.md).
+The daily publisher can be run with `node scripts/publish-daily.mjs --date YYYY-MM-DD`. Run `node scripts/publish-daily.mjs --catch-up` to restore missed dates. Existing exercises retain their content. See [architecture and operations](docs/architecture.md) and [assessment formats](assessments/README.md).
+
+See [production verification](docs/production-readiness.md) for the supported scope and release checks.

@@ -1,0 +1,58 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { cp,mkdtemp,readFile,rm,unlink,writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import test from 'node:test';
+
+const root = fileURLToPath(new URL('../',import.meta.url));
+
+test('catch-up repairs missing dates without overwriting archived exercises or moving the feed backward',async () => {
+  const scratch = await mkdtemp(join(tmpdir(),'mastery-release-'));
+  try {
+    await Promise.all(['site','scripts','daily'].map(name => cp(join(root,name),join(scratch,name),{recursive:true})));
+    const publish = (...args) => execFileSync(process.execPath,['scripts/publish-daily.mjs',...args],{cwd:scratch});
+    const first = join(scratch,'daily/2026-11-29.md');
+    const second = join(scratch,'daily/2026-11-30.md');
+    const third = join(scratch,'daily/2026-12-01.md');
+    const asText = path => readFile(path,'utf8');
+    await writeFile(first,'A retained first exercise.\n');
+    publish('--date','2026-12-01');
+    await unlink(second).catch(() => {});
+    publish('--catch-up','--date','2026-12-01');
+    assert.match(await asText(second),/PSM-00-Q06/);
+    assert.match(await asText(third),/PSM-00-Q11/);
+    assert.equal(await asText(first),'A retained first exercise.\n');
+    publish('--date','2026-11-29');
+    assert.equal(JSON.parse(await asText(join(scratch,'site/data/daily.json'))).date,'2026-12-01');
+  } finally {
+    await rm(scratch,{recursive:true,force:true});
+  }
+});
+
+test('the build produces a revision manifest and rotates asset paths when static content changes',async () => {
+  const scratch = await mkdtemp(join(tmpdir(),'mastery-build-'));
+  try {
+    await Promise.all(['site','scripts'].map(name => cp(join(root,name),join(scratch,name),{recursive:true})));
+    const revision = 'a'.repeat(40);
+    const build = () => execFileSync(process.execPath,['scripts/build-site.mjs'],{
+      cwd:scratch,env:{...process.env,MASTERY_RELEASE_SHA:revision},
+    });
+    const manifest = async () => JSON.parse(await readFile(join(scratch,'dist/release.json'),'utf8'));
+    build();
+    const first = await manifest();
+    assert.equal(first.revision,revision);
+    const output = join(scratch,'dist');
+    const index = await readFile(join(output,'index.html'),'utf8');
+    assert.ok(index.includes(first.assets+'/app.mjs'));
+    assert.ok(index.includes(first.assets+'/styles.css'));
+    assert.ok(await readFile(join(output,first.assets,'assets/manrope.woff2')));
+    assert.ok(await readFile(join(output,'data/daily.json')));
+    await writeFile(join(scratch,'site/styles.css'),'body { color: rebeccapurple }');
+    build();
+    assert.notEqual(first.assets,(await manifest()).assets);
+  } finally {
+    await rm(scratch,{recursive:true,force:true});
+  }
+});

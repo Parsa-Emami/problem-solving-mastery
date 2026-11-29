@@ -2,12 +2,16 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; img-src 'self' data:; font-src 'self'">
+  <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="A 24-week training lab for independent problem solving, engineering judgment and technical interviews.">
-  <meta name="theme-color" content="#0c0b15">
-  <title>Problem Solving Mastery · Training Lab</title>
-  <link rel="stylesheet" href="./styles.css?v=2">
-  <script type="module" src="./app.mjs?v=2"></script>
+  <meta name="theme-color" content="#0e0d16">
+  <meta property="og:title" content="Mastery Lab · Problem Solving Mastery">
+  <meta property="og:description" content="Practice with evidence. Follow a 24-week problem-solving curriculum, then measure what you can solve independently.">
+  <title>Mastery Lab · Problem Solving Mastery</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.mjs"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -15,71 +19,98 @@
   <header class="topbar">
     <div class="frame topbar-inner">
       <a href="#workspace" class="wordmark"><span class="mark" aria-hidden="true"><i></i></span><span>Mastery<span class="wordmark-light"> Lab</span></span></a>
-      <nav aria-label="Workspace" class="navigation">
+      <nav aria-label="Main" class="navigation">
         <a href="#workspace" data-view="workspace" aria-current="page">Workspace</a>
+        <a href="#practice" data-view="practice">Practice</a>
         <a href="#roadmap" data-view="roadmap">Roadmap</a>
         <a href="#progress" data-view="progress">Progress</a>
       </nav>
-      <a class="github-link" href="https://github.com/Parsa-Emami/problem-solving-mastery" data-repository><span class="github-icon" aria-hidden="true">⌘</span> GitHub</a>
+      <a class="github-link" href="https://github.com/Parsa-Emami/problem-solving-mastery" data-repository>GitHub <span aria-hidden="true">↗</span></a>
     </div>
   </header>
+
   <main class="frame" id="main" tabindex="-1">
-    <noscript><p class="notice">Enable JavaScript for the dashboard. The curriculum and daily exercises are also available as Markdown in the source repository.</p></noscript>
-    <div id="workspace" class="view">
+    <div id="app-fallback" class="notice">The interactive workspace requires a modern browser with JavaScript. You can read the <a href="https://github.com/Parsa-Emami/problem-solving-mastery/blob/main/ROADMAP.md">roadmap</a> and <a href="https://github.com/Parsa-Emami/problem-solving-mastery/tree/main/daily">daily archive</a> on GitHub.</div>
+    <p id="storage-alert" class="notice" hidden role="status"></p>
+
+    <div id="workspace" class="view" hidden>
       <section class="hero" aria-labelledby="hero-title">
         <div class="hero-surface" aria-hidden="true"><canvas id="shader"></canvas><div class="hero-grid"></div></div>
         <div class="hero-copy">
-          <p class="eyebrow hero-eyebrow"><span class="status-dot"></span> Deliberate practice program</p>
+          <p class="eyebrow hero-eyebrow"><span class="status-dot"></span><span id="hero-phase">Baseline assessment</span></p>
           <h1 id="hero-title">Problem Solving<br><em>Mastery.</em></h1>
-          <p class="hero-note">A 24-week program for solving unfamiliar problems with the reasoning, evidence and judgment of a senior engineer.</p>
-          <div class="hero-actions"><button class="button primary" id="start"><span id="start-label">Start baseline</span></button><a class="button secondary" href="#roadmap">Explore roadmap</a></div>
+          <p class="hero-note">Learn to solve unfamiliar problems with clear reasoning, reliable evidence and sound engineering judgment.</p>
+          <div class="hero-actions"><button class="button primary" id="start" type="button">Start baseline</button><a class="button secondary" href="#roadmap">Explore roadmap</a></div>
         </div>
-        <div class="hero-coordinate" aria-hidden="true"><span></span> THINK <i></i> BUILD <i></i> VERIFY</div>
+        <div class="hero-marker"><span></span> 24 weeks <i></i> 16 phases</div>
       </section>
 
       <section class="stats" aria-label="Training statistics">
-        <a class="card stat stat-wide" href="#progress" data-spot>
-          <div class="stat-label"><span class="stat-icon" aria-hidden="true">◉</span> Curriculum progress</div>
+        <div class="card stat stat-wide" data-spot>
+          <a class="stat-label" href="#progress"><span class="stat-icon" aria-hidden="true">◉</span> Curriculum progress</a>
           <div class="stat-result"><strong id="stat-percent">0%</strong><span id="stat-sessions">0 / 144 sessions</span></div>
-          <div class="bar" role="progressbar" aria-label="Curriculum progress" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" id="curriculum-bar"><span></span></div>
-        </a>
-        <a class="card stat" href="#roadmap" data-spot><div class="stat-label"><span class="stat-icon mint" aria-hidden="true">◇</span> Phase gates</div><div class="stat-result"><strong id="stat-phases">0<span> / 16</span></strong></div><span class="stat-footnote">Independent assessments</span></a>
-        <a class="card stat" href="#progress" data-spot><div class="stat-label"><span class="stat-icon peach" aria-hidden="true">◉</span> Current streak</div><div class="stat-result"><strong id="stat-streak">0<span> days</span></strong></div><span class="stat-footnote">Consecutive practice days</span></a>
+          <progress class="bar" id="curriculum-bar" value="0" max="144" aria-label="Completed curriculum sessions"></progress>
+        </div>
+        <a class="card stat" href="#roadmap" data-spot><div class="stat-label"><span class="stat-icon mint" aria-hidden="true">◇</span> Phase gates</div><div class="stat-result"><strong id="stat-phases">0<span> / 16</span></strong></div><span class="stat-footnote">Passed assessments</span></a>
+        <a class="card stat" href="#progress" data-spot><div class="stat-label"><span class="stat-icon peach" aria-hidden="true">◉</span> Practice streak</div><div class="stat-result"><strong id="stat-streak">0<span> days</span></strong></div><span class="stat-footnote">Consecutive practice days</span></a>
       </section>
 
       <section class="training" aria-labelledby="training-title">
-        <div class="section-heading"><div><p class="eyebrow">Practice</p><h2 id="training-title">Training desk</h2></div><p class="training-date" id="training-date"></p></div>
+        <div class="section-heading"><div><h2 id="training-title">Training desk</h2></div><time class="training-date" id="training-date"></time></div>
         <div class="desk">
           <article class="card desk-primary" data-spot>
-            <div class="card-top"><span class="pill"><span class="status-dot"></span> Next in your path</span><span class="muted mono" id="next-id">PSM-00</span></div>
-            <h3 id="next-title">The last available seat</h3><p id="next-description">Begin the baseline assessment with a 15-minute reasoning challenge.</p>
-            <div class="card-bottom"><span id="next-duration" class="muted"></span><button id="open-next" class="button secondary">Open exercise </button></div>
+            <div class="card-top"><span class="pill"><span class="status-dot"></span> Next in your path</span><span class="muted mono" id="next-id"></span></div>
+            <h3 id="next-title"></h3><p id="next-description"></p>
+            <div class="card-bottom"><span id="next-duration" class="muted"></span><button id="open-next" class="button secondary" type="button">Open exercise</button></div>
+            <div class="mini-track" id="baseline-strip"><span id="baseline-count"></span><progress id="baseline-bar" class="bar" max="30" value="0" aria-label="Independent baseline prompts"></progress></div>
           </article>
           <article class="card daily-card" data-spot>
             <div class="card-top"><span class="pill daily"><span class="status-dot"></span> Daily release</span><span class="muted mono" id="daily-id"></span></div>
-            <h3 id="daily-title">First diagnostic</h3><p id="daily-description"></p>
-            <div class="card-bottom"><a id="daily-archive" class="text-button" hidden>GitHub archive</a><button id="open-daily" class="text-button">View release </button></div>
+            <h3 id="daily-title"></h3><p id="daily-description"></p>
+            <div class="card-bottom"><a id="daily-archive" class="text-button" hidden>GitHub archive</a><button id="open-daily" class="button secondary" type="button">View release</button></div>
+            <div class="mini-track"><a href="#reviews" class="text-button" id="review-shortcut">Review queue</a><span class="muted" id="feed-status"></span></div>
           </article>
         </div>
       </section>
     </div>
-    <section class="view alternate" id="roadmap" hidden aria-labelledby="roadmap-title">
-      <div class="page-heading"><p class="eyebrow">Curriculum</p><h1 id="roadmap-title">The roadmap<span>.</span></h1><p>Six practice sessions each week. Sixteen phases with gates that verify independent work.</p></div>
-      <div class="roadmap-layout"><div id="phase-list" class="phase-list"></div><aside class="card roadmap-aside"><h2>Practice protocol</h2><ol id="protocol"></ol><h2>Session structure</h2><dl id="session-plan"></dl><h2>Reference banks</h2><div id="source-banks"></div></aside></div>
-    </section>
-    <section class="view alternate" id="progress" hidden aria-labelledby="progress-title">
-      <div class="page-heading"><p class="eyebrow">Learning record</p><h1 id="progress-title">Your progress<span>.</span></h1><p>Score your work against evidence. Track independent attempts, phase gates and retrieval practice.</p></div>
-      <div class="progress-grid">
-        <article class="card progress-card"><h2>Baseline profile</h2><p id="baseline-profile"></p><div id="baseline-breakdown"></div><button class="button secondary" id="open-baseline">Open baseline</button></article>
-        <article class="card progress-card"><h2>Mastery assessment</h2><p id="mastery-profile"></p><div id="level-scale"></div></article>
-        <article class="card progress-card"><h2>Review queue</h2><p>Independent retests at 1, 3, 7, 14 and 30 days.</p><div id="review-list"></div></article>
-        <article class="card progress-card"><h2>Practice history</h2><p id="history-summary"></p><div id="history-list"></div></article>
-        <article class="card progress-card full"><h2>Portable progress</h2><p>Attempts and notes are stored in this browser. Export a backup to take them to another browser.</p><div class="utility-actions"><button class="button secondary" id="export">Export progress</button><button class="button secondary" id="import">Import progress</button><input id="import-file" type="file" accept="application/json,.json" hidden></div><p id="backup-status" role="status"></p></article>
+
+    <section class="view alternate" id="practice" hidden aria-labelledby="practice-title">
+      <div class="page-heading"><h1 id="practice-title">Practice<span>.</span></h1><p>Find a diagnostic prompt, training session or assessment. Filter by week, type or your progress.</p></div>
+      <div class="card library-controls">
+        <label class="search-field">Search exercises<input id="practice-search" type="search" maxlength="120" placeholder="Try booking, BFS or PSM-00-Q01"></label>
+        <label>Phase<select id="practice-phase"><option value="all">All phases</option></select></label>
+        <label>Week<select id="practice-week"><option value="all">All weeks</option></select></label>
+        <label>Exercise type<select id="practice-kind"><option value="all">All types</option><option value="baseline">Baseline prompts</option><option value="core">Core training</option><option value="weekly">Weekly reviews</option><option value="monthly">Monthly assessments</option><option value="interview">Mock interviews</option><option value="recovery">Recovery</option></select></label>
+        <label>Status<select id="practice-status"><option value="all">Any status</option><option value="todo">To do</option><option value="draft">Draft</option><option value="complete">Complete</option></select></label>
+      </div>
+      <div class="library-meta"><p id="practice-count" role="status"></p><button id="reset-filters" class="text-button" type="button">Clear filters</button></div>
+      <ul id="practice-results" class="exercise-list"></ul>
+      <div id="practice-pagination" class="pagination" hidden>
+        <button class="button secondary" id="previous-page" type="button">Previous</button><span id="practice-page" aria-live="polite"></span><button class="button secondary" id="next-page" type="button">Next</button>
       </div>
     </section>
-    <p id="storage-alert" class="notice" hidden role="status"></p>
+
+    <section class="view alternate" id="roadmap" hidden aria-labelledby="roadmap-title">
+      <div class="page-heading"><h1 id="roadmap-title">The roadmap<span>.</span></h1><p>Six practice sessions each week. Sixteen phases with assessments that test independent work.</p></div>
+      <div class="roadmap-layout">
+        <ol id="phase-list" class="phase-list"></ol>
+        <aside class="card roadmap-aside"><h2>Practice protocol</h2><ol id="protocol"></ol><h2>90-minute session</h2><dl id="session-plan"></dl><h2>Reference banks</h2><div id="source-banks"></div><h2>Skill matrix</h2><p><a class="reference-link" href="https://github.com/Parsa-Emami/problem-solving-mastery/blob/main/SKILL-MATRIX.md">Competency targets and pattern quotas</a></p></aside>
+      </div>
+    </section>
+
+    <section class="view alternate" id="progress" hidden aria-labelledby="progress-title">
+      <div class="page-heading"><h1 id="progress-title">Your progress<span>.</span></h1><p>Track the work you completed, the evidence you recorded and the skills due for another pass.</p></div>
+      <div class="progress-grid">
+        <article class="card progress-card"><h2>Baseline profile</h2><p id="baseline-profile"></p><div id="baseline-breakdown"></div><button class="button secondary" id="open-baseline" type="button">Browse baseline prompts</button></article>
+        <article class="card progress-card"><h2>Mastery assessment</h2><p id="mastery-profile"></p><div id="level-scale"></div></article>
+        <article class="card progress-card" id="review-card" tabindex="-1"><h2>Review queue</h2><p>Independent retests at 1, 3, 7, 14 and 30 days.</p><div id="review-list"></div></article>
+        <article class="card progress-card"><h2>Practice history</h2><p id="history-summary"></p><div id="history-list"></div><button id="browse-history" class="button secondary" type="button">See all completed exercises</button></article>
+        <article class="card progress-card full"><h2>Portable progress</h2><p>Attempts, drafts and notes are stored in this browser. Download a JSON backup to keep a separate copy or move it to another device.</p><div class="utility-actions"><button class="button secondary" id="export" type="button">Export progress</button><button class="button secondary" id="import" type="button">Import progress</button><input id="import-file" type="file" accept="application/json,.json" hidden></div><p id="backup-status" role="status"></p></article>
+      </div>
+    </section>
   </main>
-  <footer class="frame footer"><a class="wordmark" href="#workspace"><span class="mark" aria-hidden="true"><i></i></span><span>Mastery Lab</span></a><span>Problem Solving Mastery</span><a href="#roadmap">Curriculum</a></footer>
+
+  <footer class="frame footer"><a class="wordmark" href="#workspace"><span class="mark" aria-hidden="true"><i></i></span><span>Mastery Lab</span></a><span>Problem Solving Mastery</span><a href="https://github.com/Parsa-Emami/problem-solving-mastery/issues">Report an issue</a></footer>
   <dialog id="dialog" aria-labelledby="dialog-title"><div class="dialog-head"><h2 id="dialog-title"></h2><button class="button close-button" id="close" type="button" aria-label="Close dialog">×</button></div><div id="dialog-body"></div></dialog>
   <div id="toast" class="toast" role="status" hidden></div>
 </body>

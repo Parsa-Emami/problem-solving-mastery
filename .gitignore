@@ -2,3 +2,7 @@ __pycache__/
 *.py[cod]
 mastery-progress-*.json
 .DS_Store
+node_modules/
+dist/
+test-results/
+playwright-report/

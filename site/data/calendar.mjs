@@ -17,8 +17,12 @@ export function addDays(day, count) {
   return new Date(Date.parse(day) + count * 86_400_000).toISOString().slice(0,10);
 }
 
+export function isDate(date) {
+  return typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(Date.parse(date)) && addDays(date,0) === date;
+}
+
 export function releaseFor(date) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date)) || addDays(date,0) !== date) throw Error('Use a valid YYYY-MM-DD date.');
+  if (!isDate(date)) throw Error('Use a valid YYYY-MM-DD date.');
   const offset = daysBetween(releaseStart, date);
   if (offset < 0) return null;
   const day = days[offset];

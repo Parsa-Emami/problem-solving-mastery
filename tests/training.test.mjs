@@ -4,7 +4,7 @@ import { baseline } from '../site/data/baseline.mjs';
 import { days } from '../site/data/practice.mjs';
 import { addDays, localDate, releaseFor, releaseStart } from '../site/data/calendar.mjs';
 import { patternTargets, phases, rubric } from '../site/data/curriculum.mjs';
-import { dueReviews, emptyState, gateStatus, mergeState, metrics, rank, readState, score } from '../site/model.mjs';
+import { activeDraft, dueReviews, effectiveHelp, emptyState, exerciseComplete, gateStatus, mergeState, metrics, nextExercise, rank, readState, score } from '../site/model.mjs';
 
 const attempt = (help='none', date='2026-11-29')=>({
   date,updatedAt:1,minutes:15,rubric:rubric.map(([,max])=>max),help,accepted:true,completed:true,notes:'Independent evidence',
@@ -79,4 +79,43 @@ test('review queue advances one interval at a time and backups preserve verified
   assert.equal(dueReviews(merged,third)[0].offset,3);
   assert.deepEqual(merged.reviews[first],[1]);
   assert.throws(()=>readState({version:9}));
+});
+
+test('baseline recommendations require prompt evidence before crediting a diagnostic session',() => {
+  const state = emptyState();
+  const first = days[0];
+  state.attempts[first.id] = attempt();
+  assert.equal(exerciseComplete(state,first),false);
+  assert.equal(metrics(state,releaseStart).completed,0);
+  assert.equal(nextExercise(state).id,baseline[0].id);
+  first.questions.forEach(id => { state.attempts[id] = attempt(); });
+  assert.equal(exerciseComplete(state,first),true);
+  assert.equal(metrics(state,releaseStart).completed,1);
+  assert.equal(nextExercise(state).id,baseline[5].id);
+});
+
+test('v1 backups still load, shown hints are retained and cleared drafts stay cleared on merge',() => {
+  const item = days[8].id;
+  const state = readState({version:1,attempts:{[item]:{...attempt(),revealed:2}},gates:{},reviews:{}});
+  assert.equal(state.attempts[item].help,'hint2');
+  assert.equal(effectiveHelp('solution',2),'solution');
+  const previous = readState({...state,drafts:{[item]:{updatedAt:2,notes:'Long prior note'}}});
+  const current = readState({...state,drafts:{[item]:{updatedAt:3,cleared:true}}});
+  assert.equal(activeDraft(mergeState(current,previous),item),null);
+  assert.throws(() => readState({...state,attempts:[]}));
+});
+
+test('a missed or unsuccessful review stays schedulable across tabs and never advances twice in one day',() => {
+  const first = baseline[0].id;
+  const state = emptyState();
+  state.attempts[first] = attempt();
+  const delayed = readState({...state,reviewEntries:{[first]:{1:{
+    date:'2026-12-04',result:'again',notes:'The invariant still failed under load.',updatedAt:2,
+  }}}});
+  const merged = mergeState(state,delayed);
+  assert.equal(dueReviews(merged,'2026-12-04').length,0);
+  assert.equal(dueReviews(merged,'2026-12-05')[0].offset,1);
+  merged.reviewEntries[first][1].result = 'recalled';
+  assert.equal(dueReviews(merged,'2026-12-04').length,0);
+  assert.equal(dueReviews(merged,'2026-12-05')[0].offset,3);
 });

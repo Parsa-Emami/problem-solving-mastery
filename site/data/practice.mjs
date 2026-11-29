@@ -22,7 +22,7 @@ const weeks = [
 'Induction and contradiction|Prove a tree with n vertices has n−1 edges, then prove why adding an edge introduces a cycle.|Two formal arguments and the connectedness assumption.',
 'Modulo and recurrence|Choose a day-of-week representation and derive the runtime of a divide by three recurrence with linear merge cost.|Proof of wraparound behavior and a justified asymptotic bound.',
 'Pigeonhole and Boolean algebra|Simplify (A∧B)∨(A∧¬B) and prove a collision in a finite dispatch pool using a different argument.|Truth table, algebra and an independent pigeonhole proof.',
-'Week 3 gate|Prove correctness of a repeated pair cancellation procedure. Give a counterexample when an input assumption is dropped.|Unseen proof, smallest counterexample and acceptance evidence.']],
+'Week 3 gate|Given a finite string of lowercase letters, repeatedly delete adjacent equal pairs. Prove that every valid deletion order produces the same reduced result. Then assess a rule that also lets you delete adjacent distinct pairs.|Unseen proof, smallest counterexample and acceptance evidence.']],
 [3,'Modeling computation','Specify state, transitions, invalid inputs and independently checkable acceptance criteria.',[
 'Domain states|Model a trial subscription with activation, expiration, pause and renewal. Define ordering when two events share a timestamp.|Transition table plus valid and invalid traces.',
 'From text to specification|Turn a CSV import brief into a contract for duplicates, malformed rows and partial failures.|Input/output examples, idempotency rule and a reference oracle.',
@@ -50,14 +50,14 @@ const weeks = [
 'Prefix sum|Answer up to 100,000 half-open range queries and count signed ranges with a fixed sum.|Compare running sum, direct query and prefix frequency arithmetic.',
 'Hashing|Join two streams by normalized identifier, using the earliest record on ties.|State normalization, tie order and an alternative for limited memory.',
 'Monotonic search|Find minimum feasible batch capacity assuming arrivals must keep order and fit d buckets.|Define the feasibility predicate and prove monotonicity.',
-'Week 7 gate|Compare a pointer solution with prefix frequencies on a signed range task.|A counterexample to the wrong assumption and two independently verified approaches.']],
+'Week 7 gate|Count non-empty contiguous ranges summing to k in an array of up to 100,000 signed integers. Compare an exhaustive reference and a prefix-frequency implementation. Test [-1, 2, -1, 1] with k = 1 and explain why a positive-only window invariant can fail.|A counterexample to the wrong assumption and two independently verified approaches.']],
 [5,'Recursive and greedy patterns','Make the search space explicit before applying pruning or a greedy choice.',[
 'Fast and slow|For a deterministic next-index map, detect a cycle and find its entry and length.|Trace disconnected states and a self-loop; bound pointer traversals.',
 'Recursion|Flatten a nested labeled record stream while preserving depth and left-to-right order.|A depth stress case and an iterative equivalent.',
 'Backtracking|Find all ways to schedule five labeled tasks with prerequisites and two resource conflicts.|A correct pruning rule and agreement with exhaustive enumeration.',
 'Greedy exchange|Select the maximum number of non-overlapping half-open appointments.|Exchange argument and counterexample to earliest start.',
 'Monotonic stack|For each item report its nearest strictly greater successor; handle duplicate values.|Stack invariant, amortized analysis and an equal-values test.',
-'Week 8 gate|Find a minimum-cost valid allocation in a tiny instance where obvious greedy choices fail.|Search tree, bounds, a witness and a monthly comparison.']],
+'Week 8 gate|Assign jobs A, B and C to different workers. Costs for workers X, Y and Z respectively are A = [1, 2, 8], B = [1, 9, 8], C = [6, 1, 4]. Find the minimum-cost assignment and show how you would handle an unavailable worker.|Search tree, bounds, a witness and a monthly comparison.']],
 [5,'Graph and priority patterns','Model dependencies, frontiers and eligibility explicitly.',[
 'BFS|Route support tickets across unit-cost handoffs, including multiple starting teams.|Recover a path and test cycles, disconnected targets and ties.',
 'DFS|Find bridges in a small undirected multigraph.|State parent edge handling and compare with a removal oracle.',
@@ -92,14 +92,14 @@ const weeks = [
 'Deadlock map|Workers A, B and C each hold one ordinary in-process lock while waiting for another.|Build the wait-for graph, diagnose the cycle, and test a global acquisition order.',
 'Slow requests|p95 increased after fetching nested customer orders. Trace a fixture with 30 customers and 20 orders each.|Identify query-count evidence; compare batch fetch correctness and count.',
 'Failures only in CI|A test passes locally and fails 1% of the time after dependency cache restore.|Construct environment and scheduling hypotheses and order tests by evidence gain.',
-'Week 13 gate|Find a fault in a synthetic cache invalidation timeline with warm reads and out-of-order messages.|Minimal reproducer, falsified alternatives, cause and regression test.']],
+'Week 13 gate|At 12:00 a synthetic product cache holds version 7. The database commits version 8 at 12:01 and version 9 at 12:02. A consumer applies the version 9 refresh at 12:03, then applies the delayed version 8 refresh at 12:04. A warm read returns version 8 while a cache-bypassing read returns version 9. Explain why cache staleness persisted and how to distinguish event ordering from a database replica lag.|Minimal reproducer, falsified alternatives, cause and regression test.']],
 [8,'Root cause analysis','Separate direct impact, trigger, failed safeguards and contributing conditions.',[
 'Timeline before narrative|A synthetic checkout outage overlaps an unrelated deployment and a slow database migration.|Build a timeline with sources, clock confidence and unknowns.',
 'Five Whys with evidence|Reports disappeared after a schema migration despite a passing release checklist.|Identify the missing invariant and justify each link with confirmable evidence.',
 'Fishbone and fault tree|An importer silently drops some accepted rows in two regions.|Create tools, people, data and process branches, and label necessary conditions.',
 'Bisect a regression|Given 128 ordered fixture builds and one flaky test, isolate the first confirmed regression.|Quantify uncertainty and define a classification strategy for the midpoint.',
 'Corruption response|A fictional inventory shows negative counts after retries and replay.|Propose preservation, deterministic classification, repair validation and control monitoring.',
-'Week 14 gate|Write a blameless postmortem for a mock incident involving a full queue and repeated retries.|Adding an owner, verification date and measurable acceptance per action.']],
+'Week 14 gate|At 09:00 a fictional billing queue grows from 120 to 2,000 jobs during a slowdown. At 09:03 workers retry every timed-out job with no cooldown. At 09:08 the intake cap rejects requests. Retry budgets are reduced at 09:12, the consumer pool recovers at 09:18, and queue age normalizes at 09:29. Write a blameless postmortem and identify which causal claims still need verification.|Include an owner, verification date and measurable acceptance criterion for each action.']],
 [9,'Optimization engineering','Measure an unchanged baseline and include correctness checks alongside speedup claims.',[
 'Build a baseline|Profile a Python join over synthetic rows with 1,000, 10,000 and 100,000 items.|Control dataset and environment, report repeated medians and preserve output.',
 'SQL index choice|Using SQLite, compare query plans for a synthetic multi-column events filter.|Show plan shape, timings and write/space trade-offs on the same fixture.',
@@ -141,7 +141,7 @@ const weeks = [
 'Decision trees|An unusual failure appears twice a month. Compare waiting, measuring and immediate mitigation.|Show expected cost, uncertainty and whether more evidence is worth acquiring.',
 'Inversion workshop|Design a migration so it fails as predictably as possible on paper, then invert the list into controls.|Prioritize preventions by consequence and validate one with a dry run.',
 'Probabilistic judgement|Estimate whether a rehearsal defect predicts rollout failure with weak prior evidence.|Show prior, sensitivity and what evidence would change your conclusion.',
-'Week 20 gate|Recommend a capacity purchase or request more evidence under uncertain demand.|Reasoning memo, uncertainty interval, reversible choice and monthly review.']],
+'Week 20 gate|Current capacity is 80 jobs per minute. Forecast demand is 65 with probability 0.6, 95 with probability 0.3, and 130 with probability 0.1. A six-month expansion costs 25,000 units. A one-week measurement costs 2,000 and could change your forecast. Recommend a decision, declare a penalty model for unmet load and show when your choice changes.|Reasoning memo, uncertainty interval, reversible choice and monthly review.']],
 [14,'Interview studio I','Narrate decisions, state testable invariants and handle a mid-interview change.',[
 'Coding mock: racing checkpoints|Two delivery routes have timed checkpoints. Find the nearest pair within a tolerance.|Record a 35-minute attempt with tie rules, complexity, tests and verbal narration.',
 'Coding mock: dependency windows|Choose a valid order under prerequisites and per-job deadlines in a small instance.|Compare exact and heuristic approaches and identify when the heuristic fails.',
