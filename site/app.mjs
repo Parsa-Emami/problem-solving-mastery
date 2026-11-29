@@ -2,8 +2,8 @@ import { baseline } from './data/baseline.mjs';
 import { levels, phases, protocol, rubric, session } from './data/curriculum.mjs';
 import { days, supplemental } from './data/practice.mjs';
 import { localDate, releaseFor } from './data/calendar.mjs';
-import { dueReviews, emptyState, gateStatus, mergeState, metrics, rank, readState, score, storageKey } from './model.mjs';
-import { mountMotion, mountShader } from './shader.mjs';
+import { dueReviews, emptyState, gateStatus, mergeState, metrics, rank, readState, score, storageKey } from './model.mjs?v=2';
+import { mountMotion, mountShader } from './shader.mjs?v=2';
 
 const $ = selector => document.querySelector(selector);
 const viewNames = ['workspace','roadmap','progress'];
