@@ -1,0 +1,4 @@
+__pycache__/
+*.py[cod]
+mastery-progress-*.json
+.DS_Store
