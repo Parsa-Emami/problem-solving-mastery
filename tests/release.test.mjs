@@ -13,19 +13,26 @@ test('catch-up repairs missing dates without overwriting archived exercises or m
   try {
     await Promise.all(['site','scripts','daily'].map(name => cp(join(root,name),join(scratch,name),{recursive:true})));
     const publish = (...args) => execFileSync(process.execPath,['scripts/publish-daily.mjs',...args],{cwd:scratch});
+    const feed = join(scratch,'site/data/daily.json');
+    await Promise.all([
+      unlink(feed),
+      rm(join(scratch,'daily'),{recursive:true,force:true}),
+    ]);
+    publish('--date','2026-11-29');
     const first = join(scratch,'daily/2026-11-29.md');
     const second = join(scratch,'daily/2026-11-30.md');
     const third = join(scratch,'daily/2026-12-01.md');
     const asText = path => readFile(path,'utf8');
     await writeFile(first,'A retained first exercise.\n');
     publish('--date','2026-12-01');
-    await unlink(second).catch(() => {});
+    publish('--date','2026-11-30');
+    await unlink(second);
     publish('--catch-up','--date','2026-12-01');
     assert.match(await asText(second),/PSM-00-Q06/);
     assert.match(await asText(third),/PSM-00-Q11/);
     assert.equal(await asText(first),'A retained first exercise.\n');
     publish('--date','2026-11-29');
-    assert.equal(JSON.parse(await asText(join(scratch,'site/data/daily.json'))).date,'2026-12-01');
+    assert.equal(JSON.parse(await asText(feed)).date,'2026-12-01');
   } finally {
     await rm(scratch,{recursive:true,force:true});
   }
