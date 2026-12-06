@@ -7,6 +7,10 @@ import { createProgressStore } from './browser-store.mjs';
 import { dueReviews,exerciseStatus,getExercise,mergeState,metrics,nextExercise,rank,readState,score,gateStatus } from './model.mjs';
 import { mountMotion,mountShader } from './shader.mjs';
 import { createWorkbench } from './workbench.mjs';
+import { contentVersion,trackId } from './data/principal/catalog.mjs';
+import { exerciseById } from './data/principal/index.mjs';
+import { createPrincipalWorkbench } from './principal-workbench.mjs';
+import { createPrincipalViews } from './principal-views.mjs';
 
 const views = ['workspace','practice','roadmap','progress'];
 const dialog = $('#dialog');
@@ -19,6 +23,7 @@ const progressNames = {todo:'To do',draft:'Draft',complete:'Complete'};
 
 let page = 0;
 let view;
+let trackOverride;
 let next;
 let today;
 let daily;
@@ -49,10 +54,16 @@ const workbench = createWorkbench(store,notify,() => {
   render();
 });
 
+const principalWorkbench = createPrincipalWorkbench(store,workbench,notify,id => workbench.openExercise(getExercise(id)));
+const principalViews = createPrincipalViews(principalWorkbench);
+const activeTrack = () => trackOverride ?? store.value.principal.settings.track;
+
 function showRoute() {
   const hash = location.hash.slice(1);
-  const item = hash.startsWith('exercise/') ? getExercise(hash.slice(9)) : null;
-  const target = item ? 'practice' : hash === 'reviews' ? 'progress' : views.includes(hash) ? hash : 'workspace';
+  const id = hash.startsWith('exercise/') ? hash.slice(9) : '';
+  const item = id ? exerciseById.get(id) ?? getExercise(id) : null;
+  if (item) trackOverride = item.track ?? 'mastery-24';
+  const target = item ? 'practice' : hash === 'reviews' ? 'progress' : views.includes(hash) ? hash : hash === 'main' && view || 'workspace';
   const changed = view !== target;
   view = target;
   for (const name of views) {
@@ -68,8 +79,9 @@ function showRoute() {
     window.scrollTo({top:0,behavior:'instant'});
   }
   render();
-  if (hash === 'reviews') $('#review-card').focus();
-  if (item) workbench.openExercise(item);
+  if (hash === 'reviews') $(activeTrack() === trackId ? '#principal-review-card' : '#review-card').focus();
+  if (item?.track === trackId) principalWorkbench.open(item);
+  else if (item) workbench.openExercise(item);
   else if (hash.startsWith('exercise/')) notify('That exercise is unavailable. Find an exercise in Practice.');
 }
 
@@ -77,6 +89,19 @@ function render() {
   today = localDate();
   daily = releaseFor(today);
   const state = store.value;
+  const principal = activeTrack() === trackId;
+  $('#training-track').value = activeTrack();
+  $('#training-budget').value = state.principal.settings.budget;
+  $('#budget-control').hidden = !principal;
+  const panel = $('#'+view);
+  panel.querySelector('[data-legacy]').hidden = principal;
+  const target = $('#principal-'+view);
+  target.hidden = !principal;
+  if (view !== 'workspace') panel.setAttribute('aria-labelledby',principal ? 'principal-'+view+'-title' : view+'-title');
+  if (principal) {
+    principalViews.draw(view,target,state.principal,today);
+    return;
+  }
   if (view === 'workspace') drawDashboard(state,metrics(state,today));
   if (view === 'practice') drawLibrary(state);
   if (view === 'roadmap') drawRoadmap(state);
@@ -330,8 +355,31 @@ window.addEventListener('hashchange',showRoute);
 window.addEventListener('focus',refreshDate);
 document.addEventListener('visibilitychange',refreshDate);
 setInterval(refreshDate,60_000);
-$('#export').addEventListener('click',() => {
-  const url = URL.createObjectURL(new Blob([JSON.stringify(store.value,null,2)],{type:'application/json'}));
+$('#training-track').addEventListener('change',async event => {
+  const track = event.target.value;
+  trackOverride = null;
+  await store.commit(state => {
+    const current = state.principal.settings;
+    state.principal.settings = {...current,track,start:current.start || (track === trackId ? localDate() : ''),updatedAt:Date.now()};
+  });
+});
+$('#training-budget').addEventListener('change',async event => {
+  const budget = Number(event.target.value);
+  await store.commit(state => {
+    state.principal.settings = {...state.principal.settings,budget,updatedAt:Date.now()};
+  });
+});
+
+async function checksum(value) {
+  const bytes = new TextEncoder().encode(JSON.stringify(value));
+  const result = await crypto.subtle.digest('SHA-256',bytes);
+  return Array.from(new Uint8Array(result),byte => byte.toString(16).padStart(2,'0')).join('');
+}
+
+$('#export').addEventListener('click',async () => {
+  const backup = {...store.value,schemaVersion:2,contentVersion,exportedAt:new Date().toISOString()};
+  backup.checksum = await checksum(backup);
+  const url = URL.createObjectURL(new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}));
   const file = link('',url);
   file.download = 'mastery-progress-'+today+'.json';
   file.click();
@@ -345,16 +393,46 @@ $('#import-file').addEventListener('change',async event => {
   if (!file) return;
   try {
     if (file.size > 8_000_000) throw Error('Backup exceeds the 8 MB import limit.');
-    const incoming = readState(JSON.parse(await file.text()));
-    const saved = await store.commit(state => mergeState(state,incoming));
-    $('#backup-status').textContent = saved ? 'Backup merged into your progress.' : 'Backup restored in this tab. Local saving is blocked.';
-  } catch {
-    $('#backup-status').textContent = 'Choose a valid Mastery Lab JSON backup under 8 MB.';
+    const {checksum:expected,...raw} = JSON.parse(await file.text());
+    if (expected !== undefined && (typeof expected !== 'string' || await checksum(raw) !== expected)) {
+      throw Error('The backup checksum does not match.');
+    }
+    if (raw.schemaVersion !== undefined && raw.schemaVersion !== raw.version) throw Error('Unknown backup schema.');
+    const incoming = readState(raw);
+    const primary = store.value;
+    const collections = [
+      ['24-week attempts',primary.attempts,incoming.attempts],
+      ['Principal attempts',primary.principal.attempts,incoming.principal.attempts],
+      ['Principal reviews',primary.principal.reviews,incoming.principal.reviews],
+      ['Artifacts',primary.principal.artifacts,incoming.principal.artifacts],
+      ['Decisions',primary.principal.decisions,incoming.principal.decisions],
+    ];
+    const preview = workbench.show('Preview backup merge','Portable progress');
+    preview.append(el('p','Backup schema '+raw.version+(raw.exportedAt ? ' · '+String(raw.exportedAt).slice(0,28) : '')));
+    const differences = el('ul','','principal-list');
+    for (const [label,current,backup] of collections) {
+      const ids = Object.keys(backup);
+      const fresh = ids.filter(id => !Object.hasOwn(current,id)).length;
+      differences.append(el('li',label+' · '+fresh+' new · '+(ids.length-fresh)+' existing'));
+    }
+    preview.append(differences,el('p','Existing records with matching IDs keep their latest version. Settings, notes and drafts can also be updated.','muted'));
+    preview.append(button('Merge backup',async event => {
+      event.currentTarget.disabled = true;
+      const saved = await store.commit(state => mergeState(state,incoming));
+      workbench.dismiss();
+      $('#backup-status').textContent = saved ? 'Backup merged into your progress.' : 'Backup restored in this tab. Local saving is blocked.';
+    },'button primary'));
+    preview.append(button('Cancel merge',workbench.dismiss));
+  } catch (error) {
+    $('#backup-status').textContent = error instanceof SyntaxError
+      ? 'Choose a valid Mastery Lab JSON backup under 8 MB.'
+      : String(error.message).slice(0,180);
   }
 });
 prepare();
 showRoute();
 $('#app-fallback').hidden = true;
+$('#track-controls').hidden = false;
 mountMotion();
 mountShader($('#shader'));
 updateRelease();

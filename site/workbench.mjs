@@ -24,6 +24,7 @@ export function createWorkbench(store,notify,onClose) {
 
   function show(title,kicker) {
     cleanUp();
+    cleanUp = () => {};
     if (!dialog.open) trigger = document.activeElement;
     $('#dialog-title').textContent = title;
     body.replaceChildren(el('p',kicker,'eyebrow'));
@@ -325,10 +326,10 @@ export function createWorkbench(store,notify,onClose) {
     cleanUp = () => {};
   }
 
-  return {openExercise,openGate,dismiss};
+  return {openExercise,openGate,dismiss,show,setCleanup:callback => { cleanUp = callback; }};
 }
 
-function mountTimer(item,review) {
+export function mountTimer(item,review) {
   const initial = item.minutes * 60_000;
   const key = 'mastery.timer.'+item.id+(review ? '.review'+review.offset : '');
   let ticker;
