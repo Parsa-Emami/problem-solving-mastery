@@ -25,3 +25,7 @@ PR0 makes the test own its starting feed and archive. It exercises initial creat
 ## Sprint scope
 
 The existing curriculum is the regression baseline. Principal 90 adds an independent schedule and evidence model inside the same four views. Use stable IDs, dependencies between milestones, actual artifacts, delayed retests and reviewed decisions. Keep local labs synthetic and keep browser code execution out of the curriculum. The proposed track measures readiness practice and evidence quality for an individual learner.
+
+## Pages retry follow-up
+
+The [6 December scheduled run](https://github.com/Parsa-Emami/problem-solving-mastery/actions/runs/47658029830) passed the application tests and reached Pages. GitHub accepted the initial deployment request and returned a generic deployment failure. Retrying failed jobs exposed a separate reproducible naming problem. The same run contained two artifacts named `github-pages`. The current public manifest already identified the verified source for that scheduled run. The Pages follow-up checks the served manifest and assets before redeploying an identical revision, and binds upload and deployment to an attempt-specific artifact name when a new release is required.

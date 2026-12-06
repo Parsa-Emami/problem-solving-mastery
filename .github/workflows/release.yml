@@ -78,7 +78,7 @@ jobs:
     timeout-minutes: 10
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
     permissions:
       contents: read
       pages: write
@@ -91,16 +91,32 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '24'
+      - name: Check whether this exact release is already live
+        id: live
+        env:
+          PAGE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+          RELEASE_SHA: ${{ needs.publish.outputs.sha }}
+        run: |
+          if node scripts/verify-live.mjs "$PAGE_URL" "$RELEASE_SHA" --once; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: Build versioned site assets
+        if: steps.live.outputs.current != 'true'
         env:
           MASTERY_RELEASE_SHA: ${{ needs.publish.outputs.sha }}
         run: node scripts/build-site.mjs
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
+        if: steps.live.outputs.current != 'true'
         with:
+          name: github-pages-${{ github.run_attempt }}
           path: dist
       - uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+        if: steps.live.outputs.current != 'true'
         id: deployment
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
       - name: Verify the public release
+        if: steps.live.outputs.current != 'true'
         env:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
           RELEASE_SHA: ${{ needs.publish.outputs.sha }}
