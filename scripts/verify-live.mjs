@@ -1,10 +1,13 @@
-const [address,revision] = process.argv.slice(2);
-if (!address || !/^[0-9a-f]{40}$/.test(revision ?? '')) throw Error('Usage: verify-live.mjs <pages-url> <git-revision>');
+const [address,revision,mode] = process.argv.slice(2);
+if (!address || !/^[0-9a-f]{40}$/.test(revision ?? '') || mode && mode !== '--once') {
+  throw Error('Usage: verify-live.mjs <pages-url> <git-revision> [--once]');
+}
 const base = new URL(address.endsWith('/') ? address : address+'/');
 if (base.protocol !== 'https:') throw Error('Pages URL must use HTTPS.');
 
+const limit = mode === '--once' ? 1 : 8;
 let failure;
-for (let attempt=0; attempt<8; attempt++) {
+for (let attempt=0; attempt<limit; attempt++) {
   try {
     const manifestURL = new URL('release.json',base);
     manifestURL.searchParams.set('revision',revision+'-'+attempt);
@@ -24,7 +27,7 @@ for (let attempt=0; attempt<8; attempt++) {
   } catch (error) {
     failure = error;
     console.log('Check '+(attempt+1)+': '+error.message);
-    if (attempt < 7) await new Promise(resolve => setTimeout(resolve,6000));
+    if (attempt+1 < limit) await new Promise(resolve => setTimeout(resolve,6000));
   }
 }
 if (failure) throw failure;
