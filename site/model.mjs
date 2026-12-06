@@ -1,9 +1,11 @@
 import { baseline } from './data/baseline.mjs';
 import { days } from './data/practice.mjs';
 import { levels, phases, reviewIntervals, rubric } from './data/curriculum.mjs';
+import { emptyPrincipal, mergePrincipal, readPrincipal } from './principal-model.mjs';
 import { addDays, isDate, releaseFor } from './data/calendar.mjs';
 
-export const storageKey = 'problem-solving-mastery.progress.v1';
+export const legacyStorageKey = 'problem-solving-mastery.progress.v1';
+export const storageKey = 'problem-solving-mastery.progress.v2';
 export const helpOptions = ['none','hint1','hint2','hint3','hint4','solution'];
 export const coreDays = days.filter(day => day.number !== 7);
 const exercises = new Map([...baseline, ...days].map(item => [item.id, item]));
@@ -15,7 +17,7 @@ const minMax = (value,max) => Math.max(0,Math.min(max,Math.trunc(Number(value) |
 const rubricValues = values => rubric.map(([,max],index) => minMax(values?.[index],max));
 const helpIndex = value => Math.max(0,helpOptions.indexOf(value));
 
-export const emptyState = () => Object.fromEntries([['version',1], ...groups.map(group => [group,{}])]);
+export const emptyState = () => Object.fromEntries([['version',2], ...groups.map(group => [group,{}]), ['principal',emptyPrincipal()]]);
 
 export function getExercise(id) {
   if (exercises.has(id)) return exercises.get(id);
@@ -43,11 +45,12 @@ export function independent(attempt) {
 }
 
 export function readState(raw) {
-  if (!record(raw) || raw.version !== 1 || !groups.slice(0,3).every(group => record(raw[group]))
+  if (!record(raw) || ![1,2].includes(raw.version) || !groups.slice(0,3).every(group => record(raw[group]))
       || groups.slice(3).some(group => raw[group] !== undefined && !record(raw[group]))) throw Error('Invalid progress backup.');
   const state = emptyState();
+  if (raw.version === 2) state.principal = readPrincipal(raw.principal);
   for (const [id,attempt] of Object.entries(raw.attempts)) {
-    if (!getExercise(id) || !record(attempt) || !isDate(attempt.date)) continue;
+    if (!getExercise(id) || !record(attempt) || !isDate(attempt.date)) throw Error('Invalid or unrecognized attempt '+id+'.');
     const revealed = minMax(attempt.revealed,4);
     state.attempts[id] = {
       date: attempt.date, updatedAt: timestamp(attempt.updatedAt),
@@ -92,11 +95,14 @@ export function readState(raw) {
 function latest(current,backup) {
   if (!current) return backup;
   if (!backup) return current;
-  return backup.updatedAt >= current.updatedAt ? backup : current;
+  if (backup.updatedAt !== current.updatedAt) return backup.updatedAt > current.updatedAt ? backup : current;
+  if (backup.cleared !== current.cleared) return backup.cleared ? backup : current;
+  return JSON.stringify(backup) >= JSON.stringify(current) ? backup : current;
 }
 
 export function mergeState(current, backup) {
   const result = emptyState();
+  result.principal = mergePrincipal(current.principal,backup.principal);
   for (const group of ['attempts','gates','drafts']) {
     for (const key of new Set([...Object.keys(current[group] ?? {}), ...Object.keys(backup[group] ?? {})])) {
       const left = current[group]?.[key];

@@ -1,11 +1,19 @@
-import { emptyState, mergeState, readState, storageKey } from './model.mjs';
+import { emptyState, mergeState, readState, storageKey, legacyStorageKey } from './model.mjs';
 
 export function createProgressStore(onChange) {
   let current = emptyState();
 
   function mergeStored() {
-    const raw = localStorage.getItem(storageKey);
-    if (raw !== null) current = mergeState(current,readState(JSON.parse(raw)));
+    let failure;
+    for (const key of [legacyStorageKey,storageKey]) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw !== null) current = mergeState(current,readState(JSON.parse(raw)));
+      } catch (error) {
+        failure = error;
+      }
+    }
+    if (failure) throw failure;
   }
 
   function readInitial() {
@@ -42,7 +50,7 @@ export function createProgressStore(onChange) {
   }
 
   window.addEventListener('storage',event => {
-    if (event.key !== storageKey || !event.newValue) return;
+    if (![storageKey,legacyStorageKey].includes(event.key) || !event.newValue) return;
     try {
       current = mergeState(current,readState(JSON.parse(event.newValue)));
       onChange('','tab');

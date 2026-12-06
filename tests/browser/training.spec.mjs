@@ -58,6 +58,7 @@ test('diagnostic day validates its prerequisites and a backup restores progress 
     const other = await device.newPage();
     await other.goto('/#progress');
     await other.locator('#import-file').setInputFiles(path);
+    await other.getByRole('button',{name:'Merge backup',exact:true}).click();
     await expect(other.getByText('Backup merged into your progress.')).toBeVisible();
     await other.getByRole('button',{name:/Details The last available seat/}).click();
     await expect(other.getByRole('textbox',{name:'Evidence and mistakes'})).toHaveValue('An evidence note with literal <strong>markup</strong> remains plain text.');

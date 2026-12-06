@@ -2,6 +2,10 @@ import { createHash } from 'node:crypto';
 import { copyFile,mkdir,readFile,readdir,rm,writeFile } from 'node:fs/promises';
 import { dirname,join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gzipSync } from 'node:zlib';
+import { validateCurriculum } from '../site/data/principal/index.mjs';
+
+validateCurriculum();
 
 const source = fileURLToPath(new URL('../site/',import.meta.url));
 const dist = fileURLToPath(new URL('../dist/',import.meta.url));
@@ -9,6 +13,14 @@ const filePaths = (await readdir(source,{recursive:true,withFileTypes:true}))
   .filter(entry => entry.isFile()).map(entry => join(entry.parentPath.slice(source.length),entry.name)).sort();
 const staticFiles = filePaths.filter(name => name !== 'index.html' && name !== 'data/daily.json');
 const bundle = await Promise.all(staticFiles.map(async name => [name,await readFile(join(source,name))]));
+const javascript = bundle.filter(([name]) => name.endsWith('.mjs'));
+const application = javascript.filter(([name]) => !name.startsWith('data/'));
+const content = javascript.filter(([name]) => name.startsWith('data/'));
+const compressed = files => files.reduce((bytes,[,source]) => bytes+gzipSync(source).length,0);
+const appBytes = compressed(application);
+const contentBytes = compressed(content);
+if (appBytes > 150_000 || contentBytes > 65_000) throw Error('Static JavaScript exceeds the gzip budget.');
+console.log('JavaScript gzip budget · application '+appBytes+' / 150000 bytes · curriculum '+contentBytes+' / 65000 bytes');
 const hash = createHash('sha256');
 for (const [name,content] of bundle) hash.update(name).update('\0').update(content).update('\0');
 const version = hash.digest('hex').slice(0,16);
