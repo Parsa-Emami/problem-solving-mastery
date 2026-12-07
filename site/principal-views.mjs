@@ -1,4 +1,5 @@
 import { button,choice,el,field,link } from './dom.mjs';
+import { drawWorkspaceFrame,exerciseRow,pageHeading,panelCard,principalTrack,trackHref } from './curriculum-ui.mjs';
 import { artifactTypes,capstoneDeliverables,competencies,domains,resources } from './data/principal/catalog.mjs';
 import { days,exerciseById,resourceById,sections,weekById } from './data/principal/index.mjs';
 import { dailyPlan,hasGateEvidence,meetsRubric,principalScore,qualifies,reportPrincipal,reviewerRoles } from './principal-model.mjs';
@@ -7,19 +8,8 @@ const label = value => value.replaceAll('-',' ').replace(/^./,initial => initial
 const EMPTY = 'No evidence recorded yet.';
 const pageSize = 12;
 
-function heading(view,title,summary) {
-  const root = el('div','','page-heading');
-  const name = el('h1',title);
-  name.id = 'principal-'+view+'-title';
-  root.append(name,el('p',summary));
-  return root;
-}
-
-function card(title,...children) {
-  const block = el('article','','card progress-card principal-card');
-  block.append(el('h2',title),...children);
-  return block;
-}
+const heading = (view,title,summary,...controls) => pageHeading('principal-'+view+'-title',title,summary,...controls);
+const card = panelCard;
 
 function list(items) {
   const root = el('ul','','principal-list');
@@ -32,16 +22,6 @@ function action(title,callback,caption = title) {
   control.dataset.dialogReturn = title;
   control.setAttribute('aria-label',title);
   return control;
-}
-
-function row(title,caption,control) {
-  const root = el('li','','exercise-row card');
-  const value = el('div');
-  value.append(el('strong',title));
-  if (caption) value.append(el('p',caption,'muted'));
-  root.append(value);
-  if (control) root.append(control);
-  return root;
 }
 
 function timeline(items) {
@@ -89,7 +69,8 @@ function drawRadar(profile) {
     });
     context.closePath();
   }
-  context.strokeStyle = '#8576a8';
+  const theme = getComputedStyle(document.documentElement);
+  context.strokeStyle = theme.getPropertyValue('--chart-grid').trim();
   context.lineWidth = 1.5;
   for (const ring of [.25,.5,.75,1]) {
     path(profile.map(() => ring));
@@ -98,7 +79,7 @@ function drawRadar(profile) {
   context.font = '23px sans-serif';
   context.textAlign = 'center';
   context.textBaseline = 'middle';
-  context.fillStyle = '#e2daef';
+  context.fillStyle = theme.getPropertyValue('--text').trim();
   profile.forEach((item,index) => {
     context.beginPath();
     context.moveTo(center,center);
@@ -108,9 +89,12 @@ function drawRadar(profile) {
   });
   if (profile.some(item => item.average !== null)) {
     path(profile.map(item => (item.average ?? 0)/100));
-    context.fillStyle = '#a08aff66';
+    const accent = theme.getPropertyValue('--accent').trim();
+    context.fillStyle = accent;
+    context.globalAlpha = .28;
     context.fill();
-    context.strokeStyle = '#d1bfff';
+    context.globalAlpha = 1;
+    context.strokeStyle = accent;
     context.lineWidth = 3;
     context.stroke();
   }
@@ -125,15 +109,15 @@ export function createPrincipalViews(workbench) {
   const exerciseAction = item => action('Open '+item.title,() => workbench.open(item),'Open');
   const reviewAction = entry => action('Retest '+entry.item.title,() => workbench.open(entry.item,entry),'Retest');
   const reviewList = items => items.length
-    ? timeline(items.map(item => row(item.item.title,'Due '+item.due+' · '+item.offset+'-day interval',reviewAction(item))))
+    ? timeline(items.map(item => exerciseRow(item.item.title,'Due '+item.due+' · '+item.offset+'-day interval',reviewAction(item))))
     : el('p','Your Principal review queue is clear.','muted');
 
   function workspace(root,state,today,report) {
     const plan = dailyPlan(state,today,report);
     const planBlock = card('Today’s plan',el('p','Day '+plan.day+' / 90 · '+plan.milestone.title+' · '+state.settings.budget+' hours/week','muted'));
     planBlock.append(reviewList(plan.reviews));
-    if (plan.core.length) planBlock.append(timeline(plan.core.map(item => row(item.title,'Core · '+item.minutes+' min · scheduled for day '+item.day,exerciseAction(item)))));
-    if (plan.stretch) planBlock.append(timeline([row(plan.stretch.title,'Stretch · '+plan.stretch.minutes+' min',exerciseAction(plan.stretch))]));
+    if (plan.core.length) planBlock.append(timeline(plan.core.map(item => exerciseRow(item.title,'Core · '+item.minutes+' min · scheduled for day '+item.day,exerciseAction(item)))));
+    if (plan.stretch) planBlock.append(timeline([exerciseRow(plan.stretch.title,'Stretch · '+plan.stretch.minutes+' min',exerciseAction(plan.stretch))]));
     if (!plan.core.length && !plan.stretch) planBlock.append(el('p','Use the review queue or open a milestone on the roadmap.','muted'));
     if (plan.blocked) planBlock.append(el('p',plan.blocked+' planned core exercises have prerequisite gates still open.','muted'));
     planBlock.append(link('Open roadmap','#roadmap','text-button'));
@@ -141,6 +125,19 @@ export function createPrincipalViews(workbench) {
     const focus = card('Focus session',el('p','Retrieve prior concepts, solve independently, test the result and record an observation. Timers are available in each exercise.','muted'));
     const next = plan.reviews[0] ?? plan.core[0] ?? plan.stretch;
     if (next) focus.append(next.item ? reviewAction(next) : exerciseAction(next));
+    drawWorkspaceFrame({
+      title:'Principal',accent:'90',
+      context:'Day '+plan.day+' of 90',
+      description:'Practice engineering decisions, test your trade-offs and build a portfolio of defensible evidence.',
+      action:{label:next?.item ? 'Start review' : next ? 'Continue practice' : 'Browse exercises',
+        run:() => next ? workbench.open(next.item ?? next,next.item ? next : undefined) : location.hash = trackHref(principalTrack,'practice')},
+      stats:[
+        {label:'Core exercises',value:report.coreCompleted+' / '+report.coreTotal,detail:'Recorded core attempts',destination:'progress',
+          meter:{completed:report.coreCompleted,total:report.coreTotal}},
+        {label:'Weekly gates',value:report.passed.size+' / 12',detail:'Passed assessments',destination:'roadmap'},
+        {label:'Reviews due',value:report.due.length,detail:'Independent retests',destination:'reviews'},
+      ],
+    },principalTrack,today);
     focus.append(link('Browse exercises','#practice','text-button'));
 
     const observed = report.competencyScores.filter(item => item.average !== null).sort((a,b) => a.average-b.average);
@@ -152,23 +149,25 @@ export function createPrincipalViews(workbench) {
 
     const artifactEntries = Object.entries(state.artifacts).sort((a,b) => b[1].updatedAt-a[1].updatedAt);
     const artifacts = card('Design artifact editor',action('New design artifact',() => workbench.artifact()));
-    artifacts.append(artifactEntries.length ? timeline(artifactEntries.map(([id,item]) => row(item.title,
+    artifacts.append(artifactEntries.length ? timeline(artifactEntries.map(([id,item]) => exerciseRow(item.title,
       artifactTypes[item.type]+' · '+(item.verified ? 'Evidence verified' : 'Draft'),action('Edit artifact '+item.title,() => workbench.artifact(id),'Edit'))))
       : el('p','Save ADRs, diagrams, runbooks and other evidence for exercises and the capstone.','muted'));
 
     const decisionEntries = Object.entries(state.decisions).sort((a,b) => b[1].updatedAt-a[1].updatedAt);
     const journal = card('Decision journal',action('New decision',() => workbench.decision()));
-    journal.append(decisionEntries.length ? timeline(decisionEntries.map(([id,item]) => row(item.decision,item.outcome,
+    journal.append(decisionEntries.length ? timeline(decisionEntries.map(([id,item]) => exerciseRow(item.decision,item.outcome,
       action('Edit decision '+item.decision,() => workbench.decision(id),'Edit')))) : el('p',EMPTY,'muted'));
 
     const inboxItems = report.attempts.filter(item => !item.verified || !item.artifactIds.length).slice(0,6);
     const inbox = card('Evidence inbox',el('p',inboxItems.length ? 'Recent attempts awaiting verification or an artifact link.' : 'No recent attempts awaiting evidence.','muted'));
-    if (inboxItems.length) inbox.append(timeline(inboxItems.map(item => row(exerciseById.get(item.exerciseId).title,
+    if (inboxItems.length) inbox.append(timeline(inboxItems.map(item => exerciseRow(exerciseById.get(item.exerciseId).title,
       item.verified ? 'Artifact link pending' : 'Verification pending',action('Add artifact for '+item.exerciseId,() => workbench.artifact(null,item.exerciseId,item.id),'Add artifact')))));
-    const grid = el('div','','progress-grid principal-grid');
-    grid.append(planBlock,focus,weaknesses,notes,artifacts,journal,inbox,
+    const layout = el('div','','workspace-columns');
+    layout.append(planBlock,focus);
+    const grid = el('div','','progress-grid principal-grid workspace-tools');
+    grid.append(weaknesses,notes,artifacts,journal,inbox,
       card('References',references((plan.milestone.sources ?? ['architecture','sre','staff-path']).map(id => resourceById.get(id)))));
-    root.replaceChildren(heading('workspace','Principal 90 workspace','Practice for Principal-level technical decisions and build a portfolio of evidence.'),grid);
+    root.replaceChildren(layout,grid);
   }
 
   function practice(root,state,report) {
@@ -218,15 +217,15 @@ export function createPrincipalViews(workbench) {
       const pages = Math.max(1,Math.ceil(matching.length/pageSize));
       page = Math.max(0,Math.min(page,pages-1));
       const offset = page*pageSize;
-      results.replaceChildren(...matching.slice(offset,offset+pageSize).map(item => row(item.title,
+      results.replaceChildren(...matching.slice(offset,offset+pageSize).map(item => exerciseRow(item.title,
         [item.id,label(item.domain),label(item.difficulty),item.core ? 'Core' : 'Stretch',item.minutes+' min'].join(' · '),exerciseAction(item))));
       count.textContent = matching.length ? matching.length+' '+(matching.length === 1 ? 'exercise' : 'exercises')+' · '+(offset+1)+'–'+Math.min(offset+pageSize,matching.length) : 'No matching exercises.';
       paging.hidden = pages === 1;
       previous.disabled = page === 0;
       next.disabled = page >= pages-1;
     }
-    const intro = heading('practice','Principal practice','Find diagnostics, timed assessments, production labs and changed-constraint exercises.');
-    intro.append(link('Calibration Lab','#calibration','text-button'));
+    const intro = heading('practice','Practice','Find diagnostics, timed assessments, production labs and changed-constraint exercises.',
+      link('Calibration Lab',trackHref(principalTrack,'calibration'),'button secondary'));
     root.replaceChildren(intro,controls,meta,results,paging);
     draw();
   }
@@ -256,7 +255,7 @@ export function createPrincipalViews(workbench) {
     const summary = 'Day '+plan.day+' of 90 · '+state.settings.budget+' hours/week · '+report.passed.size+' of 12 weekly gates passed.';
     const layout = el('div','','roadmap-layout principal-roadmap');
     layout.append(schedule,supplementary);
-    root.replaceChildren(heading('roadmap','Principal 90 roadmap',summary),controls,layout);
+    root.replaceChildren(heading('roadmap','Roadmap',summary),controls,layout);
 
     function draw() {
       const scheduleItems = roadmapMode === 'week' ? sections.map(section => ({
@@ -273,7 +272,7 @@ export function createPrincipalViews(workbench) {
           const status = section.id ? report.passed.has(section.id) : section.lastDay === 90 ? report.ready : hasGateEvidence(report.evidenceByExercise.get(section.gate));
           content.append(el('p','Mastery gate · '+(status ? 'Passed' : 'Open')+(section.artifact ? ' · '+artifactTypes[section.artifact]+' evidence required' : '')));
         }
-        content.append(timeline(items.map(item => row(item.title,
+        content.append(timeline(items.map(item => exerciseRow(item.title,
           (roadmapMode === 'week' ? 'Day '+item.day+' · ' : '')+(item.core ? 'Core' : 'Stretch')+' · '+item.minutes+' min',exerciseAction(item)))));
         if (section.sources?.length) content.append(references(section.sources.map(id => resourceById.get(id))));
         const title = section.number ? 'Week '+section.number+' · '+section.title : section.title;
@@ -325,14 +324,14 @@ export function createPrincipalViews(workbench) {
     const capstone = card('Capstone portfolio',el('p',report.documented+' of '+capstoneDeliverables.length+' deliverables documented · '+report.passed.size+' of 12 weekly gates passed.','muted'),
       list(report.deliverables.map(item => item.title+' · '+item.count+' / '+item.minimum+' verified')));
     const attempts = report.attempts.slice(0,12);
-    const history = card('Principal practice history',attempts.length ? timeline(attempts.map(item => row(
+    const history = card('Principal practice history',attempts.length ? timeline(attempts.map(item => exerciseRow(
       exerciseById.get(item.exerciseId).title,
       item.date+' · '+principalScore(item.scores)+'/100 · '+(item.aided ? 'Aided' : item.repeated ? 'Repeated prompt' : qualifies(item) ? 'Independent evidence' : 'Below gate criteria'),
       action('View evidence for '+item.exerciseId+' on '+item.date,() => workbench.attempt(item),'View evidence'),
     ))) : el('p',EMPTY,'muted'));
     const reviews = card('Delayed review history');
     if (report.reviewHistory.length) {
-      const entries = timeline(report.reviewHistory.map(item => row(
+      const entries = timeline(report.reviewHistory.map(item => exerciseRow(
         exerciseById.get(item.exerciseId).title,
         item.date+' · day '+item.offset+' · '+(qualifies(item) ? 'Passed' : 'Needs further practice'),
         action('View retest from '+item.date+' for '+item.exerciseId+' at day '+item.offset,() => workbench.attempt(item),'View retest'),
@@ -347,7 +346,7 @@ export function createPrincipalViews(workbench) {
       panel.append(action('Record reviewer feedback',() => workbench.panelReview(latest.id)));
       if (report.defenses.length > 1) {
         const previous = report.defenses.slice(0,-1).map((item,index) =>
-          row('Defense '+(index+1),item.date,action('Record feedback for defense '+(index+1),() => workbench.panelReview(item.id),'Record feedback')),
+          exerciseRow('Defense '+(index+1),item.date,action('Record feedback for defense '+(index+1),() => workbench.panelReview(item.id),'Record feedback')),
         );
         panel.append(detail('Earlier defenses',timeline(previous)));
       }
@@ -364,7 +363,7 @@ export function createPrincipalViews(workbench) {
     panel.append(link('Panel guide and real-work follow-through',repository+'/blob/main/docs/learning-evidence.md#capstone-panel','reference-link'));
     const grid = el('div','','progress-grid principal-grid');
     grid.append(rubric,queue,skills,capstone,history,reviews,panel);
-    root.replaceChildren(heading('progress','Principal evidence','Measure practice, independent reasoning, retention and the quality of your portfolio.'),grid);
+    root.replaceChildren(heading('progress','Progress','Measure practice, independent reasoning, retention and the quality of your portfolio.'),grid);
   }
 
   return {

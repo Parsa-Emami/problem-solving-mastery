@@ -18,7 +18,7 @@ test('first exercise preserves its draft and timer and advances after saving',as
   const errors = [];
   page.on('pageerror',error => errors.push(error.message));
   await page.goto('/');
-  await expect(page.getByRole('heading',{name:'Problem Solving Mastery.'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Problem Solving Mastery',exact:true})).toBeVisible();
   await page.getByRole('button',{name:'Start baseline'}).click();
   const dialog = page.getByRole('dialog',{name:baseline});
   await expect(dialog.getByText('PSM-00-Q01 / Debugging')).toBeVisible();

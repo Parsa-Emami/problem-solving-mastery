@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-curriculum="mastery-24">
 <head>
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; img-src 'self' data:; font-src 'self'">
@@ -25,7 +25,7 @@
         <a href="#roadmap" data-view="roadmap">Roadmap</a>
         <a href="#progress" data-view="progress">Progress</a>
       </nav>
-      <a class="github-link" href="https://github.com/Parsa-Emami/problem-solving-mastery" data-repository>GitHub <span aria-hidden="true">↗</span></a>
+      <a class="github-link" href="https://github.com/Parsa-Emami/problem-solving-mastery" data-repository>GitHub <span class="arrow-icon arrow-external" aria-hidden="true"></span></a>
     </div>
   </header>
 
@@ -33,39 +33,33 @@
     <div id="app-fallback" class="notice">The interactive workspace requires a modern browser with JavaScript. You can read the <a href="https://github.com/Parsa-Emami/problem-solving-mastery/blob/main/ROADMAP.md">roadmap</a> and <a href="https://github.com/Parsa-Emami/problem-solving-mastery/tree/main/daily">daily archive</a> on GitHub.</div>
     <p id="storage-alert" class="notice" hidden role="status"></p>
 
-    <div class="track-controls" id="track-controls" hidden aria-label="Curriculum settings">
-      <label>Curriculum track<select id="training-track"><option value="mastery-24">24-week mastery</option><option value="principal-90">90-day Principal sprint</option><option value="interview-90">Interview Mastery 90</option></select></label>
+    <div class="track-controls" id="track-controls" hidden>
+      <div class="curriculum-tabs" id="curriculum-tabs" role="tablist" aria-label="Curriculum tracks">
+        <button type="button" role="tab" id="tab-mastery" data-curriculum="mastery-24" aria-controls="curriculum-panel" aria-selected="true">Problem Solving</button>
+        <button type="button" role="tab" id="tab-principal" data-curriculum="principal-90" aria-controls="curriculum-panel" aria-selected="false" tabindex="-1">Principal 90</button>
+        <button type="button" role="tab" id="tab-interview" data-curriculum="interview-90" aria-controls="curriculum-panel" aria-selected="false" tabindex="-1">Interview 90</button>
+      </div>
+      <p class="curriculum-pace" id="curriculum-pace"><span>Training pace</span><strong>6 sessions/week</strong></p>
       <label id="budget-control" hidden>Study budget<select id="training-budget"><option value="15">15 hours/week</option><option value="25">25 hours/week</option><option value="35">35 hours/week</option></select></label>
     </div>
 
+    <div id="curriculum-panel" role="tabpanel" aria-labelledby="tab-mastery">
     <div id="workspace" class="view" hidden>
-      <div id="principal-workspace" hidden></div>
-      <div id="interview-workspace" hidden></div>
-      <div data-legacy>
       <section class="hero" aria-labelledby="hero-title">
         <div class="hero-surface" aria-hidden="true"><canvas id="shader"></canvas><div class="hero-grid"></div></div>
         <div class="hero-copy">
-          <p class="eyebrow hero-eyebrow"><span class="status-dot"></span><span id="hero-phase">Baseline assessment</span></p>
-          <h1 id="hero-title">Problem Solving<br><em>Mastery.</em></h1>
-          <p class="hero-note">Learn to solve unfamiliar problems with clear reasoning, reliable evidence and sound engineering judgment.</p>
-          <div class="hero-actions"><button class="button primary" id="start" type="button">Start baseline</button><a class="button secondary" href="#roadmap">Explore roadmap</a></div>
+          <p class="eyebrow hero-eyebrow"><span class="status-dot"></span><span id="hero-phase"></span></p>
+          <h1 id="hero-title" tabindex="-1"></h1>
+          <p class="hero-note" id="hero-note"></p>
+          <div class="hero-actions"><button class="button primary" id="start" type="button"></button><a class="button secondary" id="hero-roadmap" href="#roadmap">Explore roadmap <span class="arrow-icon" aria-hidden="true"></span></a></div>
         </div>
-        <div class="hero-marker"><span></span> 24 weeks <i></i> 16 phases</div>
       </section>
-
-      <section class="stats" aria-label="Training statistics">
-        <div class="card stat stat-wide" data-spot>
-          <a class="stat-label" href="#progress"><span class="stat-icon" aria-hidden="true">◉</span> Curriculum progress</a>
-          <div class="stat-result"><strong id="stat-percent">0%</strong><span id="stat-sessions">0 / 144 sessions</span></div>
-          <progress class="bar" id="curriculum-bar" value="0" max="144" aria-label="Completed curriculum sessions"></progress>
-        </div>
-        <a class="card stat" href="#roadmap" data-spot><div class="stat-label"><span class="stat-icon mint" aria-hidden="true">◇</span> Phase gates</div><div class="stat-result"><strong id="stat-phases">0<span> / 16</span></strong></div><span class="stat-footnote">Passed assessments</span></a>
-        <a class="card stat" href="#progress" data-spot><div class="stat-label"><span class="stat-icon peach" aria-hidden="true">◉</span> Practice streak</div><div class="stat-result"><strong id="stat-streak">0<span> days</span></strong></div><span class="stat-footnote">Consecutive practice days</span></a>
-      </section>
-
-      <section class="training" aria-labelledby="training-title">
-        <div class="section-heading"><div><h2 id="training-title">Training desk</h2></div><time class="training-date" id="training-date"></time></div>
-        <div class="desk">
+      <section class="stats" id="workspace-stats" aria-label="Training statistics"></section>
+      <div class="section-heading workspace-heading"><h2>Training desk</h2><time class="training-date" id="training-date"></time></div>
+      <div id="principal-workspace" hidden></div>
+      <div id="interview-workspace" hidden></div>
+      <div data-legacy>
+        <div class="desk workspace-columns">
           <article class="card desk-primary" data-spot>
             <div class="card-top"><span class="pill"><span class="status-dot"></span> Next in your path</span><span class="muted mono" id="next-id"></span></div>
             <h3 id="next-title"></h3><p id="next-description"></p>
@@ -79,7 +73,6 @@
             <div class="mini-track"><a href="#reviews" class="text-button" id="review-shortcut">Review queue</a><span class="muted" id="feed-status"></span></div>
           </article>
         </div>
-      </section>
       </div>
     </div>
 
@@ -87,7 +80,7 @@
       <div id="principal-practice" hidden></div>
       <div id="interview-practice" hidden></div>
       <div data-legacy>
-      <div class="page-heading"><h1 id="practice-title">Practice<span>.</span></h1><p>Find a diagnostic prompt, training session or assessment. Filter by week, type or your progress.</p><a class="text-button" href="#calibration">Calibration Lab</a></div>
+      <div class="page-heading"><div><h1 id="practice-title">Practice</h1><p>Find diagnostics, training sessions and timed assessments.</p></div><div class="page-actions"><a class="button secondary" href="#calibration">Calibration Lab</a></div></div>
       <div class="card library-controls">
         <label class="search-field">Search exercises<input id="practice-search" type="search" maxlength="120" placeholder="Try booking, BFS or PSM-00-Q01"></label>
         <label>Phase<select id="practice-phase"><option value="all">All phases</option></select></label>
@@ -108,7 +101,7 @@
       <div id="principal-roadmap" hidden></div>
       <div id="interview-roadmap" hidden></div>
       <div data-legacy>
-      <div class="page-heading"><h1 id="roadmap-title">The roadmap<span>.</span></h1><p>Six practice sessions each week. Sixteen phases with assessments that test independent work.</p></div>
+      <div class="page-heading"><div><h1 id="roadmap-title">Roadmap</h1><p>Six weekly sessions across sixteen phases with independent assessments.</p></div></div>
       <div class="roadmap-layout">
         <ol id="phase-list" class="phase-list"></ol>
         <aside class="card roadmap-aside"><h2>Practice protocol</h2><ol id="protocol"></ol><h2>90-minute session</h2><dl id="session-plan"></dl><h2>Reference banks</h2><div id="source-banks"></div><h2>Skill matrix</h2><p><a class="reference-link" href="https://github.com/Parsa-Emami/problem-solving-mastery/blob/main/SKILL-MATRIX.md">Competency targets and pattern quotas</a></p></aside>
@@ -120,7 +113,7 @@
       <div id="principal-progress" hidden></div>
       <div id="interview-progress" hidden></div>
       <div data-legacy>
-      <div class="page-heading"><h1 id="progress-title">Your progress<span>.</span></h1><p>Track the work you completed, the evidence you recorded and the skills due for another pass.</p></div>
+      <div class="page-heading"><div><h1 id="progress-title">Progress</h1><p>Track completed work, assessment evidence and upcoming reviews.</p></div></div>
       <div class="progress-grid">
         <article class="card progress-card"><h2>Baseline profile</h2><p id="baseline-profile"></p><div id="baseline-breakdown"></div><button class="button secondary" id="open-baseline" type="button">Browse baseline prompts</button></article>
         <article class="card progress-card"><h2>Mastery assessment</h2><p id="mastery-profile"></p><div id="level-scale"></div></article>
@@ -131,6 +124,7 @@
       <article class="card progress-card calibration-card" id="calibration-progress"></article>
       <article class="card progress-card full portable-progress"><h2>Portable progress</h2><p>Attempts, drafts and notes are stored in this browser. Download a JSON backup to keep a separate copy or move it to another device.</p><div class="utility-actions"><button class="button secondary" id="export" type="button">Export progress</button><button class="button secondary" id="import" type="button">Import progress</button><input id="import-file" type="file" accept="application/json,.json" hidden></div><p id="backup-status" role="status"></p></article>
     </section>
+    </div>
   </main>
 
   <footer class="frame footer"><a class="wordmark" href="#workspace"><span class="mark" aria-hidden="true"><i></i></span><span>Mastery Lab</span></a><span>Problem Solving Mastery</span><a href="https://github.com/Parsa-Emami/problem-solving-mastery/issues">Report an issue</a></footer>

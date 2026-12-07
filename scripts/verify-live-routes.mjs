@@ -11,26 +11,29 @@ try {
   const errors = [];
   page.on('pageerror',error => errors.push(error.message));
   const routes = ['workspace','practice','roadmap','progress'];
-  for (const route of routes) {
-    await page.goto(new URL('#'+route,base).href);
-    await page.locator('#'+route+' [data-legacy]').waitFor({state:'visible'});
+  const tracks = [
+    ['Problem Solving','mastery-24','Problem Solving Mastery'],
+    ['Principal 90','principal-90','Principal 90'],
+    ['Interview 90','interview-90','Interview Mastery 90'],
+  ];
+  await page.goto(new URL('#workspace',base).href);
+  for (const [label,track,title] of tracks) {
+    await page.getByRole('tab',{name:label,exact:true}).click();
+    await page.locator('html[data-curriculum="'+track+'"]').waitFor();
+    for (const route of routes) {
+      const name = route[0].toUpperCase()+route.slice(1);
+      await page.getByRole('link',{name,exact:true}).click();
+      await page.getByRole('heading',{name:route === 'workspace' ? title : name,level:1,exact:true}).waitFor();
+    }
   }
-  await page.getByLabel('Curriculum track').selectOption('principal-90');
-  for (const route of routes) {
-    await page.goto(new URL('#'+route,base).href);
-    await page.locator('#principal-'+route+' h1').waitFor({state:'visible'});
-  }
-  await page.goto(new URL('#calibration',base).href);
-  await page.locator('#calibration').getByRole('heading',{name:'Calibration Lab'}).waitFor({state:'visible'});
+  await page.getByRole('link',{name:'Practice',exact:true}).click();
+  await page.getByRole('link',{name:'Calibration Lab',exact:true}).click();
+  await page.locator('#calibration').getByRole('heading',{name:'Calibration Lab'}).waitFor();
   await page.goto(new URL('#exercise/PSM90-DIAG-CODING',base).href);
-  await page.getByRole('dialog',{name:'Diagnostic · coding'}).waitFor({state:'visible'});
-  await page.goto(new URL('#interview',base).href);
-  for (const route of routes) {
-    if (route !== 'workspace') await page.goto(new URL('#interview/'+route,base).href);
-    await page.locator('#interview-'+route+' h1').waitFor({state:'visible'});
-  }
+  await page.getByRole('dialog',{name:'Diagnostic · coding'}).waitFor();
+  await page.keyboard.press('Escape');
   await page.goto(new URL('#interview/exercise/algorithm-1-1',base).href);
-  await page.getByRole('dialog',{name:'Reverse words'}).waitFor({state:'visible'});
+  await page.getByRole('dialog',{name:'Reverse words'}).waitFor();
   if (errors.length) throw Error(errors.join('\n'));
   console.log('Verified four public routes across three curricula, Calibration Lab and exercise deep links at '+base.pathname);
 } finally {
