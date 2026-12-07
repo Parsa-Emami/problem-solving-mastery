@@ -1,8 +1,9 @@
 import { button,check,choice,el,field,link } from './dom.mjs';
 import { localDate } from './data/calendar.mjs';
 import { artifactTypes,capstoneDeliverables,decisionFields,rubric } from './data/principal/catalog.mjs';
-import { competencyById,exercises,resourceById,weekById } from './data/principal/index.mjs';
-import { availableReview,principalScore,qualifies } from './principal-model.mjs';
+import { capstoneGate,competencyById,exerciseById,exercises,resourceById,weekById } from './data/principal/index.mjs';
+import { availableReview,principalScore,qualifies,reviewerRoles } from './principal-model.mjs';
+import { transferChallenge } from './data/principal/transfer.mjs';
 import { mountTimer } from './workbench.mjs';
 
 const input = {type:'number',min:0,step:1,required:true};
@@ -35,20 +36,17 @@ export function createPrincipalWorkbench(store,workbench,notify,openLegacy) {
   }
 
   function open(item,review = null) {
-    const caption = review ? 'Delayed review · day '+review.offset : item.assessment || 'Practice';
+    const caption = review ? 'Delayed review · day '+review.offset+' · try '+review.sequence : item.assessment || 'Practice';
     const root = workbench.show(item.title,item.id+' / '+caption);
     const timer = mountTimer(item,review);
     root.append(timer.node,el('h3',review ? 'Changed constraint' : 'Problem'));
     root.append(el('p',review ? item.transfer : item.prompt,'statement'));
     if (review) {
-      const lenses = {
-        1:'Retrieve the original invariant and apply it to the new constraint.',
-        3:'Find a counterexample to the original strategy under this constraint.',
-        7:'Propose a different solution and test the original and revised approaches.',
-        14:'Write an unfamiliar failure case and defend a release decision against it.',
-        30:'Rebuild the reasoning from memory. Explain how you would detect a regression after release.',
-      };
-      root.append(el('p',lenses[review.offset]+' Record independent reasoning before consulting any source.','callout'));
+      const variation = transferChallenge(item,review.offset,review.sequence);
+      root.append(el('p',variation.scenario),el('p',variation.evidence,'callout'));
+      if (variation.revisit) root.append(el('p',variation.revisit,'muted'));
+    } else if (Object.values(store.value.principal.attempts).some(attempt => attempt.exerciseId === item.id)) {
+      root.append(el('p','You have seen this prompt before. A new submission practices the same problem, while the review queue supplies evidence on a changed scenario.','callout'));
     }
     root.append(el('h3','Acceptance criteria'),list(item.acceptance),el('p',item.policy,'muted'));
     root.append(el('p','Target competencies · '+item.competencies.map(id => competencyById.get(id).title).join(' · '),'muted'));
@@ -190,7 +188,8 @@ export function createPrincipalWorkbench(store,workbench,notify,openLegacy) {
         share.replaceWith(link('Open exercise link',url,'text-button'));
       }
     },'text-button');
-    root.append(share,sources,form);
+    if (!review) root.append(share,sources);
+    root.append(form);
     refresh();
     workbench.setCleanup(() => { persist(); timer.stop(); });
 
@@ -205,12 +204,13 @@ export function createPrincipalWorkbench(store,workbench,notify,openLegacy) {
       const result = await store.commit(state => {
         const principal = state.principal;
         if (review) {
-          if (!availableReview(principal,record.date,review.attemptId,review.offset)) return;
-          principal.reviews[review.attemptId+'-'+review.offset] = {...record,attemptId:review.attemptId,offset:review.offset};
+          if (!availableReview(principal,record.date,review.attemptId,review.offset,review.sequence)) return;
+          principal.reviewAttempts['review-'+newId()] = {...record,attemptId:review.attemptId,offset:review.offset};
         } else {
           record.hint = Math.max(principal.drafts[item.id]?.hint ?? 0,record.hint);
           record.aided ||= record.hint > 0;
-          principal.attempts[newId()] = {...record,exerciseId:item.id};
+          const repeated = Object.values(principal.attempts).some(attempt => attempt.exerciseId === item.id);
+          principal.attempts[newId()] = {...record,exerciseId:item.id,repeated,submittedAt:record.updatedAt};
           principal.drafts[item.id] = {cleared:true,updatedAt:record.updatedAt,hint:record.hint};
         }
         recorded = true;
@@ -308,16 +308,78 @@ export function createPrincipalWorkbench(store,workbench,notify,openLegacy) {
     });
   }
 
+  const repairActions = {
+    theory:'Draw the mechanism and predict an outcome before opening the references.',
+    framing:'Rewrite the goal as a measurable outcome. List one assumption that would invalidate it.',
+    design:'Compare two approaches on the same boundary or failure case.',
+    implementation:'Write a minimal failing case and rerun it with one input changed.',
+    measurement:'Record a baseline and a repeatable observation that can disprove your prediction.',
+    tradeoffs:'Name the cost or risk you chose to accept and define a threshold for reversing the choice.',
+    communication:'Write a short decision note with its audience, owner and requested next action.',
+  };
+
   function attempt(record) {
-    const item = exercises.find(value => value.id === record.exerciseId);
-    const root = workbench.show(item.title,'Attempt evidence · '+record.date);
+    const item = exerciseById.get(record.exerciseId);
+    const context = record.offset ? 'Delayed evidence · day '+record.offset : 'Attempt evidence';
+    const root = workbench.show(item.title,context+' · '+record.date);
     root.append(el('p',principalScore(record.scores)+' / 100 · '+record.minutes+' min'),el('p',record.evidence,'principal-text'));
+    const weakest = rubric.reduce((lowest,criterion) =>
+      record.scores[criterion[0]]/criterion[2] < record.scores[lowest[0]]/lowest[2] ? criterion : lowest,
+    );
+    if (record.scores[weakest[0]] < weakest[2]) {
+      root.append(el('h3','Suggested next drill'),el('p',weakest[1]+': '+repairActions[weakest[0]],'callout'));
+    }
     for (const id of record.artifactIds) {
       const entry = store.value.principal.artifacts[id];
       if (entry) root.append(button(entry.title,() => artifact(id),'text-button'));
     }
-    root.append(button('Start another attempt',() => open(item),'button secondary'));
+    if (!record.offset) root.append(button('Start another attempt',() => open(item),'button secondary'));
   }
 
-  return {open,artifact,decision,notes,attempt};
+  function panelReview(attemptId) {
+    const attempt = store.value.principal.attempts[attemptId];
+    if (attempt?.exerciseId !== capstoneGate) return;
+    const root = workbench.show('Record reviewer feedback','Principal 90 capstone');
+    root.append(el('p','Ask a practice reviewer to score the defense before reading your own score. Capture the evidence they actually observed and a concrete next action.','muted'));
+    root.append(list([
+      'Which invariant survives partial failure, and how would you prove it?',
+      'Which assumption or threshold would reverse the decision?',
+      'How would a different team adopt this change and know it worked?',
+    ]));
+    const form = el('form','','form');
+    const role = field(form,'Reviewer role','select');
+    Object.entries(reviewerRoles).forEach(([value,label]) => choice(role,value,label));
+    const grid = el('div','','form-grid');
+    const scores = rubric.map(([id,label,max,anchor]) => {
+      const control = field(grid,label+' / '+max,'input',{...input,max});
+      control.title = anchor;
+      return [id,control];
+    });
+    form.append(grid);
+    const observation = field(form,'Observed evidence','textarea',{required:true,minLength:12,maxLength:2000});
+    const nextAction = field(form,'Action for the next defense','textarea',{required:true,minLength:12,maxLength:2000});
+    const message = el('p','','form-error');
+    message.setAttribute('role','alert');
+    message.hidden = true;
+    form.append(message,submit('Save reviewer feedback'));
+    root.append(form);
+    save(form,async () => {
+      const date = localDate();
+      if (date < attempt.date || observation.value.trim().length < 12 || nextAction.value.trim().length < 12) {
+        message.textContent = 'Use an existing defense and enter at least 12 characters for the observation and the next action.';
+        message.hidden = false;
+        return;
+      }
+      const saved = await store.commit(state => {
+        state.principal.panelFeedback[newId()] = {
+          attemptId,date,role:role.value,updatedAt:Date.now(),
+          observation:observation.value.trim(),nextAction:nextAction.value.trim(),
+          scores:Object.fromEntries(scores.map(([id,control]) => [id,control.valueAsNumber])),
+        };
+      });
+      finish(saved,'Capstone reviewer feedback recorded.');
+    });
+  }
+
+  return {open,artifact,decision,notes,attempt,panelReview};
 }

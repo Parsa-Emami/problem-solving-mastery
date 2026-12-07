@@ -85,7 +85,7 @@
     <section class="view alternate" id="practice" hidden aria-labelledby="practice-title">
       <div id="principal-practice" hidden></div>
       <div data-legacy>
-      <div class="page-heading"><h1 id="practice-title">Practice<span>.</span></h1><p>Find a diagnostic prompt, training session or assessment. Filter by week, type or your progress.</p></div>
+      <div class="page-heading"><h1 id="practice-title">Practice<span>.</span></h1><p>Find a diagnostic prompt, training session or assessment. Filter by week, type or your progress.</p><a class="text-button" href="#calibration">Calibration Lab</a></div>
       <div class="card library-controls">
         <label class="search-field">Search exercises<input id="practice-search" type="search" maxlength="120" placeholder="Try booking, BFS or PSM-00-Q01"></label>
         <label>Phase<select id="practice-phase"><option value="all">All phases</option></select></label>
@@ -99,6 +99,7 @@
         <button class="button secondary" id="previous-page" type="button">Previous</button><span id="practice-page" aria-live="polite"></span><button class="button secondary" id="next-page" type="button">Next</button>
       </div>
       </div>
+      <article class="card progress-card calibration-card" id="calibration" tabindex="-1"></article>
     </section>
 
     <section class="view alternate" id="roadmap" hidden aria-labelledby="roadmap-title">
@@ -123,6 +124,7 @@
         <article class="card progress-card"><h2>Practice history</h2><p id="history-summary"></p><div id="history-list"></div><button id="browse-history" class="button secondary" type="button">See all completed exercises</button></article>
       </div>
       </div>
+      <article class="card progress-card calibration-card" id="calibration-progress"></article>
       <article class="card progress-card full portable-progress"><h2>Portable progress</h2><p>Attempts, drafts and notes are stored in this browser. Download a JSON backup to keep a separate copy or move it to another device.</p><div class="utility-actions"><button class="button secondary" id="export" type="button">Export progress</button><button class="button secondary" id="import" type="button">Import progress</button><input id="import-file" type="file" accept="application/json,.json" hidden></div><p id="backup-status" role="status"></p></article>
     </section>
   </main>

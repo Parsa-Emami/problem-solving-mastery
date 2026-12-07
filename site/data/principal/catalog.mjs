@@ -1,5 +1,5 @@
 export const trackId = 'principal-90';
-export const contentVersion = 'principal-90.1';
+export const contentVersion = 'principal-90.2';
 export const budgets = [15,25,35];
 
 export const competencies = [
