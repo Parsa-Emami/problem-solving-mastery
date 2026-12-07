@@ -5,16 +5,11 @@ import { days,supplemental } from './data/practice.mjs';
 import { localDate,releaseFor } from './data/calendar.mjs';
 import { $,button,choice,el,link } from './dom.mjs';
 import { createProgressStore } from './browser-store.mjs';
-import { dueReviews,exerciseStatus,getExercise,mergeState,metrics,nextExercise,rank,readState,score,gateStatus } from './model.mjs';
+import { dueReviews,exerciseStatus,getExercise,metrics,nextExercise,rank,score,gateStatus } from './model.mjs';
 import { mountMotion,mountShader } from './shader.mjs';
 import { createWorkbench } from './workbench.mjs';
-import { contentVersion } from './data/principal/catalog.mjs';
-import { exerciseById } from './data/principal/index.mjs';
-import { createPrincipalWorkbench } from './principal-workbench.mjs';
-import { createPrincipalViews } from './principal-views.mjs';
-import { createInterviewViews } from './interview-views.mjs';
-import { byId as interviewExercise } from './data/interview/index.mjs';
-
+import { mountProgressBackup } from './progress-backup.mjs';
+import { createCurriculumRuntime,resolveCurriculumRoute } from './curriculum-router.mjs';
 import { curriculumRoute,drawWorkspaceFrame,exerciseRow,interviewTrack,masteryTrack,mountCurriculumTabs,principalTrack,trackHref,views } from './curriculum-ui.mjs';
 
 const dialog = $('#dialog');
@@ -28,7 +23,8 @@ const progressNames = {todo:'To do',draft:'Draft',complete:'Complete'};
 let page = 0;
 let view;
 let trackOverride;
-
+let navigation = 0;
+let rendering = 0;
 let next;
 let today;
 let daily;
@@ -61,9 +57,7 @@ const workbench = createWorkbench(store,notify,() => {
   render();
 });
 
-const principalWorkbench = createPrincipalWorkbench(store,workbench,notify,id => workbench.openExercise(getExercise(id)));
-const principalViews = createPrincipalViews(principalWorkbench);
-const interview = createInterviewViews(store,workbench,notify);
+const runtime = createCurriculumRuntime(store,workbench,notify);
 const calibration = createCalibrationView(store,workbench);
 const activeTrack = () => trackOverride ?? store.value.principal.settings.track;
 
@@ -78,37 +72,41 @@ const curriculumTabs = mountCurriculumTabs(track => {
   }
 });
 
-function showRoute() {
+async function showRoute() {
+  const revision = ++navigation;
   const previousTrack = document.documentElement.dataset.curriculum;
-  const {route,track} = curriculumRoute(location.hash.slice(1));
-  if (track) trackOverride = track;
-  const id = route.startsWith('exercise/') ? route.slice(9) : '';
-  const item = id ? (track === interviewTrack ? interviewExercise.get(id) : exerciseById.get(id) ?? getExercise(id)) : null;
-  if (item) trackOverride = track === interviewTrack ? interviewTrack : item.track ?? masteryTrack;
-  const target = item || route === 'calibration' || id ? 'practice' : route === 'reviews' ? 'progress'
-    : views.includes(route) ? route : route === 'main' && view || 'workspace';
-  const changed = view !== target || previousTrack !== activeTrack();
-  view = target;
+  const hash = location.hash;
+  const target = resolveCurriculumRoute(hash.slice(1),view);
+  if (target.track) trackOverride = target.track;
+  const changed = view !== target.view || previousTrack !== activeTrack();
+  view = target.view;
   for (const name of views) $('#'+name).hidden = name !== view;
 
-  if (!item && dialog.open) workbench.dismiss();
-  if (changed && route !== 'main') {
+  if (!target.exerciseTrack && dialog.open) workbench.dismiss();
+  if (changed && target.route !== 'main') {
     if (!curriculumTabs.hasFocus()) $('#main').focus({preventScroll:true});
     window.scrollTo({top:0,behavior:'instant'});
   }
-  render();
-  if (route === 'calibration') $('#calibration').focus();
-  if (route === 'reviews') {
+  if (!(await render()) || revision !== navigation || hash !== location.hash) return;
+  if (target.route === 'calibration') $('#calibration').focus();
+  if (target.route === 'reviews') {
     const review = {[masteryTrack]:'#review-card',[principalTrack]:'#principal-review-card',[interviewTrack]:'#interview-review-card'};
-    $(review[activeTrack()]).focus();
+    $(review[activeTrack()])?.focus();
   }
-  if (item && activeTrack() === interviewTrack) interview.open(item);
-  else if (item?.track === principalTrack) principalWorkbench.open(item);
-  else if (item) workbench.openExercise(item);
-  else if (id) notify('That exercise is unavailable. Find an exercise in Practice.');
+  if (target.exerciseTrack === masteryTrack) workbench.openExercise(getExercise(target.id));
+  else if (target.exerciseTrack) runtime.get(target.exerciseTrack)?.open(target.id);
+  else if (target.id) notify('That exercise is unavailable. Find an exercise in Practice.');
+}
+
+function showCurriculumStatus(message = '',failed = false) {
+  $('#curriculum-panel').hidden = Boolean(message);
+  $('#curriculum-loading').hidden = !message;
+  $('#curriculum-load-status').textContent = message;
+  $('#reload-curriculum').hidden = !failed;
 }
 
 function render() {
+  const revision = ++rendering;
   today = localDate();
   daily = releaseFor(today);
   const state = store.value;
@@ -134,19 +132,29 @@ function render() {
   interviewPanel.hidden = !interviewMode;
   const prefix = interviewMode ? 'interview-' : principal ? 'principal-' : '';
   if (view !== 'workspace') panel.setAttribute('aria-labelledby',prefix+view+'-title');
+  const curriculum = runtime.get(track);
+  if (track !== masteryTrack && !curriculum) {
+    showCurriculumStatus('Loading curriculum…');
+    return runtime.load(track).then(() => {
+      if (revision === rendering) render();
+      return true;
+    },() => {
+      if (revision === rendering) showCurriculumStatus('This curriculum could not load. Reload the workspace to try again.',true);
+      return false;
+    });
+  }
+  showCurriculumStatus();
   calibration.draw(view,state.calibration,today,principal);
-  if (interviewMode) {
-    interview.draw(view,interviewPanel,state.interview,today);
-    return;
+  if (curriculum) {
+    const target = interviewMode ? interviewPanel : principalPanel;
+    curriculum.draw(view,target,interviewMode ? state.interview : state.principal,today);
+  } else {
+    if (view === 'workspace') drawDashboard(state,metrics(state,today));
+    if (view === 'practice') drawLibrary(state);
+    if (view === 'roadmap') drawRoadmap(state);
+    if (view === 'progress') drawProgress(state,metrics(state,today));
   }
-  if (principal) {
-    principalViews.draw(view,principalPanel,state.principal,today);
-    return;
-  }
-  if (view === 'workspace') drawDashboard(state,metrics(state,today));
-  if (view === 'practice') drawLibrary(state);
-  if (view === 'roadmap') drawRoadmap(state);
-  if (view === 'progress') drawProgress(state,metrics(state,today));
+  return true;
 }
 
 function drawDashboard(state,report) {
@@ -387,6 +395,7 @@ $('#reset-filters').addEventListener('click',() => openLibrary());
 $('#previous-page').addEventListener('click',() => flipPage(-1));
 $('#next-page').addEventListener('click',() => flipPage(1));
 $('.library-controls').addEventListener('input',() => { page = 0; drawLibrary(store.value); });
+$('#reload-curriculum').addEventListener('click',() => location.reload());
 window.addEventListener('hashchange',showRoute);
 window.addEventListener('focus',refreshDate);
 document.addEventListener('visibilitychange',refreshDate);
@@ -399,72 +408,9 @@ $('#training-budget').addEventListener('change',async event => {
   });
 });
 
-async function checksum(value) {
-  const bytes = new TextEncoder().encode(JSON.stringify(value));
-  const result = await crypto.subtle.digest('SHA-256',bytes);
-  return Array.from(new Uint8Array(result),byte => byte.toString(16).padStart(2,'0')).join('');
-}
 
-$('#export').addEventListener('click',async () => {
-  const backup = {...store.value,schemaVersion:2,contentVersion,exportedAt:new Date().toISOString()};
-  backup.checksum = await checksum(backup);
-  const url = URL.createObjectURL(new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}));
-  const file = link('',url);
-  file.download = 'mastery-progress-'+today+'.json';
-  file.click();
-  setTimeout(() => URL.revokeObjectURL(url),1000);
-  $('#backup-status').textContent = 'Backup created.';
-});
-$('#import').addEventListener('click',() => $('#import-file').click());
-$('#import-file').addEventListener('change',async event => {
-  const [file] = event.target.files;
-  event.target.value = '';
-  if (!file) return;
-  try {
-    if (file.size > 8_000_000) throw Error('Backup exceeds the 8 MB import limit.');
-    const {checksum:expected,...raw} = JSON.parse(await file.text());
-    if (expected !== undefined && (typeof expected !== 'string' || await checksum(raw) !== expected)) {
-      throw Error('The backup checksum does not match.');
-    }
-    if (raw.schemaVersion !== undefined && raw.schemaVersion !== raw.version) throw Error('Unknown backup schema.');
-    const incoming = readState(raw);
-    const primary = store.value;
-    const collections = [
-      ['24-week attempts',primary.attempts,incoming.attempts],
-      ['Calibration submissions',primary.calibration,incoming.calibration],
-      ['Principal attempts',primary.principal.attempts,incoming.principal.attempts],
-      ['Original Principal reviews',primary.principal.reviews,incoming.principal.reviews],
-      ['Principal retest attempts',primary.principal.reviewAttempts,incoming.principal.reviewAttempts],
-      ['Panel feedback',primary.principal.panelFeedback,incoming.principal.panelFeedback],
-      ['Artifacts',primary.principal.artifacts,incoming.principal.artifacts],
-      ['Decisions',primary.principal.decisions,incoming.principal.decisions],
-      ['Interview attempts',primary.interview.attempts,incoming.interview.attempts],
-      ['Interview retests',primary.interview.reviews,incoming.interview.reviews],
-      ['Interview gate evidence',primary.interview.gates,incoming.interview.gates],
-    ];
-    const preview = workbench.show('Preview backup merge','Portable progress');
-    preview.append(el('p','Backup schema '+raw.version+(raw.exportedAt ? ' · '+String(raw.exportedAt).slice(0,28) : '')));
-    const differences = el('ul','','principal-list');
-    for (const [label,current,backup] of collections) {
-      const ids = Object.keys(backup);
-      const fresh = ids.filter(id => !Object.hasOwn(current,id)).length;
-      differences.append(el('li',label+' · '+fresh+' new · '+(ids.length-fresh)+' existing'));
-    }
-    preview.append(differences,el('p','Existing records with matching IDs keep their latest version. Settings, notes and drafts can also be updated.','muted'));
-    preview.append(button('Merge backup',async event => {
-      event.currentTarget.disabled = true;
-      const saved = await store.commit(state => mergeState(state,incoming));
-      workbench.dismiss();
-      $('#backup-status').textContent = saved ? 'Backup merged into your progress.' : 'Backup restored in this tab. Local saving is blocked.';
-    },'button primary'));
-    preview.append(button('Cancel merge',workbench.dismiss));
-  } catch (error) {
-    $('#backup-status').textContent = error instanceof SyntaxError
-      ? 'Choose a valid Mastery Lab JSON backup under 8 MB.'
-      : String(error.message).slice(0,180);
-  }
-});
 prepare();
+mountProgressBackup(store,workbench);
 showRoute();
 $('#app-fallback').hidden = true;
 $('#track-controls').hidden = false;

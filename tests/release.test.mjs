@@ -3,8 +3,9 @@ import { execFileSync } from 'node:child_process';
 import { cp,mkdtemp,readFile,rm,unlink,writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath,pathToFileURL } from 'node:url';
 import test from 'node:test';
+import { capstoneGate,interviewExerciseRefs,principalExerciseRefs } from '../site/data/curriculum-refs.mjs';
 
 const root = fileURLToPath(new URL('../',import.meta.url));
 
@@ -55,6 +56,10 @@ test('the build produces a revision manifest and rotates asset paths when static
     assert.ok(index.includes(first.assets+'/app.mjs'));
     assert.ok(index.includes(first.assets+'/styles.css'));
     assert.ok(await readFile(join(output,first.assets,'assets/manrope.woff2')));
+    const refs = await import(pathToFileURL(join(output,first.assets,'data/curriculum-refs.mjs')).href);
+    assert.equal(refs.capstoneGate,capstoneGate);
+    assert.deepEqual(refs.principalExerciseRefs,principalExerciseRefs);
+    assert.deepEqual(refs.interviewExerciseRefs,interviewExerciseRefs);
     assert.ok(await readFile(join(output,'data/daily.json')));
     await writeFile(join(scratch,'site/styles.css'),'body { color: rebeccapurple }');
     build();
