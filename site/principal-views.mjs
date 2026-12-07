@@ -1,7 +1,7 @@
 import { button,choice,el,field,link } from './dom.mjs';
 import { artifactTypes,capstoneDeliverables,competencies,domains,resources } from './data/principal/catalog.mjs';
 import { days,exerciseById,resourceById,sections,weekById } from './data/principal/index.mjs';
-import { dailyPlan,hasGateEvidence,principalScore,qualifies,reportPrincipal } from './principal-model.mjs';
+import { dailyPlan,hasGateEvidence,meetsRubric,principalScore,qualifies,reportPrincipal,reviewerRoles } from './principal-model.mjs';
 
 const label = value => value.replaceAll('-',' ').replace(/^./,initial => initial.toUpperCase());
 const EMPTY = 'No evidence recorded yet.';
@@ -143,9 +143,9 @@ export function createPrincipalViews(workbench) {
     if (next) focus.append(next.item ? reviewAction(next) : exerciseAction(next));
     focus.append(link('Browse exercises','#practice','text-button'));
 
-    const observed = report.competencyScores.filter(item => item.count).sort((a,b) => a.average-b.average);
+    const observed = report.competencyScores.filter(item => item.average !== null).sort((a,b) => a.average-b.average);
     const weaknesses = card('Weakest competencies',list((observed.length ? observed : report.competencyScores).slice(0,3).map(item =>
-      item.title+' · '+(item.count ? item.average+' / 100 observed · '+item.count+' of '+item.total+' independent' : 'awaiting evidence'),
+      item.title+' · '+(item.average !== null ? item.average+' / 100 observed · '+item.count+' of '+item.total+' independent' : 'awaiting evidence'),
     )));
     const notes = card('Workspace notes',el('p',state.notes.body || 'Capture questions and follow-ups for your next session.','principal-text'));
     notes.append(action('Edit workspace notes',workbench.notes));
@@ -208,7 +208,7 @@ export function createPrincipalViews(workbench) {
       const matching = report.selected.filter(item => {
         const evidence = report.evidenceByExercise.get(item.id);
         const draft = state.drafts[item.id] && !state.drafts[item.id].cleared;
-        const progress = evidence?.original ? 'independent' : evidence ? 'attempted' : draft ? 'draft' : 'new';
+        const progress = evidence?.independent ? 'independent' : evidence ? 'attempted' : draft ? 'draft' : 'new';
         return (filters.domain === 'all' || filters.domain === item.domain)
           && (filters.week === 'all' || Number(filters.week) === item.week)
           && (filters.classification === 'all' || (filters.classification === 'core') === item.core)
@@ -225,7 +225,9 @@ export function createPrincipalViews(workbench) {
       previous.disabled = page === 0;
       next.disabled = page >= pages-1;
     }
-    root.replaceChildren(heading('practice','Principal practice','Find diagnostics, timed assessments, production labs and changed-constraint exercises.'),controls,meta,results,paging);
+    const intro = heading('practice','Principal practice','Find diagnostics, timed assessments, production labs and changed-constraint exercises.');
+    intro.append(link('Calibration Lab','#calibration','text-button'));
+    root.replaceChildren(intro,controls,meta,results,paging);
     draw();
   }
 
@@ -314,7 +316,7 @@ export function createPrincipalViews(workbench) {
     const queue = card('Principal review queue',reviewList(report.due));
     queue.id = 'principal-review-card';
     queue.tabIndex = -1;
-    const rubric = card('Evidence scores',scores,el('p','Scores use independently verified attempts, spaced retests and portfolio evidence. The rubric is a self-assessment that can be discussed with a reviewer.','muted'));
+    const rubric = card('Evidence scores',scores,el('p','Scores use self-assessed attempts, spaced retests and portfolio evidence. Calibration Lab and capstone reviewer feedback are reported separately.','muted'));
     const profile = competencies.map(skill => report.competencyScores.find(value => value.id === skill.id));
     const key = el('ol','','principal-list');
     key.append(...profile.map(item => el('li',item.title+' · '+(item.average === null ? 'Awaiting evidence' : item.average+' / 100 observed')
@@ -325,11 +327,43 @@ export function createPrincipalViews(workbench) {
     const attempts = report.attempts.slice(0,12);
     const history = card('Principal practice history',attempts.length ? timeline(attempts.map(item => row(
       exerciseById.get(item.exerciseId).title,
-      item.date+' · '+principalScore(item.scores)+'/100 · '+(item.aided ? 'Aided' : qualifies(item) ? 'Independent evidence' : 'Below gate criteria'),
+      item.date+' · '+principalScore(item.scores)+'/100 · '+(item.aided ? 'Aided' : item.repeated ? 'Repeated prompt' : qualifies(item) ? 'Independent evidence' : 'Below gate criteria'),
       action('View evidence for '+item.exerciseId+' on '+item.date,() => workbench.attempt(item),'View evidence'),
     ))) : el('p',EMPTY,'muted'));
+    const reviews = card('Delayed review history');
+    if (report.reviewHistory.length) {
+      const entries = timeline(report.reviewHistory.map(item => row(
+        exerciseById.get(item.exerciseId).title,
+        item.date+' · day '+item.offset+' · '+(qualifies(item) ? 'Passed' : 'Needs further practice'),
+        action('View retest from '+item.date+' for '+item.exerciseId+' at day '+item.offset,() => workbench.attempt(item),'View retest'),
+      )));
+      reviews.append(detail(report.reviewHistory.length+' recorded review attempts',entries));
+    } else reviews.append(el('p','Your delayed reviews will appear here.','muted'));
+
+    const panel = card('Capstone reviewer feedback');
+    if (!report.defenses.length) panel.append(el('p','Submit a final architecture defense to record a separate reviewer assessment.','muted'));
+    else {
+      const [latest] = report.defenses.slice(-1);
+      panel.append(action('Record reviewer feedback',() => workbench.panelReview(latest.id)));
+      if (report.defenses.length > 1) {
+        const previous = report.defenses.slice(0,-1).map((item,index) =>
+          row('Defense '+(index+1),item.date,action('Record feedback for defense '+(index+1),() => workbench.panelReview(item.id),'Record feedback')),
+        );
+        panel.append(detail('Earlier defenses',timeline(previous)));
+      }
+    }
+    for (const item of report.panelFeedback) {
+      const title = reviewerRoles[item.role]+' · '+item.date;
+      const index = report.defenses.findIndex(defense => defense.id === item.attemptId);
+      const self = report.defenses[index];
+      panel.append(detail(title,el('p',principalScore(item.scores)+' / 100 · '+(meetsRubric(item.scores) ? 'Rubric threshold met' : 'Revision requested')),
+        el('p','Defense '+(index+1)+' · learner score '+principalScore(self?.scores)+' / 100','muted'),
+        el('p',item.observation,'principal-text'),el('p','Next defense: '+item.nextAction,'principal-text')));
+    }
+    const repository = document.querySelector('[data-repository]').href;
+    panel.append(link('Panel guide and real-work follow-through',repository+'/blob/main/docs/learning-evidence.md#capstone-panel','reference-link'));
     const grid = el('div','','progress-grid principal-grid');
-    grid.append(rubric,queue,skills,capstone,history);
+    grid.append(rubric,queue,skills,capstone,history,reviews,panel);
     root.replaceChildren(heading('progress','Principal evidence','Measure practice, independent reasoning, retention and the quality of your portfolio.'),grid);
   }
 

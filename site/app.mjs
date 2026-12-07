@@ -1,3 +1,4 @@
+import { createCalibrationView } from './calibration-view.mjs';
 import { baseline } from './data/baseline.mjs';
 import { levels,phases,protocol,session } from './data/curriculum.mjs';
 import { days,supplemental } from './data/practice.mjs';
@@ -56,6 +57,7 @@ const workbench = createWorkbench(store,notify,() => {
 
 const principalWorkbench = createPrincipalWorkbench(store,workbench,notify,id => workbench.openExercise(getExercise(id)));
 const principalViews = createPrincipalViews(principalWorkbench);
+const calibration = createCalibrationView(store,workbench);
 const activeTrack = () => trackOverride ?? store.value.principal.settings.track;
 
 function showRoute() {
@@ -63,7 +65,7 @@ function showRoute() {
   const id = hash.startsWith('exercise/') ? hash.slice(9) : '';
   const item = id ? exerciseById.get(id) ?? getExercise(id) : null;
   if (item) trackOverride = item.track ?? 'mastery-24';
-  const target = item ? 'practice' : hash === 'reviews' ? 'progress' : views.includes(hash) ? hash : hash === 'main' && view || 'workspace';
+  const target = item || hash === 'calibration' ? 'practice' : hash === 'reviews' ? 'progress' : views.includes(hash) ? hash : hash === 'main' && view || 'workspace';
   const changed = view !== target;
   view = target;
   for (const name of views) {
@@ -79,6 +81,7 @@ function showRoute() {
     window.scrollTo({top:0,behavior:'instant'});
   }
   render();
+  if (hash === 'calibration') $('#calibration').focus();
   if (hash === 'reviews') $(activeTrack() === trackId ? '#principal-review-card' : '#review-card').focus();
   if (item?.track === trackId) principalWorkbench.open(item);
   else if (item) workbench.openExercise(item);
@@ -90,6 +93,7 @@ function render() {
   daily = releaseFor(today);
   const state = store.value;
   const principal = activeTrack() === trackId;
+  calibration.draw(view,state.calibration,today,principal);
   $('#training-track').value = activeTrack();
   $('#training-budget').value = state.principal.settings.budget;
   $('#budget-control').hidden = !principal;
@@ -402,8 +406,11 @@ $('#import-file').addEventListener('change',async event => {
     const primary = store.value;
     const collections = [
       ['24-week attempts',primary.attempts,incoming.attempts],
+      ['Calibration submissions',primary.calibration,incoming.calibration],
       ['Principal attempts',primary.principal.attempts,incoming.principal.attempts],
-      ['Principal reviews',primary.principal.reviews,incoming.principal.reviews],
+      ['Original Principal reviews',primary.principal.reviews,incoming.principal.reviews],
+      ['Principal retest attempts',primary.principal.reviewAttempts,incoming.principal.reviewAttempts],
+      ['Panel feedback',primary.principal.panelFeedback,incoming.principal.panelFeedback],
       ['Artifacts',primary.principal.artifacts,incoming.principal.artifacts],
       ['Decisions',primary.principal.decisions,incoming.principal.decisions],
     ];

@@ -1,12 +1,13 @@
 import { baseline } from './data/baseline.mjs';
 import { days } from './data/practice.mjs';
 import { levels, phases, reviewIntervals, rubric } from './data/curriculum.mjs';
+import { mergeCalibration,readCalibration } from './calibration-model.mjs';
 import { emptyPrincipal, mergePrincipal, readPrincipal } from './principal-model.mjs';
 import { addDays, isDate, releaseFor } from './data/calendar.mjs';
 
 export const legacyStorageKey = 'problem-solving-mastery.progress.v1';
 export const storageKey = 'problem-solving-mastery.progress.v2';
-export const helpOptions = ['none','hint1','hint2','hint3','hint4','solution'];
+export const helpOptions = ['none','hint1','hint2','hint3','hint4','reference','solution'];
 export const coreDays = days.filter(day => day.number !== 7);
 const exercises = new Map([...baseline, ...days].map(item => [item.id, item]));
 const groups = ['attempts', 'gates', 'reviews', 'reviewEntries', 'drafts'];
@@ -17,7 +18,7 @@ const minMax = (value,max) => Math.max(0,Math.min(max,Math.trunc(Number(value) |
 const rubricValues = values => rubric.map(([,max],index) => minMax(values?.[index],max));
 const helpIndex = value => Math.max(0,helpOptions.indexOf(value));
 
-export const emptyState = () => Object.fromEntries([['version',2], ...groups.map(group => [group,{}]), ['principal',emptyPrincipal()]]);
+export const emptyState = () => Object.fromEntries([['version',2], ...groups.map(group => [group,{}]), ['principal',emptyPrincipal()], ['calibration',{}]]);
 
 export function getExercise(id) {
   if (exercises.has(id)) return exercises.get(id);
@@ -35,8 +36,8 @@ export function rank(value) {
   return index < 0 ? 'Unrated' : 'L' + index + ' · ' + levels[index][1];
 }
 
-export function effectiveHelp(value, revealed) {
-  return helpOptions[Math.max(helpIndex(value),minMax(revealed,4))];
+export function effectiveHelp(value,revealed,...knownHelp) {
+  return helpOptions[Math.max(helpIndex(value),minMax(revealed,4),...knownHelp.map(helpIndex))];
 }
 
 export function independent(attempt) {
@@ -48,7 +49,10 @@ export function readState(raw) {
   if (!record(raw) || ![1,2].includes(raw.version) || !groups.slice(0,3).every(group => record(raw[group]))
       || groups.slice(3).some(group => raw[group] !== undefined && !record(raw[group]))) throw Error('Invalid progress backup.');
   const state = emptyState();
-  if (raw.version === 2) state.principal = readPrincipal(raw.principal);
+  if (raw.version === 2) {
+    state.principal = readPrincipal(raw.principal);
+    state.calibration = readCalibration(raw.calibration);
+  }
   for (const [id,attempt] of Object.entries(raw.attempts)) {
     if (!getExercise(id) || !record(attempt) || !isDate(attempt.date)) throw Error('Invalid or unrecognized attempt '+id+'.');
     const revealed = minMax(attempt.revealed,4);
@@ -103,15 +107,16 @@ function latest(current,backup) {
 export function mergeState(current, backup) {
   const result = emptyState();
   result.principal = mergePrincipal(current.principal,backup.principal);
+  result.calibration = mergeCalibration(current.calibration,backup.calibration);
   for (const group of ['attempts','gates','drafts']) {
     for (const key of new Set([...Object.keys(current[group] ?? {}), ...Object.keys(backup[group] ?? {})])) {
       const left = current[group]?.[key];
       const right = backup[group]?.[key];
       const winner = latest(left,right);
       const revealed = Math.max(left?.revealed ?? 0,right?.revealed ?? 0);
-      result[group][key] = revealed > (winner.revealed ?? 0) && !winner.cleared
-        ? {...winner,revealed,help:effectiveHelp(winner.help,revealed)}
-        : winner;
+      result[group][key] = group === 'gates' || winner.cleared
+        ? winner
+        : {...winner,revealed,help:effectiveHelp(winner.help,revealed,left?.help,right?.help)};
     }
   }
   for (const [id,attempt] of Object.entries(result.attempts)) {

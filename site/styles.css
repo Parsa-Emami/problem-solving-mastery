@@ -332,3 +332,14 @@ dialog::backdrop { background:#08060dbd; backdrop-filter:blur(6px) }
   .principal-card .button + .text-button { margin-inline-start:0; display:flex }
 }
 .principal-radar { display:block; width:min(100%,360px); height:auto; margin-inline:auto }
+
+.calibration-card { margin-block:1rem; scroll-margin-block-start:132px }
+.calibration-card p,.calibration-item p { margin-block:.5rem }
+.calibration-card .utility-actions { display:flex; flex-wrap:wrap; gap:.55rem; margin-block-start:.4rem }
+.calibration-item { padding-block:.6rem; border-block-end:1px solid var(--line) }
+.calibration-item summary { cursor:pointer; min-height:28px; font-weight:700 }
+.calibration-item h4 { margin-block:.8rem .3rem }
+.calibration-questions fieldset { margin-block:1rem; min-inline-size:0 }
+.calibration-questions fieldset > p { margin-block:.25rem .65rem }
+.calibration-option { display:flex; align-items:flex-start; gap:.65rem; min-height:32px; margin-block:.35rem }
+.calibration-option input[type=radio] { flex:none; width:1.05rem; min-height:1.05rem; height:1.05rem; margin-block:.16rem 0; accent-color:#ad96ff }

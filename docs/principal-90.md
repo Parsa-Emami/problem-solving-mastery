@@ -51,3 +51,5 @@ Use the [local lab fixtures](../labs/principal/README.md) with synthetic data or
 **Threat model.** Import files are untrusted input. The app bounds file and field size, checks supported exercise IDs and rejects broken principal artifact/review references. The checksum detects an altered file and carries no authentication claim. Content, notes and portfolio statements render as text. The same-origin CSP remains in effect. External references use curated HTTPS URLs. Treat a downloaded backup as personal data. Keep any credentials or employer material outside the training workspace and repository. Rubric values and evidence are local and editable by the learner.
 
 See the [original audit](audit-principal-90.md) and [verification checklist](principal-90-verification.md).
+
+See [learning evidence](learning-evidence.md) for scored calibration, changed retests, the separate reviewer assessment and post-sprint work samples.

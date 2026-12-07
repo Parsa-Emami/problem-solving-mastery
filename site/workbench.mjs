@@ -4,7 +4,7 @@ import { phases,rubric } from './data/curriculum.mjs';
 import { days } from './data/practice.mjs';
 import { activeDraft,dueReviews,effectiveHelp,exerciseComplete,gateStatus,getExercise,helpOptions,score } from './model.mjs';
 
-const helpLabels = ['Independent','Hint 1 · Framing','Hint 2 · Direction','Hint 3 · Pattern','Hint 4 · Pseudocode','Saw a solution'];
+const helpLabels = ['Independent','Hint 1 · Framing','Hint 2 · Direction','Hint 3 · Pattern','Hint 4 · Pseudocode','Read a reference','Saw a solution'];
 const anchors = [
   'Defines the goal, assumptions and constraints.',
   'Uses workable subproblems or a testable model.',
@@ -106,19 +106,25 @@ export function createWorkbench(store,notify,onClose) {
       }
     },'text-button');
     tools.append(copy);
-    if (item.reading && item.phase > 0) tools.append(link('Reference reading',item.reading.url,'text-button'));
+    const reading = item.reading && item.phase > 0 ? link('Reference reading',item.reading.url,'text-button') : null;
+    if (reading) {
+      reading.target = '_blank';
+      reading.rel = 'noopener noreferrer';
+      tools.append(reading);
+    }
     root.append(tools);
 
     const previous = store.value.attempts[item.id];
     const draft = activeDraft(store.value,item.id);
     let revealed = Math.max(previous?.revealed ?? 0,draft?.revealed ?? 0);
+    let mandatoryHelp = effectiveHelp(previous?.help,revealed,draft?.help);
     const form = el('form','','form');
     form.append(el('h3',previous?.completed ? 'Update your attempt' : 'Record your reasoning'));
     const row = el('div','','form-grid');
     const minutes = field(row,'Minutes spent','input',{name:'minutes',type:'number',min:'1',max:'600',value:draft?.minutes ?? previous?.minutes ?? '',required:true});
     const help = field(row,'Help used','select',{name:'help'});
     helpOptions.forEach((value,index) => choice(help,value,helpLabels[index]));
-    help.value = effectiveHelp(draft?.help ?? previous?.help,revealed);
+    help.value = effectiveHelp(draft?.help ?? previous?.help,revealed,mandatoryHelp);
     form.append(row);
 
     const notes = field(form,'Evidence and mistakes','textarea',{name:'notes',maxLength:12000,minLength:8,required:true,placeholder:'Write your assumptions, tested approach, evidence and a lesson to reuse.'});
@@ -169,7 +175,7 @@ export function createWorkbench(store,notify,onClose) {
     function queueDraft() {
       const value = {
         updatedAt:Date.now(), minutes:minutes.value === '' ? '' : Number(minutes.value), notes:notes.value,
-        help:effectiveHelp(help.value,revealed), revealed, rubric:scores.map(input => input.value === '' ? '' : Number(input.value)),
+        help:effectiveHelp(help.value,revealed,mandatoryHelp), revealed, rubric:scores.map(input => input.value === '' ? '' : Number(input.value)),
         accepted:accepted.checked,
       };
       total.textContent = score(value.rubric)+' / 100';
@@ -180,14 +186,24 @@ export function createWorkbench(store,notify,onClose) {
       },250);
     }
     function trackHelp() {
-      const selection = effectiveHelp(help.value,revealed);
-      help.value = selection;
-      Array.from(help.options).forEach((option,index) => { option.disabled = index < revealed; });
+      help.value = effectiveHelp(help.value,revealed,mandatoryHelp);
+      const floor = helpOptions.indexOf(effectiveHelp(mandatoryHelp,revealed));
+      Array.from(help.options).forEach((option,index) => { option.disabled = index < floor; });
     }
     trackHelp();
     total.textContent = score(scores.map(input => input.value))+' / 100';
     form.addEventListener('input',queueDraft);
     help.addEventListener('change',trackHelp);
+    if (reading) {
+      const recordReference = () => {
+        mandatoryHelp = effectiveHelp('reference',revealed,mandatoryHelp);
+        trackHelp();
+        queueDraft();
+        flushDraft();
+      };
+      reading.addEventListener('click',recordReference);
+      reading.addEventListener('auxclick',event => { if (event.button === 1) recordReference(); });
+    }
 
     if (item.phase > 0 && !item.assessment && !item.interview && item.phase !== 15) {
       const hints = el('div','','hint-panel');
@@ -237,7 +253,7 @@ export function createWorkbench(store,notify,onClose) {
         }
         state.attempts[item.id] = {
           date, updatedAt:now, minutes:Number(minutes.value), rubric:scores.map(input => Number(input.value)),
-          accepted:accepted.checked, completed:true, help:effectiveHelp(help.value,revealed), revealed, notes:notes.value.trim(),
+          accepted:accepted.checked, completed:true, help:effectiveHelp(help.value,revealed,mandatoryHelp,saved?.help,activeDraft(state,item.id)?.help), revealed, notes:notes.value.trim(),
         };
         state.drafts[item.id] = {updatedAt:now,cleared:true};
       });

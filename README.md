@@ -9,6 +9,8 @@ Mastery Lab includes the original 24-week curriculum and **Principal 90**, a sec
 
 [Principal 90 curriculum and evidence guide](docs/principal-90.md) · [Local lab fixtures](labs/principal/README.md) · [Verification and deployment](docs/principal-90-verification.md)
 
+Use [Calibration Lab](https://parsa-emami.github.io/problem-solving-mastery/#calibration) from either track for a scored baseline, worked examples and a delayed transfer form. The [learning evidence guide](docs/learning-evidence.md) covers retests, capstone reviewer feedback and the bridge to real work.
+
 ## Start the baseline
 
 1. Select **Start baseline** on the dashboard or [open the first exercise directly](https://parsa-emami.github.io/problem-solving-mastery/#exercise/PSM-00-Q01). You can also read [the first exercise](daily/2026-11-29.md) in GitHub.
