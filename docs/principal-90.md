@@ -1,6 +1,6 @@
 # Principal 90
 
-Select **90-day Principal sprint** from Curriculum track in Mastery Lab. Choose 15, 25 or 35 hours per week. The app preserves both tracks and starts the sprint on first selection using the same Asia/Tehran day boundary as the existing calendar. Principal 90 trains for engineering judgment and produces a portfolio. A career progression decision also depends on sustained organizational impact.
+Select the **Principal 90** tab in Mastery Lab. Choose 15, 25 or 35 hours per week. The app preserves both tracks and starts the sprint on first selection using the same Asia/Tehran day boundary as the existing calendar. Principal 90 trains for engineering judgment and produces a portfolio. A career progression decision also depends on sustained organizational impact.
 
 ## Curriculum map
 

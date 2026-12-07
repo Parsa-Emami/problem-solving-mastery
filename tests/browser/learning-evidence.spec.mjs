@@ -52,7 +52,7 @@ test('both tracks share scored calibration, worked examples, delayed transfer an
   await page.keyboard.press('Escape');
   await expect(laboratory.getByRole('button',{name:'Review Baseline · Form A'})).toBeFocused();
   await expect(laboratory.getByText(/Delayed transfer opens 2026-12-14/)).toBeVisible();
-  await page.getByLabel('Curriculum track').selectOption('principal-90');
+  await page.getByRole('tab',{name:'Principal 90',exact:true}).click();
   await expect(laboratory.getByText(/Baseline · Form A · 11 \/ 12/)).toBeVisible();
 
   await page.clock.setFixedTime(new Date('2026-12-14T08:00:00Z'));
@@ -82,7 +82,7 @@ test('both tracks share scored calibration, worked examples, delayed transfer an
 test('a repeated original is excluded and a failed delayed attempt stays visible after a new scenario passes',async ({page}) => {
   await page.clock.setFixedTime(dayZero);
   await page.goto('/#workspace');
-  await page.getByLabel('Curriculum track').selectOption('principal-90');
+  await page.getByRole('tab',{name:'Principal 90',exact:true}).click();
   await page.goto('/#exercise/PSM90-DIAG-CODING');
   await fillPrincipal(page,{verified:false});
   await page.goto('/#exercise/PSM90-DIAG-CODING');
@@ -110,7 +110,7 @@ test('a repeated original is excluded and a failed delayed attempt stays visible
 test('a completed defense can capture a reviewer assessment separately',async ({page}) => {
   await page.clock.setFixedTime(dayZero);
   await page.goto('/#workspace');
-  await page.getByLabel('Curriculum track').selectOption('principal-90');
+  await page.getByRole('tab',{name:'Principal 90',exact:true}).click();
   await page.goto('/#exercise/PSM90-CAPSTONE-6');
   await fillPrincipal(page);
   await page.getByRole('link',{name:'Progress',exact:true}).click();

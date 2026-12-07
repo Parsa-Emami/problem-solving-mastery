@@ -24,7 +24,7 @@ async function save(page,{review = false,help = 'none',partial = false} = {}) {
 test('selects the interview track, starts a plan, saves evidence, and restores the same record from backup',async ({page,browser,baseURL}) => {
   await page.clock.setFixedTime(start);
   await page.goto('/');
-  await page.getByLabel('Curriculum track').selectOption('interview-90');
+  await page.getByRole('tab',{name:'Interview 90',exact:true}).click();
   await expect(page).toHaveURL(/#interview$/);
   await expect(page.getByRole('heading',{name:'Interview Mastery 90',exact:true})).toBeVisible();
   await page.getByRole('button',{name:'Start Interview Mastery'}).click();
@@ -63,7 +63,7 @@ test('selects the interview track, starts a plan, saves evidence, and restores t
     await receiver.close();
   }
 
-  await page.getByLabel('Curriculum track').selectOption('principal-90');
+  await page.getByRole('tab',{name:'Principal 90',exact:true}).click();
   await expect(page.locator('#principal-progress h1')).toBeVisible();
   await expect(page.getByLabel('Study budget')).toHaveValue('25');
 });
@@ -88,7 +88,7 @@ test('keeps aided evidence separate and supports accessible retest and journal w
   await page.getByText(/Stable compaction · 2026-12-07 · 80/).click();
   await expect(page.getByText(/An empty boundary input was missed/)).toBeVisible();
   await page.getByRole('link',{name:'Roadmap',exact:true}).click();
-  await expect(page.getByRole('heading',{name:'The 90-day roadmap'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Roadmap'})).toBeVisible();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
   expect(overflow).toBe(false);
   expect((await new AxeBuilder({page}).withTags(styles).analyze()).violations.map(issue => issue.id)).toEqual([]);

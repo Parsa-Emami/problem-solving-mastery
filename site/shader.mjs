@@ -200,10 +200,12 @@ export function mountMotion() {
   window.addEventListener('hashchange',update);
   update();
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  document.querySelectorAll('[data-spot]').forEach(card=>card.addEventListener('pointermove',event=>{
+  document.querySelector('#workspace').addEventListener('pointermove',event=>{
     if (motion.matches || event.pointerType === 'touch') return;
+    const card = event.target.closest('[data-spot]');
+    if (!card) return;
     const rect = card.getBoundingClientRect();
     card.style.setProperty('--spot-x', (event.clientX-rect.left)+'px');
     card.style.setProperty('--spot-y', (event.clientY-rect.top)+'px');
-  },{passive:true}));
+  },{passive:true});
 }

@@ -5,7 +5,7 @@ A training lab for independent problem solving, engineering judgment and technic
 [**Open Mastery Lab**](https://parsa-emami.github.io/problem-solving-mastery/) · [Practice library](https://parsa-emami.github.io/problem-solving-mastery/#practice) · [Roadmap](ROADMAP.md) · [Daily exercises](daily/) · [Progress and scoring](PROGRESS.md) · [Skill matrix](SKILL-MATRIX.md)
 
 
-Mastery Lab includes the original 24-week curriculum, **Principal 90** with 96 core and 24 stretch exercises, and **Interview Mastery 90** for independent timed interview preparation. Select it from **Curriculum track** in the [live application](https://parsa-emami.github.io/problem-solving-mastery/). Principal 90 and Interview Mastery both offer 15, 25 and 35 hours per week. Work stays in this browser and can move via a previewed JSON merge.
+Mastery Lab includes the original 24-week curriculum, **Principal 90** with 96 core and 24 stretch exercises, and **Interview Mastery 90** for independent timed interview preparation. Switch curricula using the **Problem Solving**, **Principal 90** and **Interview 90** tabs in the [live application](https://parsa-emami.github.io/problem-solving-mastery/). Principal 90 and Interview Mastery both offer 15, 25 and 35 hours per week. Work stays in this browser and can move via a previewed JSON merge.
 
 [Principal 90 curriculum and evidence guide](docs/principal-90.md) · [Local lab fixtures](labs/principal/README.md) · [Verification and deployment](docs/principal-90-verification.md)
 

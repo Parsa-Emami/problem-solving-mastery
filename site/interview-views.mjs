@@ -1,4 +1,5 @@
-import { button,choice,el,field,link } from './dom.mjs';
+import { $,button,choice,el,field,link } from './dom.mjs';
+import { drawWorkspaceFrame,exerciseRow,interviewTrack,pageHeading,panelCard,trackHref } from './curriculum-ui.mjs';
 import { addDays,isDate,localDate } from './data/calendar.mjs';
 import { algorithmTopics,bankTargets,benchmarks,byId,checkpointSkills,exercises,firstDayRehearsal,mockFormats,schedules,sections,weeks } from './data/interview/index.mjs';
 import { checkpointAvailable,dayOf,dueReviews,helpOptions,interviewReport,qualifies,score } from './interview-model.mjs';
@@ -21,19 +22,8 @@ const scale = [[20,'Limited evidence'],[40,'Guidance needed'],[60,'Independent o
   [80,'Independent on new tasks'],[90,'Consistent under pressure'],[100,'Deep, verified reasoning']];
 const size = 12;
 
-function heading(view,title,description) {
-  const section = el('div','','page-heading interview-heading');
-  const name = el('h1',title);
-  name.id = 'interview-'+view+'-title';
-  section.append(name,el('p',description));
-  return section;
-}
-
-function card(title) {
-  const panel = el('article','','card progress-card interview-card');
-  panel.append(el('h2',title));
-  return panel;
-}
+const heading = (view,title,description,...controls) => pageHeading('interview-'+view+'-title',title,description,...controls);
+const card = panelCard;
 
 function details(title) {
   const panel = el('details','','principal-details');
@@ -74,17 +64,13 @@ export function createInterviewViews(store,workbench,notify) {
   };
 
   function row(item,report,title = item.title) {
-    const li = el('li','','card exercise-row');
-    const copy = el('div');
     const attempt = report.first.get(item.id)?.[1];
     const effort = attempt ? (qualifies(attempt) ? 'Independent pass' : helpOptions[attempt.help]) : null;
-    copy.append(el('p',[sections[item.kind],item.difficulty ?? item.topic,item.minutes+' min',effort].filter(Boolean).join(' · '),'mono muted'),
-      el('h3',title));
+    const caption = [sections[item.kind],item.difficulty ?? item.topic,item.minutes+' min',effort].filter(Boolean).join(' · ');
     const action = button('Open',() => open(item));
     action.setAttribute('aria-label','Open '+title);
     action.dataset.dialogReturn = item.id;
-    li.append(copy,action);
-    return li;
+    return exerciseRow(title,caption,action);
   }
 
   function drawWorkspace(root,state,today) {
@@ -122,7 +108,7 @@ export function createInterviewViews(store,workbench,notify) {
       chart.append(optional);
     }
 
-    const start = card('Set your 90-day start');
+    const start = card('Start date');
     start.id = 'interview-start';
     const form = el('form','','form interview-form');
     const input = field(form,'Start date (Tehran calendar)','input',{type:'date',required:true,max:'9999-09-30',value:state.settings.start || today});
@@ -136,7 +122,7 @@ export function createInterviewViews(store,workbench,notify) {
       const saved = await store.commit(snapshot => {
         snapshot.interview.settings = {...snapshot.interview.settings,start:date,updatedAt:Date.now()};
       });
-      root.querySelector('h1')?.focus({preventScroll:true});
+      $('#hero-title').focus({preventScroll:true});
       notify(saved ? 'Interview start date saved.' : 'Start date is set in this tab. Export a backup to keep it.');
     });
     const activeDays = schedule.filter(item => !item.rest).length;
@@ -145,18 +131,26 @@ export function createInterviewViews(store,workbench,notify) {
     const reviews = dueReviews(state,today,report.first);
     const quick = card('Your next review');
     quick.append(el('p',reviews.length ? reviews.length+' exercises due for recall.' : 'Record an attempt to schedule a delayed review.'),
-      link('Open review queue','#interview/progress','button secondary'),link('Open Calibration Lab','#calibration','button secondary'));
+      link('Open review queue',trackHref(interviewTrack,'reviews'),'button secondary'));
     const side = el('div','','interview-sidebar');
     side.append(start,quick);
-    const layout = el('div','','interview-layout');
+    const layout = el('div','','workspace-columns');
     layout.append(chart,side);
-    const title = heading('workspace','Interview Mastery 90','Build independent engineering and interview skills through 90 days of practice and evidence.');
-    title.querySelector('h1').tabIndex = -1;
-    if (!state.settings.start) {
-      const begin = button('Set a start date',() => input.focus(),'button primary');
-      title.append(begin);
-    }
-    root.replaceChildren(title,layout);
+    root.replaceChildren(layout);
+    const scheduled = schedule.flatMap(plan => plan.items);
+    const logged = scheduled.filter(item => report.first.has(item.id)).length;
+    drawWorkspaceFrame({
+      title:'Interview',accent:'Mastery 90',context:'Day '+currentDay+' of 90',
+      description:'Build independent engineering and interview skills through timed practice, feedback and evidence.',
+      action:{label:state.settings.start ? 'Open day plan' : 'Set a start date',
+        run:() => state.settings.start ? dayPicker.focus() : input.focus()},
+      stats:[
+        {label:'Training progress',value:logged+' / '+scheduled.length,detail:'Scheduled activities logged',destination:'progress',
+          meter:{completed:logged,total:scheduled.length}},
+        {label:'Final requirements',value:report.gates.filter(gate => gate.passed).length+' / '+report.gates.length,detail:'Verified readiness evidence',destination:'progress'},
+        {label:'Reviews due',value:reviews.length,detail:'Independent retests',destination:'reviews'},
+      ],
+    },interviewTrack,today);
   }
 
   function drawPractice(root,state,today) {
@@ -203,16 +197,20 @@ export function createInterviewViews(store,workbench,notify) {
       filter = {text:query.value,kind:kind.value,difficulty:difficulty.value,page:0};
       show();
     });
-    const bridge = el('div','','utility-actions interview-bridge');
-    bridge.append(link('Calibration Lab','#calibration','button secondary'),
-      link('24-week baseline exercise','#exercise/PSM-00-Q01','button secondary'),
-      link('Principal 90 coding diagnostic','#exercise/PSM90-DIAG-CODING','button secondary'));
-    root.replaceChildren(heading('practice','Interview practice','Choose a timed exercise, a screening format or a project to defend.'),bridge,controls,summary,list,buttons);
+    const bridge = details('Related exercises');
+    const links = el('div','','utility-actions');
+    links.append(link('24-week baseline exercise','#exercise/PSM-00-Q01','reference-link'),
+      link('Principal 90 coding diagnostic','#exercise/PSM90-DIAG-CODING','reference-link'));
+    bridge.append(links);
+    const meta = el('div','','library-meta');
+    meta.append(summary,bridge);
+    root.replaceChildren(heading('practice','Practice','Choose a timed exercise, a screening format or a project to defend.',
+      link('Calibration Lab',trackHref(interviewTrack,'calibration'),'button secondary')),controls,meta,list,buttons);
     show();
   }
 
   function drawRoadmap(root,state,today) {
-    const grid = el('div','','interview-layout');
+    const grid = el('div','','roadmap-layout');
     const roadmap = card('Week by week');
     const list = el('ol','','phase-list');
     weeks.forEach(([focus,...lanes],index) => {
@@ -278,7 +276,7 @@ export function createInterviewViews(store,workbench,notify) {
     mockBank.append(el('p','Choose sessions that fit your schedule. A mock can also serve as that day’s technical practice.'),formats);
     side.append(protocol,rehearsal,plan,mockBank,sources);
     grid.append(roadmap,side);
-    root.replaceChildren(heading('roadmap','The 90-day roadmap','The plan cycles through fundamentals, independent coding, engineering, security, mock interviews and final assessment.'),grid);
+    root.replaceChildren(heading('roadmap','Roadmap','Build from fundamentals to engineering, security and full interview loops.'),grid);
   }
 
   function drawProgress(root,state,today) {
@@ -346,6 +344,8 @@ export function createInterviewViews(store,workbench,notify) {
     progress.append(topics,el('p','Goals count distinct exercises with qualifying independent evidence. One full backend project requires all six capstone stages.','muted'));
 
     const queue = card('Spaced review queue');
+    queue.id = 'interview-review-card';
+    queue.tabIndex = -1;
     const pending = dueReviews(state,today,report.first);
     queue.append(el('p',pending.length ? pending.length+' exercises due. A failed retest stays eligible for the next day.' : 'No active retests are due.'));
     const reviews = el('ul','','entry-list');
@@ -440,7 +440,7 @@ export function createInterviewViews(store,workbench,notify) {
     });
     acceptance.append(copy,reportStatus);
     grid.append(benchmark,progress,queue,journal,skillProfile,acceptance);
-    const title = heading('progress','Interview readiness','Compare independent results across checkpoints, revisit mistakes and show your evidence.');
+    const title = heading('progress','Progress','Compare independent results across checkpoints, revisit mistakes and show your evidence.');
     title.querySelector('h1').tabIndex = -1;
     root.replaceChildren(title,grid);
   }
