@@ -1,6 +1,6 @@
 import { button,choice,el,field,link } from './dom.mjs';
 import { addDays,isDate,localDate } from './data/calendar.mjs';
-import { algorithmTopics,bankTargets,benchmarks,byId,checkpointSkills,exercises,firstDayRehearsal,schedules,sections,weeks } from './data/interview/index.mjs';
+import { algorithmTopics,bankTargets,benchmarks,byId,checkpointSkills,exercises,firstDayRehearsal,mockFormats,schedules,sections,weeks } from './data/interview/index.mjs';
 import { checkpointAvailable,dayOf,dueReviews,helpOptions,interviewReport,qualifies,score } from './interview-model.mjs';
 import { createInterviewWorkbench } from './interview-workbench.mjs';
 
@@ -272,7 +272,11 @@ export function createInterviewViews(store,workbench,notify) {
       resources.append(li);
     }
     sources.append(resources);
-    side.append(protocol,rehearsal,plan,sources);
+    const mockBank = card('Interview formats');
+    const formats = details('Show all 17 mock formats');
+    formats.append(items(mockFormats.map(({title,minutes,count}) => title+' · '+minutes+' min · '+count+' scenarios')));
+    mockBank.append(el('p','Choose sessions that fit your schedule. A mock can also serve as that day’s technical practice.'),formats);
+    side.append(protocol,rehearsal,plan,mockBank,sources);
     grid.append(roadmap,side);
     root.replaceChildren(heading('roadmap','The 90-day roadmap','The plan cycles through fundamentals, independent coding, engineering, security, mock interviews and final assessment.'),grid);
   }
@@ -321,6 +325,9 @@ export function createInterviewViews(store,workbench,notify) {
     skillProfile.append(el('p','Practice averages include independent first attempts, including partial results. Benchmarks are scored separately.'),profile);
     const progress = card('Independent practice evidence');
     const attempts = Object.values(state.attempts);
+    const topicCoverage = new Set(report.eligible.filter(({item}) => item.kind === 'algorithm').map(({item}) => item.topic));
+    const topics = details('Algorithm topics practiced · '+topicCoverage.size+' / '+algorithmTopics.length);
+    topics.append(items(algorithmTopics.map(topic => topic+(topicCoverage.has(topic) ? ' · independent evidence' : ' · awaiting evidence'))));
     progress.append(el('p',attempts.length+' logged attempts · '+report.aided+' aided · '+report.ai+' with AI · '+report.reviewPasses+' qualifying retests.'));
     for (const [skill,bands] of Object.entries(bankTargets)) {
       const index = [15,25,35].indexOf(state.settings.budget);
@@ -336,7 +343,7 @@ export function createInterviewViews(store,workbench,notify) {
       line.append(label,meter);
       progress.append(line);
     }
-    progress.append(el('p','Goals count distinct exercises with qualifying independent evidence. One full backend project requires all six capstone stages.','muted'));
+    progress.append(topics,el('p','Goals count distinct exercises with qualifying independent evidence. One full backend project requires all six capstone stages.','muted'));
 
     const queue = card('Spaced review queue');
     const pending = dueReviews(state,today,report.first);
@@ -408,6 +415,30 @@ export function createInterviewViews(store,workbench,notify) {
       gates.append(li);
     }
     acceptance.append(gates);
+    const reportStatus = status('');
+    const copy = button('Copy readiness report',async () => {
+      const summary = [
+        'Interview Mastery 90 · '+today,
+        'Weekly budget · '+state.settings.budget+' hours',
+        ...report.benchmarks.map(result => (result.day === 1 ? 'Initial baseline' : 'Day '+result.day)+' · '+
+          (result.score === null ? result.rated+'/8 independent scores' : result.score+'/100')),
+        ...rates,
+        'Final gate · '+passed+'/'+report.gates.length+' requirements passed',
+        'Independent retests passed · '+report.reviewPasses,
+        'Logged attempts · '+attempts.length+' · aided '+report.aided+' · used AI '+report.ai,
+      ].join('\n');
+      try {
+        await navigator.clipboard.writeText(summary);
+        reportStatus.textContent = 'Readiness report copied.';
+      } catch {
+        if (reportStatus.nextElementSibling) return;
+        const manual = field(acceptance,'Readiness report','textarea',{value:summary,readOnly:true,rows:8,className:'interview-report'});
+        manual.focus();
+        manual.select();
+        reportStatus.textContent = 'Copy the selected report text.';
+      }
+    });
+    acceptance.append(copy,reportStatus);
     grid.append(benchmark,progress,queue,journal,skillProfile,acceptance);
     const title = heading('progress','Interview readiness','Compare independent results across checkpoints, revisit mistakes and show your evidence.');
     title.querySelector('h1').tabIndex = -1;

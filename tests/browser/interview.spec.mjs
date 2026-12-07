@@ -43,6 +43,9 @@ test('selects the interview track, starts a plan, saves evidence, and restores t
 
   await page.getByRole('link',{name:'Progress',exact:true}).click();
   await expect(page.getByText(/Easy · 1\/1 on time/)).toBeVisible();
+  await expect(page.getByText('Algorithm topics practiced · 1 / 24')).toBeVisible();
+  await page.getByRole('button',{name:'Copy readiness report'}).click();
+  await expect(page.getByText(/Readiness report copied|Copy the selected report text/)).toBeVisible();
   const download = page.waitForEvent('download');
   await page.getByRole('button',{name:'Export progress'}).click();
   const path = await (await download).path();

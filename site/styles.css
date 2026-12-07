@@ -370,3 +370,4 @@ dialog::backdrop { background:#08060dbd; backdrop-filter:blur(6px) }
 }
 .interview-heading > .button { margin-block-start:.75rem }
 .interview-card .utility-actions { margin-block:.35rem .6rem }
+.interview-card textarea[readonly].interview-report { display:block; width:100%; max-width:100%; min-height:10rem; margin-top:.45rem; padding:.6rem; color:var(--text); background:#151120; border:1px solid #554667; border-radius:8px }

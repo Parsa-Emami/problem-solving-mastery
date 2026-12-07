@@ -123,6 +123,7 @@ const mockDefinitions = [
   ['Hiring manager',45,5,banks.leadership],
   ['Full interview loop',180,3,[]],
 ];
+export const mockFormats = mockDefinitions.map(([title,minutes,count]) => ({title,minutes,count}));
 const loopCases = [
   ['Package integrity', 'Code a batch deduplicator with stable output, design an artifact verification service and explain an architecture trade-off from Attestara.'],
   ['Rotating credentials', 'Code an expiry-aware in-memory index, design a key-rotation rollout and defend a decision from KeyHelix.'],
