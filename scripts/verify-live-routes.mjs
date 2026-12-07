@@ -24,8 +24,15 @@ try {
   await page.locator('#calibration').getByRole('heading',{name:'Calibration Lab'}).waitFor({state:'visible'});
   await page.goto(new URL('#exercise/PSM90-DIAG-CODING',base).href);
   await page.getByRole('dialog',{name:'Diagnostic · coding'}).waitFor({state:'visible'});
+  await page.goto(new URL('#interview',base).href);
+  for (const route of routes) {
+    if (route !== 'workspace') await page.goto(new URL('#interview/'+route,base).href);
+    await page.locator('#interview-'+route+' h1').waitFor({state:'visible'});
+  }
+  await page.goto(new URL('#interview/exercise/algorithm-1-1',base).href);
+  await page.getByRole('dialog',{name:'Reverse words'}).waitFor({state:'visible'});
   if (errors.length) throw Error(errors.join('\n'));
-  console.log('Verified four public routes for both tracks, Calibration Lab and a Principal exercise deep link at '+base.pathname);
+  console.log('Verified four public routes across three curricula, Calibration Lab and exercise deep links at '+base.pathname);
 } finally {
   await browser.close();
 }
