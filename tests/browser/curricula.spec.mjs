@@ -56,3 +56,39 @@ test('the shared workspace and accent cover every track at desktop and small wid
     }
   }
 });
+
+test('the opening route loads its own catalog and rapid switching ignores stale loads',async ({page}) => {
+  const requested = new Set();
+  page.on('request',request => requested.add(new URL(request.url()).pathname));
+  const pathFor = track => '/data/'+track+'/index.mjs';
+  const loaded = track => [...requested].some(path => path.endsWith(pathFor(track)));
+  let resume;
+  const wait = new Promise(resolve => { resume = resolve; });
+  await page.route('**/data/interview/index.mjs',async route => {
+    await wait;
+    await route.continue();
+  });
+  try {
+    await page.goto('/#mastery/workspace');
+    await expect(page.getByRole('heading',{name:'Problem Solving Mastery',exact:true})).toBeVisible();
+    expect(loaded('principal')).toBe(false);
+    expect(loaded('interview')).toBe(false);
+
+    await tab(page,2).click();
+    await expect(page.getByText('Loading curriculum…')).toBeVisible();
+    await tab(page,0).click();
+    await expect(page.getByRole('heading',{name:'Problem Solving Mastery',exact:true})).toBeVisible();
+    const arrived = page.waitForResponse(response => response.url().endsWith(pathFor('interview')));
+    resume();
+    await arrived;
+    await expect(active(page)).toHaveText('Problem Solving');
+    await expect(page.getByRole('heading',{name:'Interview Mastery 90',exact:true})).toHaveCount(0);
+
+    await page.goto('/#interview/exercise/algorithm-1-1');
+    await expect(page.getByRole('dialog',{name:'Reverse words'})).toBeVisible();
+    expect(loaded('interview')).toBe(true);
+    expect(loaded('principal')).toBe(false);
+  } finally {
+    resume();
+  }
+});

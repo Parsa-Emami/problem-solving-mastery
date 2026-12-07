@@ -4,6 +4,7 @@ import { dirname,join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { validateCurriculum } from '../site/data/principal/index.mjs';
+import { capstoneGate,interviewExerciseRefs,principalExerciseRefs } from '../site/data/curriculum-refs.mjs';
 
 validateCurriculum();
 
@@ -12,7 +13,13 @@ const dist = fileURLToPath(new URL('../dist/',import.meta.url));
 const filePaths = (await readdir(source,{recursive:true,withFileTypes:true}))
   .filter(entry => entry.isFile()).map(entry => join(entry.parentPath.slice(source.length),entry.name)).sort();
 const staticFiles = filePaths.filter(name => name !== 'index.html' && name !== 'data/daily.json');
-const bundle = await Promise.all(staticFiles.map(async name => [name,await readFile(join(source,name))]));
+const validationIndex = Buffer.from([
+  'export const capstoneGate = '+JSON.stringify(capstoneGate)+';',
+  'export const principalExerciseRefs = new Map('+JSON.stringify([...principalExerciseRefs])+');',
+  'export const interviewExerciseRefs = new Map('+JSON.stringify([...interviewExerciseRefs])+');',
+].join('\n')+'\n');
+const bundle = await Promise.all(staticFiles.map(async name =>
+  [name,name === 'data/curriculum-refs.mjs' ? validationIndex : await readFile(join(source,name))]));
 const javascript = bundle.filter(([name]) => name.endsWith('.mjs'));
 const application = javascript.filter(([name]) => !name.startsWith('data/'));
 const interview = javascript.filter(([name]) => name.startsWith('data/interview/'));

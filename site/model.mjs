@@ -2,8 +2,8 @@ import { baseline } from './data/baseline.mjs';
 import { days } from './data/practice.mjs';
 import { levels, phases, reviewIntervals, rubric } from './data/curriculum.mjs';
 import { mergeCalibration,readCalibration } from './calibration-model.mjs';
-import { emptyInterview,mergeInterview,readInterview } from './interview-model.mjs';
-import { emptyPrincipal, mergePrincipal, readPrincipal } from './principal-model.mjs';
+import { emptyInterview,mergeInterview,readInterview } from './interview-state.mjs';
+import { emptyPrincipal, mergePrincipal, readPrincipal } from './principal-state.mjs';
 import { addDays, isDate, releaseFor } from './data/calendar.mjs';
 
 export const legacyStorageKey = 'problem-solving-mastery.progress.v1';

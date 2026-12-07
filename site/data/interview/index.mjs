@@ -2,7 +2,8 @@ import { algorithms,algorithmTopics } from './algorithms.mjs';
 import * as banks from './banks.mjs';
 
 export { algorithmTopics };
-export const budgets = [15,25,35];
+import { budgets } from '../study-budgets.mjs';
+export { budgets } from '../study-budgets.mjs';
 export const sections = {
   algorithm:'Algorithms', coding:'Live coding', fundamentals:'CS fundamentals', backend:'Backend engineering',
   design:'System design', architecture:'Architecture', security:'Defensive security', debugging:'Debugging',
