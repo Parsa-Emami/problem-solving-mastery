@@ -5,7 +5,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; img-src 'self' data:; font-src 'self'">
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Practice independent problem solving or follow a 90-day Principal engineering sprint.">
+  <meta name="description" content="Practice independent problem solving, Principal engineering, or prepare for interviews in 90 days.">
   <meta name="theme-color" content="#0e0d16">
   <meta property="og:title" content="Mastery Lab · Problem Solving Mastery">
   <meta property="og:description" content="Practice with evidence. Follow a 24-week problem-solving curriculum, then measure what you can solve independently.">
@@ -34,12 +34,13 @@
     <p id="storage-alert" class="notice" hidden role="status"></p>
 
     <div class="track-controls" id="track-controls" hidden aria-label="Curriculum settings">
-      <label>Curriculum track<select id="training-track"><option value="mastery-24">24-week mastery</option><option value="principal-90">90-day Principal sprint</option></select></label>
+      <label>Curriculum track<select id="training-track"><option value="mastery-24">24-week mastery</option><option value="principal-90">90-day Principal sprint</option><option value="interview-90">Interview Mastery 90</option></select></label>
       <label id="budget-control" hidden>Study budget<select id="training-budget"><option value="15">15 hours/week</option><option value="25">25 hours/week</option><option value="35">35 hours/week</option></select></label>
     </div>
 
     <div id="workspace" class="view" hidden>
       <div id="principal-workspace" hidden></div>
+      <div id="interview-workspace" hidden></div>
       <div data-legacy>
       <section class="hero" aria-labelledby="hero-title">
         <div class="hero-surface" aria-hidden="true"><canvas id="shader"></canvas><div class="hero-grid"></div></div>
@@ -84,6 +85,7 @@
 
     <section class="view alternate" id="practice" hidden aria-labelledby="practice-title">
       <div id="principal-practice" hidden></div>
+      <div id="interview-practice" hidden></div>
       <div data-legacy>
       <div class="page-heading"><h1 id="practice-title">Practice<span>.</span></h1><p>Find a diagnostic prompt, training session or assessment. Filter by week, type or your progress.</p><a class="text-button" href="#calibration">Calibration Lab</a></div>
       <div class="card library-controls">
@@ -104,6 +106,7 @@
 
     <section class="view alternate" id="roadmap" hidden aria-labelledby="roadmap-title">
       <div id="principal-roadmap" hidden></div>
+      <div id="interview-roadmap" hidden></div>
       <div data-legacy>
       <div class="page-heading"><h1 id="roadmap-title">The roadmap<span>.</span></h1><p>Six practice sessions each week. Sixteen phases with assessments that test independent work.</p></div>
       <div class="roadmap-layout">
@@ -115,6 +118,7 @@
 
     <section class="view alternate" id="progress" hidden aria-labelledby="progress-title">
       <div id="principal-progress" hidden></div>
+      <div id="interview-progress" hidden></div>
       <div data-legacy>
       <div class="page-heading"><h1 id="progress-title">Your progress<span>.</span></h1><p>Track the work you completed, the evidence you recorded and the skills due for another pass.</p></div>
       <div class="progress-grid">

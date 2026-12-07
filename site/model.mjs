@@ -2,6 +2,7 @@ import { baseline } from './data/baseline.mjs';
 import { days } from './data/practice.mjs';
 import { levels, phases, reviewIntervals, rubric } from './data/curriculum.mjs';
 import { mergeCalibration,readCalibration } from './calibration-model.mjs';
+import { emptyInterview,mergeInterview,readInterview } from './interview-model.mjs';
 import { emptyPrincipal, mergePrincipal, readPrincipal } from './principal-model.mjs';
 import { addDays, isDate, releaseFor } from './data/calendar.mjs';
 
@@ -18,7 +19,7 @@ const minMax = (value,max) => Math.max(0,Math.min(max,Math.trunc(Number(value) |
 const rubricValues = values => rubric.map(([,max],index) => minMax(values?.[index],max));
 const helpIndex = value => Math.max(0,helpOptions.indexOf(value));
 
-export const emptyState = () => Object.fromEntries([['version',2], ...groups.map(group => [group,{}]), ['principal',emptyPrincipal()], ['calibration',{}]]);
+export const emptyState = () => Object.fromEntries([['version',2], ...groups.map(group => [group,{}]), ['principal',emptyPrincipal()], ['calibration',{}], ['interview',emptyInterview()]]);
 
 export function getExercise(id) {
   if (exercises.has(id)) return exercises.get(id);
@@ -52,6 +53,7 @@ export function readState(raw) {
   if (raw.version === 2) {
     state.principal = readPrincipal(raw.principal);
     state.calibration = readCalibration(raw.calibration);
+    state.interview = readInterview(raw.interview);
   }
   for (const [id,attempt] of Object.entries(raw.attempts)) {
     if (!getExercise(id) || !record(attempt) || !isDate(attempt.date)) throw Error('Invalid or unrecognized attempt '+id+'.');
@@ -108,6 +110,7 @@ export function mergeState(current, backup) {
   const result = emptyState();
   result.principal = mergePrincipal(current.principal,backup.principal);
   result.calibration = mergeCalibration(current.calibration,backup.calibration);
+  result.interview = mergeInterview(current.interview,backup.interview);
   for (const group of ['attempts','gates','drafts']) {
     for (const key of new Set([...Object.keys(current[group] ?? {}), ...Object.keys(backup[group] ?? {})])) {
       const left = current[group]?.[key];

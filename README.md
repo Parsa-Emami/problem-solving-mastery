@@ -1,15 +1,19 @@
 # Problem Solving Mastery
 
-A 24-week training lab for independent problem solving, engineering judgment and technical interviews.
+A training lab for independent problem solving, engineering judgment and technical interviews.
 
 [**Open Mastery Lab**](https://parsa-emami.github.io/problem-solving-mastery/) · [Practice library](https://parsa-emami.github.io/problem-solving-mastery/#practice) · [Roadmap](ROADMAP.md) · [Daily exercises](daily/) · [Progress and scoring](PROGRESS.md) · [Skill matrix](SKILL-MATRIX.md)
 
 
-Mastery Lab includes the original 24-week curriculum and **Principal 90**, a second track with 96 core and 24 stretch exercises. Select it from **Curriculum track** in the [live application](https://parsa-emami.github.io/problem-solving-mastery/). The 15, 25 and 35-hour budgets preserve the same core plan. Work stays in this browser and can move via a previewed JSON merge.
+Mastery Lab includes the original 24-week curriculum, **Principal 90** with 96 core and 24 stretch exercises, and **Interview Mastery 90** for independent timed interview preparation. Select it from **Curriculum track** in the [live application](https://parsa-emami.github.io/problem-solving-mastery/). Principal 90 and Interview Mastery both offer 15, 25 and 35 hours per week. Work stays in this browser and can move via a previewed JSON merge.
 
 [Principal 90 curriculum and evidence guide](docs/principal-90.md) · [Local lab fixtures](labs/principal/README.md) · [Verification and deployment](docs/principal-90-verification.md)
 
-Use [Calibration Lab](https://parsa-emami.github.io/problem-solving-mastery/#calibration) from either track for a scored baseline, worked examples and a delayed transfer form. The [learning evidence guide](docs/learning-evidence.md) covers retests, capstone reviewer feedback and the bridge to real work.
+Use [Calibration Lab](https://parsa-emami.github.io/problem-solving-mastery/#calibration) from any track for a scored baseline, worked examples and a delayed transfer form. The [learning evidence guide](docs/learning-evidence.md) covers retests, capstone reviewer feedback and the bridge to real work.
+
+## Interview Mastery 90
+
+Open the [Interview Mastery workspace](https://parsa-emami.github.io/problem-solving-mastery/#interview), choose **25 hours/week** or the 15/35-hour alternatives, and set your personal start date. Complete the timed baseline, compare fresh benchmarks on days 30, 60 and 90, and reach the final gate with actual practice and peer evidence. See the [Interview Mastery 90 guide](docs/interview-mastery-90.md) for the plan, scoring and local exercise setup.
 
 ## Start the baseline
 

@@ -15,12 +15,15 @@ const staticFiles = filePaths.filter(name => name !== 'index.html' && name !== '
 const bundle = await Promise.all(staticFiles.map(async name => [name,await readFile(join(source,name))]));
 const javascript = bundle.filter(([name]) => name.endsWith('.mjs'));
 const application = javascript.filter(([name]) => !name.startsWith('data/'));
-const content = javascript.filter(([name]) => name.startsWith('data/'));
+const interview = javascript.filter(([name]) => name.startsWith('data/interview/'));
+const content = javascript.filter(([name]) => name.startsWith('data/') && !name.startsWith('data/interview/'));
 const compressed = files => files.reduce((bytes,[,source]) => bytes+gzipSync(source).length,0);
 const appBytes = compressed(application);
 const contentBytes = compressed(content);
-if (appBytes > 150_000 || contentBytes > 65_000) throw Error('Static JavaScript exceeds the gzip budget.');
-console.log('JavaScript gzip budget · application '+appBytes+' / 150000 bytes · curriculum '+contentBytes+' / 65000 bytes');
+const interviewBytes = compressed(interview);
+if (appBytes > 150_000 || contentBytes > 65_000 || interviewBytes > 38_000) throw Error('Static JavaScript exceeds the gzip budget.');
+console.log('JavaScript gzip budget · application '+appBytes+' / 150000 bytes · existing curricula '+contentBytes
+  +' / 65000 bytes · Interview Mastery '+interviewBytes+' / 38000 bytes');
 const hash = createHash('sha256');
 for (const [name,content] of bundle) hash.update(name).update('\0').update(content).update('\0');
 const version = hash.digest('hex').slice(0,16);

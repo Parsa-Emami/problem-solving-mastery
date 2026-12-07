@@ -12,6 +12,8 @@ import { contentVersion,trackId } from './data/principal/catalog.mjs';
 import { exerciseById } from './data/principal/index.mjs';
 import { createPrincipalWorkbench } from './principal-workbench.mjs';
 import { createPrincipalViews } from './principal-views.mjs';
+import { createInterviewViews } from './interview-views.mjs';
+import { byId as interviewExercise } from './data/interview/index.mjs';
 
 const views = ['workspace','practice','roadmap','progress'];
 const dialog = $('#dialog');
@@ -25,6 +27,7 @@ const progressNames = {todo:'To do',draft:'Draft',complete:'Complete'};
 let page = 0;
 let view;
 let trackOverride;
+let interviewMode = false;
 let next;
 let today;
 let daily;
@@ -52,29 +55,37 @@ storageAlert(store.readInitial());
 
 const workbench = createWorkbench(store,notify,() => {
   if (location.hash.startsWith('#exercise/')) history.replaceState(null,'','#practice');
+  if (location.hash.startsWith('#interview/exercise/')) history.replaceState(null,'','#interview/practice');
   render();
 });
 
 const principalWorkbench = createPrincipalWorkbench(store,workbench,notify,id => workbench.openExercise(getExercise(id)));
 const principalViews = createPrincipalViews(principalWorkbench);
+const interview = createInterviewViews(store,workbench,notify);
 const calibration = createCalibrationView(store,workbench);
 const activeTrack = () => trackOverride ?? store.value.principal.settings.track;
 
 function showRoute() {
   const hash = location.hash.slice(1);
-  const id = hash.startsWith('exercise/') ? hash.slice(9) : '';
-  const item = id ? exerciseById.get(id) ?? getExercise(id) : null;
-  if (item) trackOverride = item.track ?? 'mastery-24';
-  const target = item || hash === 'calibration' ? 'practice' : hash === 'reviews' ? 'progress' : views.includes(hash) ? hash : hash === 'main' && view || 'workspace';
-  const changed = view !== target;
+  const previousMode = interviewMode;
+  interviewMode = hash === 'interview' || hash.startsWith('interview/') || hash === 'main' && interviewMode;
+  const route = hash.startsWith('interview/') ? hash.slice(10) : hash;
+  const id = route.startsWith('exercise/') ? route.slice(9) : '';
+  const item = id && (interviewMode ? interviewExercise.get(id) : exerciseById.get(id) ?? getExercise(id));
+  if (item && !interviewMode) trackOverride = item.track ?? 'mastery-24';
+  const target = item || hash === 'calibration' ? 'practice' : hash === 'reviews' ? 'progress'
+    : views.includes(route) ? route : hash === 'main' && view || 'workspace';
+  const changed = view !== target || previousMode !== interviewMode;
   view = target;
   for (const name of views) {
     const active = name === view;
     $('#'+name).hidden = !active;
     const nav = $('[data-view="'+name+'"]');
+    nav.href = interviewMode ? '#interview'+(name === 'workspace' ? '' : '/'+name) : '#'+name;
     if (active) nav.setAttribute('aria-current','page');
     else nav.removeAttribute('aria-current');
   }
+  document.querySelectorAll('.wordmark').forEach(link => { link.href = interviewMode ? '#interview' : '#workspace'; });
   if (!item && dialog.open) workbench.dismiss();
   if (changed && hash !== 'main') {
     $('#main').focus({preventScroll:true});
@@ -83,25 +94,34 @@ function showRoute() {
   render();
   if (hash === 'calibration') $('#calibration').focus();
   if (hash === 'reviews') $(activeTrack() === trackId ? '#principal-review-card' : '#review-card').focus();
-  if (item?.track === trackId) principalWorkbench.open(item);
+  if (item && interviewMode) interview.open(item);
+  else if (item?.track === trackId) principalWorkbench.open(item);
   else if (item) workbench.openExercise(item);
-  else if (hash.startsWith('exercise/')) notify('That exercise is unavailable. Find an exercise in Practice.');
+  else if (id) notify('That exercise is unavailable. Find an exercise in Practice.');
 }
 
 function render() {
   today = localDate();
   daily = releaseFor(today);
   const state = store.value;
-  const principal = activeTrack() === trackId;
-  calibration.draw(view,state.calibration,today,principal);
-  $('#training-track').value = activeTrack();
-  $('#training-budget').value = state.principal.settings.budget;
-  $('#budget-control').hidden = !principal;
+  const principal = !interviewMode && activeTrack() === trackId;
+  $('#calibration').hidden = $('#calibration-progress').hidden = interviewMode;
+  $('#training-track').value = interviewMode ? 'interview-90' : activeTrack();
+  $('#training-budget').value = interviewMode ? state.interview.settings.budget : state.principal.settings.budget;
+  $('#budget-control').hidden = !principal && !interviewMode;
   const panel = $('#'+view);
-  panel.querySelector('[data-legacy]').hidden = principal;
+  panel.querySelector('[data-legacy]').hidden = principal || interviewMode;
   const target = $('#principal-'+view);
+  const interviewTarget = $('#interview-'+view);
   target.hidden = !principal;
-  if (view !== 'workspace') panel.setAttribute('aria-labelledby',principal ? 'principal-'+view+'-title' : view+'-title');
+  interviewTarget.hidden = !interviewMode;
+  const prefix = interviewMode ? 'interview-' : principal ? 'principal-' : '';
+  if (view !== 'workspace') panel.setAttribute('aria-labelledby',prefix+view+'-title');
+  if (interviewMode) {
+    interview.draw(view,interviewTarget,state.interview,today);
+    return;
+  }
+  calibration.draw(view,state.calibration,today,principal);
   if (principal) {
     principalViews.draw(view,target,state.principal,today);
     return;
@@ -361,16 +381,23 @@ document.addEventListener('visibilitychange',refreshDate);
 setInterval(refreshDate,60_000);
 $('#training-track').addEventListener('change',async event => {
   const track = event.target.value;
+  if (track === 'interview-90') {
+    location.hash = 'interview';
+    return;
+  }
+  const leavingInterview = interviewMode;
   trackOverride = null;
   await store.commit(state => {
     const current = state.principal.settings;
     state.principal.settings = {...current,track,start:current.start || (track === trackId ? localDate() : ''),updatedAt:Date.now()};
   });
+  if (leavingInterview) location.hash = view;
 });
 $('#training-budget').addEventListener('change',async event => {
   const budget = Number(event.target.value);
+  const group = interviewMode ? 'interview' : 'principal';
   await store.commit(state => {
-    state.principal.settings = {...state.principal.settings,budget,updatedAt:Date.now()};
+    state[group].settings = {...state[group].settings,budget,updatedAt:Date.now()};
   });
 });
 
@@ -413,6 +440,9 @@ $('#import-file').addEventListener('change',async event => {
       ['Panel feedback',primary.principal.panelFeedback,incoming.principal.panelFeedback],
       ['Artifacts',primary.principal.artifacts,incoming.principal.artifacts],
       ['Decisions',primary.principal.decisions,incoming.principal.decisions],
+      ['Interview attempts',primary.interview.attempts,incoming.interview.attempts],
+      ['Interview retests',primary.interview.reviews,incoming.interview.reviews],
+      ['Interview gate evidence',primary.interview.gates,incoming.interview.gates],
     ];
     const preview = workbench.show('Preview backup merge','Portable progress');
     preview.append(el('p','Backup schema '+raw.version+(raw.exportedAt ? ' · '+String(raw.exportedAt).slice(0,28) : '')));

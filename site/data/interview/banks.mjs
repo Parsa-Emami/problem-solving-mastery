@@ -1,0 +1,342 @@
+export function bank(kind,minutes,entries,topic = '') {
+  return entries.map((entry,index) => {
+    const [title,prompt] = entry.split(' | ');
+    return {id:kind+'-'+(index+1),kind,minutes,title,prompt,topic};
+  });
+}
+
+export const live = bank('coding',40,[
+  'LRU cache | Implement get and put in expected constant time with a fixed positive capacity. Test duplicate updates and evictions.',
+  'Rate limiter | Enforce a fixed per-account request budget over a rolling window with an injectable clock.',
+  'Job scheduler | Accept dated jobs, cancel by ID and pop ready work. Define tie behavior and stale entries.',
+  'Thread-safe counter | Design a counter with concurrent increments and snapshots. Write a deterministic contention test.',
+  'Retry policy | Implement a bounded retry loop with injected sleep, classified errors and cancellation.',
+  'Log parser | Stream timestamped records and classify valid, invalid and truncated rows with bounded memory.',
+  'Event dispatcher | Dispatch typed events to registered handlers. Define subscription order, failure and removal.',
+  'Connection pool | Implement bounded checkout, timeout and return for fake connections. Demonstrate cleanup.',
+  'Authorization middleware | Implement deny-by-default access checks with explicit subject, action and tenant. Test permitted and denied decisions using a table.',
+  'TTL cache | Store expiring entries with an injectable clock. Specify what readers see at the expiry boundary.',
+]);
+
+const incidents = {
+  'Race condition': [
+    'Lost update | Two workers read stock 1, both acknowledge success and the final stock is 0.',
+    'Concurrent initialization | Startup sometimes creates two instances of a supposedly singleton client.',
+    'Conflicting snapshot | An inventory report combines a new count with an old timestamp.',
+    'Crossing cancellations | A cancelled task occasionally sends a success notification after its cancelled event.',
+    'Reservation interleaving | Two workers occasionally claim the same pending job after a deploy.',
+  ],
+  'Memory leak': [
+    'Listener growth | Resident memory grows after every reconnect even after forceful collection in a local harness.',
+    'Registry retention | Finished jobs remain reachable from an in-memory registry days after completion.',
+    'Cancelled timeout | Thousands of scheduled timeout callbacks survive request cancellation.',
+    'Cache growth | A supposedly bounded cache keeps growing when all writes use distinct keys.',
+    'Large backing store | A process holds 2 GB while retaining only a few dozen short byte slices.',
+  ],
+  'Deadlock': [
+    'Opposite lock order | Two goroutines stop after each logs that it acquired a different lock.',
+    'Nested lock | A callback re-enters a component while the caller holds a non-reentrant mutex.',
+    'Worker starvation | All workers wait for child jobs queued to the same full pool.',
+    'Delivery loop | Two threads are blocked handing work to each other through unbuffered channels.',
+    'Database lock cycle | Two transactions update the same pair of orders in opposite order and one is aborted.',
+  ],
+  'Slow SQL': [
+    'Scan after growth | An account query jumps from 20 ms to 900 ms as the orders table grows.',
+    'N+1 query count | A dashboard issues one query for orders and one additional query per result.',
+    'Sensitive sort | Adding ORDER BY forces a scratch sort that spills for large tenants.',
+    'Join explosion | Joining payments with line items makes revenue totals and intermediate row counts grow.',
+    'Plan instability | A query is fast for most tenants and slow for one responsible for half the rows.',
+  ],
+  'API failure': [
+    'Timeout budget | The upstream times out at 2 s while one dependency still retries for 8 s.',
+    'Schema regression | Clients crash after a deploy that replaces a nullable field with an omitted field.',
+    'Date parsing | A request works in January and fails across a daylight-saving boundary.',
+    'Partial upload | A client reports success after an interrupted upload with incomplete bytes.',
+    'Incorrect retries | Successful requests are retried because the caller incorrectly treats an empty response as failure.',
+  ],
+  'Authorization controls': [
+    'Wrong-role denial | A legitimate billing reader receives a denial after a role migration. Map allowed cases.',
+    'Stale entitlement | A policy decision trace shows that a revoked role was still granted. Compare cache lifetime with the revocation contract.',
+    'Lost tenant context | A worker audit event lacks a tenant ID. Design a fail-closed check and verify the intended context propagation.',
+    'Service-role regression | A fixture records a reporting service role granted a write permission. Locate the policy mapping and add a denial regression test.',
+    'Inconsistent decisions | Two services disagree on the same approved access-matrix row. Compare their policy versions and input normalization.',
+  ],
+  'Cache inconsistency': [
+    'Stale price | A cart receives an older price after its update endpoint succeeded.',
+    'Stampede at expiry | Hundreds of requests perform the same expensive lookup when a popular key expires.',
+    'Missing invalidation | A deleted resource is visible until a cached response times out.',
+    'Out-of-order refresh | A slower old refresh overwrites a newer value despite monotonic source versions.',
+    'Failed negative cache | A short database outage is served as a cached missing resource long after recovery.',
+  ],
+  'Queue failure': [
+    'Repeated delivery | A worker commits work, loses its acknowledgement and later receives the same message.',
+    'Poison work item | Queue depth grows while workers spend every attempt on the same malformed record.',
+    'Misleading lag | A dashboard reports healthy throughput even while the oldest message exceeds its SLA.',
+    'Unbounded retry | A temporary provider outage is followed by repeated traffic spikes and no recovery.',
+    'Ordering mismatch | A status event overtakes an earlier event for the same order and regresses its state.',
+  ],
+  'Performance regression': [
+    'Allocation churn | High garbage collection time appears after a serializer change without larger responses.',
+    'CPU saturation | P95 latency rises with concurrency after a new synchronous parser ships.',
+    'Cold startup | Initial requests are nine times slower while the steady-state benchmark still looks healthy.',
+    'Network round trips | Added sequential service calls increase tail latency even though each service meets its own SLO.',
+    'Fairness regression | A single high-volume account consumes most worker time and quiet accounts miss deadlines.',
+  ],
+  'Production incident': [
+    'Error budget burn | Errors rise only in one region immediately after a configuration rollout.',
+    'Disk exhaustion | Application errors rise while disk free space falls and log rotation stops.',
+    'Telemetry gap | Metrics disappear from a deployment even though external synthetic checks still succeed.',
+    'Recovery verification | A drill restores a snapshot but object counts and checksums differ from the recovery manifest.',
+    'Rollback barrier | A release raises the error rate after a database migration and older binaries may reject the schema.',
+  ],
+};
+
+export const debugging = Object.entries(incidents).flatMap(([topic,items],group) =>
+  bank('debugging',25,items,topic).map((item,index) => ({...item,id:'debugging-'+(group*5+index+1)})));
+
+export const sql = bank('sql',20,[
+  'Active accounts | Return active tenant IDs and names ordered by name, breaking ties by ID.',
+  'Customers without orders | Find customers with no order, retaining their tenant and name.',
+  'Paid orders | Return paid order counts per tenant including tenants with zero paid orders.',
+  'Order line totals | Calculate quantity × unit cents per order and include empty orders.',
+  'Attempt multiplicity | Find orders with more than one payment attempt and count distinct statuses.',
+  'Daily counts | Produce a sorted calendar of daily order counts with explicit zero-day rows from 1 to 7 January.',
+  'Aggregate revenue | Sum order lines for paid orders by tenant without counting payment retries twice.',
+  'Customers with cancellations | Return customers with at least one cancelled order and avoid duplicates.',
+  'Anti-join nulls | Compare NOT EXISTS and NOT IN for customers without payment attempts. Include a NULL in the subquery as a scratch boundary case.',
+  'First order | Return each customer’s first order, breaking timestamp ties by ascending order ID.',
+  'Most recent order | Return the latest order per tenant with deterministic ties and show a window solution.',
+  'Daily running totals | Compute cumulative settled cents by tenant and day without charging failed attempts.',
+  'Top two customers | Rank customers by paid line revenue per tenant, including revenue ties.',
+  'Previous customer order | Compute the elapsed fractional days since each customer’s preceding order.',
+  'Ranking functions | Show how row number, rank and dense rank differ for customers with equal order counts.',
+  'Rolling three days | Calculate rolling three-calendar-day counts including missing days.',
+  'Repeat purchasing | Identify customers with at least two paid orders spaced more than 24 hours apart.',
+  'Conversion funnel | Count orders created, orders with a payment attempt and orders ever settled per tenant.',
+  'Payment state | Derive the latest payment status per order with stable tie breaking and retain unattempted orders.',
+  'Exceptions report | List orders marked paid whose settled payment total differs from their line total.',
+  'Handling duplicate totals | Compare sum distinct and preaggregation when unrelated order totals can be identical.',
+  'Cancellation ratios | Return a safe cancellation percent by tenant and decide how to represent no orders.',
+  'Zero-order months | Return paid counts by tenant and calendar month for January and February including empty rows.',
+  'Customer cohort | Group customers by first purchase month and report follow-up purchases the next month.',
+  'Status distribution | Pivot order statuses into per-tenant counts with conditional aggregation.',
+  'Month-over-month | Compute volume change from one month to the next, handling zero denominators.',
+  'Time range filtering | Filter January orders with a half-open time range and verify midnight boundaries.',
+  'Find duplicate sequence numbers | On a scratch table, detect repeated payment attempt numbers per order and propose a uniqueness rule.',
+  'Materialize a summary | Create a per-tenant daily view of paid order count and settled cents. State how late settlements affect it.',
+  'Tenant-safe joins | Review a join using only customer ID. Express the stronger tenant invariant in a schema change and show why the fixture still joins correctly.',
+  'Customer schema design | Propose tables and constraints for multiple billing contacts per tenant with one default.',
+  'Currency schema design | Extend payment data to store multiple currencies and prevent cross-currency summation.',
+  'Idempotency schema design | Design per-tenant request keys with response status and date-based expiry.',
+  'Order history schema design | Model current status and immutable history with a transaction that keeps both aligned.',
+  'Reconciliation schema design | Model adjustments and refunds with foreign keys, reasons and reproducible totals.',
+  'Date-index plan | Compare query plans for a date-function predicate and a half-open range before and after adding an index.',
+  'Composite-index plan | Compare EXPLAIN QUERY PLAN for tenant + status + created time with two alternative index orders.',
+  'Covering-index plan | Select a narrow projection and verify how adding one requested column changes the query plan.',
+  'Join-order plan | Generate a large scratch copy and compare plans and measurements before and after ANALYZE.',
+  'Pagination plan | Compare offset and keyset pagination using deterministic timestamp and ID ordering on a large scratch copy.',
+], 'SQLite order ledger');
+
+export const recovery = bank('recovery',35,[
+  'Restore and verify a snapshot | Use two local SQLite files. Restore from a backup, compare row counts and verify foreign key integrity.',
+  'Find the recovery point | Simulate a snapshot and a short append-only business event log. Calculate the recovered point and check what remains missing.',
+  'Validate tenant completeness | Compare per-tenant order totals in a restored copy with a saved manifest and write a rollback decision.',
+]);
+
+export const design = bank('design',50,[
+  'URL shortener | Handle 1,000 creates and 50,000 redirects per second. Discuss aliases, expiry and abuse controls.',
+  'Distributed rate limiter | Enforce per-tenant limits over two regions while bounding unfairness during a regional outage.',
+  'Distributed cache | Cache product metadata with skewed access, eviction pressure and one-minute staleness tolerance.',
+  'Notification system | Handle email and push preferences, retries and opt-out changes before delivery.',
+  'Chat application | Support offline delivery, ordering per room, reconnect and a retention policy.',
+  'Job queue | Design a durable queue with leased work, bounded retry, dead-letter handling and fairness.',
+  'Search engine | Offer ranked document search, incremental indexing and authorized results during index lag.',
+  'Payment gateway | Design idempotent payment initiation and settlement with ambiguous outcomes and reconciliation.',
+  'E-commerce platform | Design inventory reservation and checkout under a promotion with concentrated traffic.',
+  'Multi-tenant SaaS | Design tenant isolation, quota enforcement and export of customer data.',
+  'File storage | Support resumable uploads, object verification, lifecycle policies and recovery.',
+  'Video streaming | Support ingest, adaptive rendition delivery and playback under regional failures.',
+  'Ride-sharing system | Match nearby riders to drivers when location updates lag and assignments compete.',
+  'Logging platform | Ingest high-cardinality logs while controlling access, retention and index cost.',
+  'Monitoring system | Collect metrics, calculate rates and alert under partial telemetry loss.',
+  'Distributed scheduler | Keep tasks durable and avoid duplicate business effects after worker failover.',
+  'Secrets management | Design short-lived credentials, auditability and rotation with overlap.',
+  'Identity and access management | Design policy enforcement and explain revocation across services.',
+  'Supply-chain verification | Design a release decision that binds artifacts, attestations, approvals and rollback.',
+  'Security event processing | Deduplicate authorized audit events, protect sensitive fields and prioritize actionable alerts.',
+]);
+
+export const security = bank('security',30,[
+  'OAuth authorization boundary | Review client registration and token exchange trust assumptions. Write acceptance tests for intended issuer, audience and expiry.',
+  'OIDC session lifecycle | Map sign-in and logout state transitions across browser and server. Describe evidence of session expiration.',
+  'JWT validation contract | Write a validation decision table for expected issuer, audience, clock skew and key rotation.',
+  'Session security | Specify cookie protections, session renewal and revocation. Verify the lifecycle with synthetic IDs.',
+  'Object ownership | Review a synthetic read policy and write positive and negative tests from the tenant access matrix.',
+  'Function-level authorization | Map allowed actions for viewer, operator and admin and verify default denial for unknown roles.',
+  'Attribute-based authorization | Design an ABAC policy for workspace exports. Document missing-attribute behavior and approval expiry.',
+  'Untrusted markup | Review approved rendering interfaces and define context-aware encoding acceptance rules.',
+  'Cross-origin write controls | Design an origin and request-token policy, then verify that valid same-site forms still work.',
+  'Outbound request controls | Design egress restrictions for a callback service and write a decision matrix for permitted destinations.',
+  'Parameterized data access | Review parameter binding requirements and verify that all query builders preserve intended data types.',
+  'Request validation | Design independent size, shape and semantic validation rules for an order update API.',
+  'Rate-limiting fairness | Compare quotas by user and tenant. Test bounded work and fair service using benign local fixtures.',
+  'Hashing and encryption | Classify application data and choose how to verify integrity or preserve confidentiality for each class.',
+  'Key rotation | Evaluate overlapping active and retiring keys and define recovery if a verification rollout fails.',
+  'Cloud IAM review | Compare a synthetic role inventory with duties, remove excess permissions and document regression checks.',
+  'Network zoning | Draw trust boundaries for application, data and build networks. Verify the intended allowed-flow inventory.',
+  'Secret handling | Trace configuration and logs through a deployment. Define secret expiry and redaction checks.',
+  'SBOM coverage | Compare a sample artifact inventory with its component inventory and document missing evidence.',
+  'Artifact provenance | Define what build evidence a deployment gate should require and verify a local fixture’s expected decisions.',
+  'Secure delivery | Compare SAST, DAST and SCA findings at the triage level. Decide owners and remediation verification.',
+  'Tenant export threat model | Identify assets, boundaries, misuse cases, impact, controls and residual risk in a data export flow.',
+  'Queue threat model | Map trust boundaries and permissions from a producer to a worker and design audit evidence.',
+  'Windows identity review | Inspect a fictional role map, review administrative separation and document how changes should be audited.',
+  'Directory service audit | Interpret a synthetic entitlement report for nested groups and design an owner-review process.',
+  'Linux hardening | Compare local service configuration with an intended permission matrix. Specify permissions and checks for the fixed version.',
+  'Audit telemetry coverage | Map a fictional set of audit signals to high-level ATT&CK categories and identify missing defensive visibility.',
+  'Rules of engagement | Draft authorization, exclusions, communication and stop conditions for a fictional assessment. Explain how to handle a scope conflict.',
+  'Security finding report | Turn a supplied fictional policy finding into an impact statement, remediation plan and verification checklist.',
+  'Prioritize residual risk | Compare three fictional security findings and recommend an order using business impact and control confidence.',
+]);
+
+export const reviews = bank('review',30,[
+  'Correctness and business rules | Review an order state machine with a proposed new transition. Identify invalid states and require a targeted test.',
+  'Inputs and boundary cases | Review a batch parser and document expected behavior for empty input, bad encoding and oversized rows.',
+  'Security controls | Review an API handler’s input validation, secrets and dependency trust using a local exercise or your own code.',
+  'Authorization boundaries | Review a tenant-scope change against its access matrix and request explicit negative tests.',
+  'Performance cost | Review a query in a loop. Estimate I/O costs and ask for a measurable before-and-after comparison.',
+  'Concurrency invariants | Review a shared cache change. Identify the atomicity contract and a deterministic regression test.',
+  'Error paths | Review a payment worker for ambiguous statuses, retry classification and status transitions.',
+  'Resource management | Review connection acquisition and cleanup. Verify timeouts, cancellation and exceptions.',
+  'Maintainability | Review a four-way conditional used by two components. Explain the trade-off of a simpler API.',
+  'Test strength | Review a suite with broad coverage but no assertions about duplicates. Propose a mutation the tests should catch.',
+  'Backward compatibility | Review a new required field in a public API contract. Propose a staged migration and deprecation evidence.',
+  'Observability | Review a worker log and metrics change. Define how to diagnose a production backlog and redact sensitive fields.',
+  'Dependency risks | Review a lockfile update for scope, license, build impact and rollback evidence.',
+  'Data integrity | Review a backfill with partial failure, reruns and concurrent writes. Specify reconciliation checks.',
+  'Architectural consistency | Review a proposed infrastructure call from the domain layer. Compare two alternatives in an ADR.',
+]);
+
+export const behavioral = bank('behavioral',15,[
+  'Tell me about yourself.',
+  'Tell me about your most challenging project.',
+  'Describe a major technical failure.',
+  'Tell me about a mistake you made.',
+  'Describe a disagreement with a colleague.',
+  'How do you handle tight deadlines?',
+  'Tell me about a production incident.',
+  'Describe a difficult architecture decision.',
+  'How do you prioritize technical debt?',
+  'Tell me about a security concern you identified and addressed.',
+  'Describe a time you received critical feedback.',
+  'How do you communicate with non-technical stakeholders?',
+  'Tell me about a time you took ownership.',
+  'Describe a conflict within your team.',
+  'How do you manage ambiguity?',
+  'Tell me about a performance improvement.',
+  'Describe a project that did not go as planned.',
+  'How do you learn a new technology?',
+  'What is your biggest professional weakness?',
+  'Why should we hire you?',
+].map(question => question+' | Use a real example and distinguish what you did from what the team did. Answer a follow-up asking what you would change.'));
+
+export const hr = bank('hr',20,[
+  'Why the Netherlands? | Explain a concrete long-term career reason and relate it to the role.',
+  'Why this company? | Practice connecting a verified aspect of the product to your own work.',
+  'Why are you leaving? | State one growth goal without speaking negatively about others.',
+  'Will you require sponsorship? | Practice an accurate statement of your actual situation and one question for the recruiter.',
+  'Can you relocate? | Explain your actual timeline, dependencies and acceptable work arrangements.',
+  'Salary expectations | Rehearse asking for the employer’s range and discussing total compensation based on your own research.',
+  'When can you start? | Describe the notice period and earliest realistic date in one answer.',
+  'Career direction | State a two-year goal and describe the experience you need to get there.',
+  'Working style | Explain your preferred working arrangement and how you collaborate remotely.',
+  'Why sponsor you? | Connect a verified example of your contributions to the role’s needs.',
+]);
+
+export const portfolio = bank('portfolio',35,[
+  'Attestara | Draw how verification connects to artifact integrity. Explain trust assumptions and then independently rebuild a small verification component with test fixtures.',
+  'KeyHelix | Draw the authorization and key-rotation flow. Rebuild a local key-state transition or permissions decision and test it.',
+  'PolicyHelix | Explain policy inputs, revocation and fail-closed behavior. Rebuild a small decision component and test missing context.',
+  'RiskWeft | Follow a risk from identification to a documented decision. Explain the largest architecture trade-off and residual risk.',
+  'BreachAtlas | Walk through a fictional chain-of-custody record and explain integrity assumptions and audit evidence.',
+  'MirageMesh | Trace event flow, network boundaries and component failure behavior for one representative request.',
+  'RecoverInvariant | Explain recovery invariants, what your test evidence establishes and how a restore can be verified.',
+  'AuthZProof | Explain how intended authorization boundaries become a regression suite and discuss coverage limits.',
+  'OrbitDesk | Trace a representative multi-tenant request and explain what maintains separation as data is read or written.',
+  'Demian | Defend one architecture or performance decision with the test or measurement that informed it.',
+]);
+
+export const fundamentals = bank('fundamentals',25,[
+  'Processes and threads | Explain process isolation, shared memory and scheduling. Demonstrate with local processes or threads.',
+  'Virtual memory | Explain stack, heap, paging and garbage collection. Compare allocation behavior under two workloads.',
+  'Concurrency | Compare mutexes, semaphores, race conditions and deadlocks. Give a deterministic example and invariant.',
+  'Network request lifetime | Draw DNS, TCP, TLS and HTTP request flow. Explain where UDP fits and diagnose two timeout locations.',
+  'Distributed systems | Explain CAP under a partition, consistency models, replication and sharding through a checkout example.',
+  'Transactions | Explain ACID, isolation levels, locking and deadlocks through an ordering workflow.',
+  'Programming languages | Compare the type system, runtime and error handling of two languages you have used.',
+  'Linux | Use local evidence to explain process signals, permissions and sockets. Identify safe diagnostic steps.',
+  'Performance | Distinguish latency and throughput and choose a profiling method for a measured bottleneck.',
+]);
+
+export const architecture = bank('architecture',30,[
+  'SOLID refactor | Refactor a small class that mixes validation and storage. Explain what each responsibility owns.',
+  'Clean Architecture | Separate ordering logic from persistence and map dependency direction with a small testable example.',
+  'Hexagonal adapters | Replace a database adapter with an in-memory one without changing domain logic.',
+  'Domain-driven design | Model order acceptance and settlement as separate bounded contexts and describe their shared language.',
+  'Modular monolith | Define enforcement and ownership boundaries for ordering, billing and reporting.',
+  'Service extraction | Compare the costs of extracting a service from a monolith using concrete load and ownership assumptions.',
+  'Event-driven architecture | Design event publication and consumption with delivery guarantees and version evolution.',
+  'CQRS | Design separate read and write models and state acceptable replication lag.',
+  'Event sourcing | Rebuild state from a series of immutable order events and discuss versioning and snapshots.',
+  'Saga | Design timeout and compensation for a fictional checkout split between inventory and payment.',
+  'Dependency injection | Introduce an injected clock and storage dependency and show the resulting tests.',
+  'Architecture decision record | Document a decision with two alternatives, consequences, evidence and a trigger to revisit.',
+]);
+
+export const backend = bank('backend',30,[
+  'REST contract | Specify an order API, status codes, stable errors and request limits.',
+  'Authentication | Define session validation and test active, expired and revoked synthetic principals.',
+  'Authorization | Specify per-resource tenant checks and a role/attribute decision table before implementing positive and denial tests.',
+  'Cache invalidation | Define a safe write-to-cache sequence, versioning and an outage policy.',
+  'Queues and dead letters | Model acknowledgement, retries and dead-letter behavior with a fake queue.',
+  'Idempotency | Make retries return the recorded outcome, including concurrent requests using the same key.',
+  'Transactions | Preserve an order invariant across commit failure and retry using a local database.',
+  'Multi-tenancy | Decide where tenant scope enters persistence and use two synthetic tenants to verify isolation.',
+  'Observability | Define metrics, logs and traces for order ingestion and describe how to diagnose a slow stage.',
+  'Resilience | Use an injectable clock to test timeouts and circuit state transitions.',
+  'Versioning | Propose an API migration with backward-compatible behavior and contract tests.',
+  'Load and profiling | Measure a local backend with increasing concurrency and identify the first observed bottleneck.',
+  'Webhook delivery | Specify signature validation, duplicate handling and retry behavior and verify a local allowed-case matrix.',
+]);
+
+export const quality = bank('quality',30,[
+  'Test portfolio | Compare unit, integration, end-to-end and contract tests for a multi-tenant order workflow.',
+  'Property tests | Define conservation and isolation invariants for a local pure function and generate benign arbitrary input.',
+  'Fuzz and mutation testing | Fuzz a local data parser with benign random inputs and manually mutate one condition to evaluate the suite.',
+  'Load and fault injection | Simulate a slow dependency in a local process and measure whether timeouts protect core requests.',
+  'Isolated containers | Build and run a local container with minimum privileges. Explain how to confirm its filesystem and network assumptions.',
+  'CI/CD from scratch | Design a pipeline with pinned dependencies, tests, artifact identity and a failure policy.',
+  'Kubernetes rollout | Explain deployments, services, health checks and safe rollout in a fictional environment.',
+  'Incident response | Use a supplied timeline of a fictional service incident to distinguish observed events, hypotheses and remedial actions.',
+  'Release and rollback | Combine SBOM, signing, verification and rollback into a release checklist with evidence.',
+  'Git conflict rehearsal | Resolve a conflicting README and test change on a disposable local branch. Explain how to verify a rebase.',
+  'Security regression suite | Implement an allowed/denied decision matrix for a local defensive policy and show that unintended grants are rejected.',
+  'Production health | Design a minimal dashboard, useful alerts and a resource-diagnosis runbook for a queue worker.',
+]);
+
+export const leadership = bank('leadership',25,[
+  'Set a priority | Practice arbitrating a high-risk reliability issue and a stakeholder deadline using an explicit decision record.',
+  'Own a decision | Explain a real decision with incomplete data, the assumption you tested and how you communicated risk.',
+  'Mentor and delegate | Describe how you helped someone solve a problem while preserving their ownership.',
+  'Resolve a disagreement | Give an example involving two proposals and describe how you validated the chosen trade-off.',
+  'Communicate technical debt | Present one concrete debt item in business terms and propose a time-bounded investment.',
+]);
+
+export const capstone = bank('capstone',55,[
+  'Specify the order service | Start from an empty local repository. Write the order contract, tenant and data invariants, threat model and two ADR alternatives.',
+  'Implement tenant-scoped ordering | Implement authenticated identity mapping, authorization, order creation and persistent tenant scope. Verify two synthetic tenants.',
+  'Make order submission idempotent | Align persisted results, transaction boundaries and key reuse. Verify concurrent and repeated local requests.',
+  'Process orders asynchronously | Implement a fake or local queue worker with acknowledgement, bounded retry and dead-letter handling. Verify partial failure.',
+  'Verify service guarantees | Add integration, authorization and regression coverage, then measure a small local workload and record logs or metrics.',
+  'Defend the service independently | Demonstrate the service from a clean checkout, show recovery and test evidence, and explain trade-offs in English.',
+]);
