@@ -2,11 +2,13 @@
 
 ## Browser application
 
-A dependency-free ES module app keeps the GitHub Pages runtime portable. A small Node build writes all static assets to a content-versioned path. `site/data/` holds the source curriculum, calendar, baseline and published index. `site/model.mjs` owns scoring, gate eligibility, backup merging and review rules. `site/app.mjs` coordinates the active view. `site/curriculum-router.mjs` resolves routes and loads Principal and Interview views and catalogs when opened. The build derives a small exercise index from the catalogs so stored progress can still be validated before the full training content loads. `site/workbench.mjs` handles exercise and evidence forms, `site/progress-backup.mjs` handles portable backups, and `site/browser-store.mjs` persists progress and merges updates across tabs. All user-entered notes are rendered as text. Progress never leaves the browser in normal use and exports are local JSON files.
+A dependency-free ES module app keeps the GitHub Pages runtime portable. A small Node build writes all static assets to a content-versioned path. `site/data/` holds the source curriculum, calendar, baseline and published index. `site/model.mjs` owns scoring, gate eligibility, backup merging and review rules. `site/app.mjs` coordinates the active view. `site/curriculum-router.mjs` resolves routes and loads Principal, DevOps and Interview views and catalogs when opened. The build derives a small exercise index from the catalogs so stored progress can still be validated before the full training content loads. `site/workbench.mjs` handles exercise and evidence forms, `site/progress-backup.mjs` handles portable backups, and `site/browser-store.mjs` persists progress and merges updates across tabs. All user-entered notes are rendered as text. Progress never leaves the browser in normal use and exports are local JSON files.
 
 The UI uses original implementations of a silk-style WebGL shader, a cursor spotlight, and a scroll progress indicator, following these 21st.dev references. [Silk shader](https://preview.21st.dev/%40jakob.visintin.dev/components/background) · [Spotlight bento grid](https://news.21st.dev/%40my/components/bento-grid) · [Scroll progress](https://dev.21st.dev/%40skyleen77/components/scroll-progress)
 
 The shader pauses offscreen and while the tab is hidden. A Canvas 2D version runs when WebGL is unavailable, with a CSS gradient as the final fallback. Reduced-motion preferences disable animation and smooth movement.
+
+The DevOps catalog is lazy-loaded; only its bounded evidence schema is eager. The DevOps state is additive in v2 backups and does not change the existing tracks’ IDs or settings. Gates count only while their prerequisite days and gate evidence remain complete.
 
 ## Release and deployment
 

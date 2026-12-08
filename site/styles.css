@@ -29,6 +29,7 @@
   --violet:#b7a1ff;
   --red:#ff9299;
   --blue:#8ac5ff;
+  --yellow:#ffda70;
   --accent:var(--violet);
   --accent-text:color-mix(in srgb,var(--accent) 74%,white);
   --accent-fill:color-mix(in srgb,var(--accent) 40%,white);
@@ -46,7 +47,8 @@
   --mono:"SFMono-Regular", Consolas, "Liberation Mono", monospace;
 }
 :root[data-curriculum="principal-90"] { --accent:var(--red); --hero-hue:85deg; --tab-index:1 }
-:root[data-curriculum="interview-90"] { --accent:var(--blue); --hero-hue:-55deg; --tab-index:2 }
+:root[data-curriculum="devops-60"] { --accent:var(--yellow); --hero-hue:145deg; --tab-index:2 }
+:root[data-curriculum="interview-90"] { --accent:var(--blue); --hero-hue:-55deg; --tab-index:3 }
 * { box-sizing:border-box }
 [hidden] { display:none !important }
 html { scroll-padding-top:94px; scrollbar-color:var(--accent-line) var(--bg); scroll-behavior:smooth }
@@ -321,12 +323,13 @@ dialog::backdrop { background:#08080cbd; backdrop-filter:blur(6px) }
 }
 
 .track-controls { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.65rem 1rem; margin:0 0 1rem }
-.curriculum-tabs { position:relative; isolation:isolate; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:min(100%,550px); padding:4px; background:var(--field); border:1px solid var(--line); border-radius:12px }
-.curriculum-tabs::before { content:""; position:absolute; inset-block:4px; left:4px; width:calc((100% - 8px) / 3); z-index:-1; background:var(--accent-surface); border:1px solid var(--accent-line); border-radius:8px; transform:translateX(calc(var(--tab-index) * 100%)); transition:transform .24s cubic-bezier(.2,.8,.2,1),background .2s,border-color .2s }
+.curriculum-tabs { position:relative; isolation:isolate; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); width:min(100%,640px); padding:4px; background:var(--field); border:1px solid var(--line); border-radius:12px }
+.curriculum-tabs::before { content:""; position:absolute; inset-block:4px; left:4px; width:calc((100% - 8px) / 4); z-index:-1; background:var(--accent-surface); border:1px solid var(--accent-line); border-radius:8px; transform:translateX(calc(var(--tab-index) * 100%)); transition:transform .24s cubic-bezier(.2,.8,.2,1),background .2s,border-color .2s }
 .curriculum-tabs button { display:flex; align-items:center; justify-content:center; gap:.5rem; min-width:0; min-height:45px; padding:.42rem .55rem; border:1px solid transparent; border-radius:8px; background:transparent; color:var(--muted); text-align:center; font-size:.86rem; font-weight:750; line-height:1.25 }
 .curriculum-tabs button::before { content:""; width:.45rem; height:.45rem; flex:none; border-radius:50%; background:var(--tab-color) }
 .curriculum-tabs button[data-curriculum="mastery-24"] { --tab-color:var(--violet) }
 .curriculum-tabs button[data-curriculum="principal-90"] { --tab-color:var(--red) }
+.curriculum-tabs button[data-curriculum="devops-60"] { --tab-color:var(--yellow) }
 .curriculum-tabs button[data-curriculum="interview-90"] { --tab-color:var(--blue) }
 .curriculum-tabs button:hover { background:var(--accent-glow); color:var(--text) }
 .curriculum-tabs button[aria-selected="true"] { color:var(--text) }
@@ -403,3 +406,19 @@ dialog::backdrop { background:#08080cbd; backdrop-filter:blur(6px) }
   .track-controls { margin-bottom:.75rem }
   .track-controls label,.curriculum-pace { margin-left:auto }
 }
+
+.devops-flow { display:grid; gap:1rem; min-width:0 }
+.devops-flow :is(h1,h2,h3) { letter-spacing:normal; line-height:1.35 }
+.devops-flow .card { min-width:0; overflow-wrap:anywhere }
+.devops-flow article > :is(p,ul,ol,form) { margin-block:.65rem }
+.devops-flow input,.devops-flow select,.devops-flow textarea,.devops-evidence textarea {
+  color:var(--text); background:var(--field); border:1px solid var(--strong-line);
+  padding:.55rem; border-radius:.5rem; min-height:44px; width:100%; max-width:100%;
+}
+.devops-controls { display:grid; gap:.5rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr)); align-items:end }
+.devops-controls label,.devops-evidence label { display:grid; gap:.25rem }
+.devops-list { list-style:none; margin:0; padding:0; display:grid; gap:.5rem }
+.devops-list li { min-width:0 }
+.devops-evidence { display:grid; gap:.8rem }
+.devops-evidence textarea { min-height:8rem; resize:vertical }
+.devops-flow pre { white-space:pre-wrap; overflow-wrap:anywhere; text-align:left }

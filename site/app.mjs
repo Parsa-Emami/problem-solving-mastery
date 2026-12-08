@@ -10,7 +10,7 @@ import { mountMotion,mountShader } from './shader.mjs';
 import { createWorkbench } from './workbench.mjs';
 import { mountProgressBackup } from './progress-backup.mjs';
 import { createCurriculumRuntime,resolveCurriculumRoute } from './curriculum-router.mjs';
-import { curriculumRoute,drawWorkspaceFrame,exerciseRow,interviewTrack,masteryTrack,mountCurriculumTabs,principalTrack,trackHref,views } from './curriculum-ui.mjs';
+import { curriculumRoute,devopsTrack,drawWorkspaceFrame,exerciseRow,interviewTrack,masteryTrack,mountCurriculumTabs,principalTrack,trackHref,views } from './curriculum-ui.mjs';
 
 const dialog = $('#dialog');
 const repository = $('[data-repository]').href;
@@ -64,7 +64,7 @@ const activeTrack = () => trackOverride ?? store.value.principal.settings.track;
 const curriculumTabs = mountCurriculumTabs(track => {
   if (track === activeTrack() && (track !== principalTrack || store.value.principal.settings.start)) return;
   location.hash = trackHref(track,view);
-  if (track !== interviewTrack) {
+  if (track !== interviewTrack && track !== devopsTrack) {
     store.commit(state => {
       const current = state.principal.settings;
       state.principal.settings = {...current,track,start:current.start || (track === principalTrack ? localDate() : ''),updatedAt:Date.now()};
@@ -113,6 +113,7 @@ function render() {
   const track = activeTrack();
   const principal = track === principalTrack;
   const interviewMode = track === interviewTrack;
+  const devops = track === devopsTrack;
   curriculumTabs.select(track);
   for (const name of views) {
     const nav = $('[data-view="'+name+'"]');
@@ -122,7 +123,7 @@ function render() {
   }
   document.querySelectorAll('.wordmark').forEach(link => { link.href = trackHref(track); });
   $('#training-budget').value = interviewMode ? state.interview.settings.budget : state.principal.settings.budget;
-  $('#budget-control').hidden = track === masteryTrack;
+  $('#budget-control').hidden = track === masteryTrack || devops;
   $('#curriculum-pace').hidden = track !== masteryTrack;
   const panel = $('#'+view);
   panel.querySelector('[data-legacy]').hidden = track !== masteryTrack;
@@ -130,7 +131,9 @@ function render() {
   const interviewPanel = $('#interview-'+view);
   principalPanel.hidden = !principal;
   interviewPanel.hidden = !interviewMode;
-  const prefix = interviewMode ? 'interview-' : principal ? 'principal-' : '';
+  const devopsPanel = $('#devops-'+view);
+  devopsPanel.hidden = !devops;
+  const prefix = devops ? 'devops-' : interviewMode ? 'interview-' : principal ? 'principal-' : '';
   if (view !== 'workspace') panel.setAttribute('aria-labelledby',prefix+view+'-title');
   const curriculum = runtime.get(track);
   if (track !== masteryTrack && !curriculum) {
@@ -146,8 +149,8 @@ function render() {
   showCurriculumStatus();
   calibration.draw(view,state.calibration,today,principal);
   if (curriculum) {
-    const target = interviewMode ? interviewPanel : principalPanel;
-    curriculum.draw(view,target,interviewMode ? state.interview : state.principal,today);
+    const target = devops ? devopsPanel : interviewMode ? interviewPanel : principalPanel;
+    curriculum.draw(view,target,devops ? state.devops : interviewMode ? state.interview : state.principal,today);
   } else {
     if (view === 'workspace') drawDashboard(state,metrics(state,today));
     if (view === 'practice') drawLibrary(state);
