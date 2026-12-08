@@ -2,6 +2,7 @@ import { baseline } from './data/baseline.mjs';
 import { days } from './data/practice.mjs';
 import { levels, phases, reviewIntervals, rubric } from './data/curriculum.mjs';
 import { mergeCalibration,readCalibration } from './calibration-model.mjs';
+import { emptyDevops,mergeDevops,readDevops } from './devops-state.mjs';
 import { emptyInterview,mergeInterview,readInterview } from './interview-state.mjs';
 import { emptyPrincipal, mergePrincipal, readPrincipal } from './principal-state.mjs';
 import { addDays, isDate, releaseFor } from './data/calendar.mjs';
@@ -19,7 +20,7 @@ const minMax = (value,max) => Math.max(0,Math.min(max,Math.trunc(Number(value) |
 const rubricValues = values => rubric.map(([,max],index) => minMax(values?.[index],max));
 const helpIndex = value => Math.max(0,helpOptions.indexOf(value));
 
-export const emptyState = () => Object.fromEntries([['version',2], ...groups.map(group => [group,{}]), ['principal',emptyPrincipal()], ['calibration',{}], ['interview',emptyInterview()]]);
+export const emptyState = () => Object.fromEntries([['version',2], ...groups.map(group => [group,{}]), ['principal',emptyPrincipal()], ['calibration',{}], ['interview',emptyInterview()], ['devops',emptyDevops()]]);
 
 export function getExercise(id) {
   if (exercises.has(id)) return exercises.get(id);
@@ -54,6 +55,7 @@ export function readState(raw) {
     state.principal = readPrincipal(raw.principal);
     state.calibration = readCalibration(raw.calibration);
     state.interview = readInterview(raw.interview);
+    state.devops = readDevops(raw.devops);
   }
   for (const [id,attempt] of Object.entries(raw.attempts)) {
     if (!getExercise(id) || !record(attempt) || !isDate(attempt.date)) throw Error('Invalid or unrecognized attempt '+id+'.');
@@ -111,6 +113,7 @@ export function mergeState(current, backup) {
   result.principal = mergePrincipal(current.principal,backup.principal);
   result.calibration = mergeCalibration(current.calibration,backup.calibration);
   result.interview = mergeInterview(current.interview,backup.interview);
+  result.devops = mergeDevops(current.devops,backup.devops);
   for (const group of ['attempts','gates','drafts']) {
     for (const key of new Set([...Object.keys(current[group] ?? {}), ...Object.keys(backup[group] ?? {})])) {
       const left = current[group]?.[key];

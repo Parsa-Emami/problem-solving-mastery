@@ -15,6 +15,10 @@ Use [Calibration Lab](https://parsa-emami.github.io/problem-solving-mastery/#cal
 
 Open the [Interview Mastery workspace](https://parsa-emami.github.io/problem-solving-mastery/#interview), choose **25 hours/week** or the 15/35-hour alternatives, and set your personal start date. Complete the timed baseline, compare fresh benchmarks on days 30, 60 and 90, and reach the final gate with actual practice and peer evidence. See the [Interview Mastery 90 guide](docs/interview-mastery-90.md) for the plan, scoring and local exercise setup.
 
+## DevOps 60
+
+Open the yellow [DevOps 60 track](https://parsa-emami.github.io/problem-solving-mastery/#devops/workspace), next to Principal 90. Its Persian roadmap covers 60 labs and nine evidence gates from Linux through GitOps, observability, recovery and a capstone. Choose an essential or full daily pace, keep evidence in your browser, and use the shared Progress backup to move it. The [complete Persian guide](docs/devops-60.md) includes architecture, daily outcomes, reference links, incident drills and portfolio acceptance criteria. This is a hands-on local training path, not a production experience credential.
+
 ## Start the baseline
 
 1. Select **Start baseline** on the dashboard or [open the first exercise directly](https://parsa-emami.github.io/problem-solving-mastery/#exercise/PSM-00-Q01). You can also read [the first exercise](daily/2026-11-29.md) in GitHub.

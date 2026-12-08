@@ -2,9 +2,10 @@ import { $,el } from './dom.mjs';
 
 export const masteryTrack = 'mastery-24';
 export const principalTrack = 'principal-90';
+export const devopsTrack = 'devops-60';
 export const interviewTrack = 'interview-90';
 export const views = ['workspace','practice','roadmap','progress'];
-const paths = {[masteryTrack]:'mastery',[principalTrack]:'principal',[interviewTrack]:'interview'};
+const paths = {[masteryTrack]:'mastery',[principalTrack]:'principal',[devopsTrack]:'devops',[interviewTrack]:'interview'};
 const tracks = Object.fromEntries(Object.entries(paths).map(([id,path]) => [path,id]));
 const workspaceDate = new Intl.DateTimeFormat('en',{dateStyle:'medium',timeZone:'UTC'});
 

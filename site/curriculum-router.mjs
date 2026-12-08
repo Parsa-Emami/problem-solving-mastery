@@ -1,12 +1,15 @@
 import { interviewExerciseRefs,principalExerciseRefs } from './data/curriculum-refs.mjs';
-import { curriculumRoute,interviewTrack,masteryTrack,principalTrack,views } from './curriculum-ui.mjs';
+import { validDevopsDay } from './devops-state.mjs';
+import { curriculumRoute,devopsTrack,interviewTrack,masteryTrack,principalTrack,views } from './curriculum-ui.mjs';
 import { getExercise } from './model.mjs';
 
 export function resolveCurriculumRoute(hash,previousView) {
   const {route,track} = curriculumRoute(hash);
   const id = route.startsWith('exercise/') ? route.slice(9) : '';
   let exerciseTrack;
-  if (id && track === interviewTrack) {
+  if (id && track === devopsTrack) {
+    if (validDevopsDay(id)) exerciseTrack = devopsTrack;
+  } else if (id && track === interviewTrack) {
     if (interviewExerciseRefs.has(id)) exerciseTrack = interviewTrack;
   } else if (id && principalExerciseRefs.has(id)) exerciseTrack = principalTrack;
   else if (id && getExercise(id)) exerciseTrack = masteryTrack;
@@ -19,6 +22,10 @@ export function createCurriculumRuntime(store,workbench,notify) {
   const loads = new Map();
   const ready = new Map();
   const loaders = {
+    [devopsTrack]:async () => {
+      const {createDevopsViews} = await import('./devops-views.mjs');
+      return createDevopsViews(store,workbench,notify);
+    },
     [principalTrack]:async () => {
       const [{createPrincipalViews},{createPrincipalWorkbench},{exerciseById}] = await Promise.all([
         import('./principal-views.mjs'),import('./principal-workbench.mjs'),import('./data/principal/index.mjs'),
