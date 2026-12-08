@@ -54,6 +54,7 @@ export function mountProgressBackup(store,workbench) {
         ['Interview gate evidence',primary.interview.gates,incoming.interview.gates],
         ['DevOps day evidence',primary.devops.days,incoming.devops.days],
         ['DevOps gate evidence',primary.devops.gates,incoming.devops.gates],
+        ['Networking lab evidence',primary.devops.network,incoming.devops.network],
       ];
       const preview = workbench.show('Preview backup merge','Portable progress');
       preview.append(el('p','Backup schema '+raw.version+(raw.exportedAt ? ' · '+String(raw.exportedAt).slice(0,28) : '')));

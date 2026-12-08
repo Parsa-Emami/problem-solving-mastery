@@ -83,7 +83,7 @@ async function showRoute() {
   for (const name of views) $('#'+name).hidden = name !== view;
 
   if (!target.exerciseTrack && dialog.open) workbench.dismiss();
-  if (changed && target.route !== 'main') {
+  if ((changed || (target.track === devopsTrack && /^network(?:\/|$)/.test(target.route))) && target.route !== 'main') {
     if (!curriculumTabs.hasFocus()) $('#main').focus({preventScroll:true});
     window.scrollTo({top:0,behavior:'instant'});
   }
@@ -111,6 +111,7 @@ function render() {
   daily = releaseFor(today);
   const state = store.value;
   const track = activeTrack();
+  const {route} = curriculumRoute(location.hash.slice(1));
   const principal = track === principalTrack;
   const interviewMode = track === interviewTrack;
   const devops = track === devopsTrack;
@@ -150,7 +151,7 @@ function render() {
   calibration.draw(view,state.calibration,today,principal);
   if (curriculum) {
     const target = devops ? devopsPanel : interviewMode ? interviewPanel : principalPanel;
-    curriculum.draw(view,target,devops ? state.devops : interviewMode ? state.interview : state.principal,today);
+    curriculum.draw(view,target,devops ? state.devops : interviewMode ? state.interview : state.principal,today,{route});
   } else {
     if (view === 'workspace') drawDashboard(state,metrics(state,today));
     if (view === 'practice') drawLibrary(state);
