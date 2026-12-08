@@ -13,7 +13,8 @@ export function resolveCurriculumRoute(hash,previousView) {
     if (interviewExerciseRefs.has(id)) exerciseTrack = interviewTrack;
   } else if (id && principalExerciseRefs.has(id)) exerciseTrack = principalTrack;
   else if (id && getExercise(id)) exerciseTrack = masteryTrack;
-  const view = route === 'calibration' || route.startsWith('exercise/') ? 'practice' : route === 'reviews' ? 'progress'
+  const view = track === devopsTrack && (route === 'network' || route.startsWith('network/')) ? 'roadmap'
+    : route === 'calibration' || route.startsWith('exercise/') ? 'practice' : route === 'reviews' ? 'progress'
     : views.includes(route) ? route : route === 'main' && previousView || 'workspace';
   return {route,view,track:exerciseTrack ?? track,id,exerciseTrack};
 }

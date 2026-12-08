@@ -1,6 +1,7 @@
 import { $,button,choice,el,field,link } from './dom.mjs';
 import { drawWorkspaceFrame,devopsTrack,exerciseRow,pageHeading,panelCard,trackHref } from './curriculum-ui.mjs';
 import { addDays } from './data/calendar.mjs';
+import { createNetworkView,networkHref,networkCount,networkLessonsFor } from './devops-network-view.mjs';
 import { devopsById,devopsDays,devopsPhases } from './data/devops/index.mjs';
 
 const guide = 'https://github.com/Parsa-Emami/problem-solving-mastery/blob/main/docs/devops-60.md';
@@ -38,7 +39,7 @@ export function createDevopsViews(store,workbench,notify) {
   let filters = {query:'',phase:'all',status:'all'};
   function evidenceDialog({id,title,criterion,kind,canPass = () => true}) {
     const current = store.value.devops[kind][id];
-    const root = workbench.show(title,kind === 'days' ? id : 'DevOps 60 · Phase gate');
+    const root = workbench.show(title,kind === 'gates' ? 'DevOps 60 · Phase gate' : id);
     const form = persian(el('form','','devops-evidence'));
     form.append(el('p',criterion),el('p','دستور یا تست انجام‌شده، نتیجهٔ قابل بررسی و مسیر فایل یا شناسهٔ کامیت را بنویس. رمز، توکن و دادهٔ واقعی وارد نکن.','muted'));
     const notes = field(form,'شواهد و یادداشت','textarea',{value:current?.notes ?? '',maxLength:3000,dir:'auto'});
@@ -59,17 +60,31 @@ export function createDevopsViews(store,workbench,notify) {
       workbench.dismiss();
       notify(saved ? (mark ? 'شواهد ثبت شد.' : 'پیش‌نویس ذخیره شد.') : 'در این تب ذخیره شد؛ ذخیرهٔ محلی مرورگر در دسترس نیست.');
     }
-    actions.append(button(current?.complete ? 'Reopen and save draft' : 'Save draft',event => save(false,event)),button(kind === 'days' ? 'Record completion' : 'Record gate evidence',event => save(true,event),'button primary'));
+    actions.append(button(current?.complete ? 'Reopen and save draft' : 'Save draft',event => save(false,event)),button(kind === 'gates' ? 'Record gate evidence' : 'Record completion',event => save(true,event),'button primary'));
     form.addEventListener('submit',event => event.preventDefault());
     form.append(status,actions);
     root.append(form);
     notes.focus();
   }
 
+  const showNetwork = createNetworkView(lesson => evidenceDialog({id:lesson.id,kind:'network',title:lesson.title,criterion:lesson.evidence}));
+
   function open(id) {
     const day = devopsById.get(id);
     if (!day) return;
     evidenceDialog({id,kind:'days',title:'روز '+day.day+' · '+day.title,criterion:day.evidence});
+    const related = networkLessonsFor(day.day);
+    if (related.length) {
+      const links = persian(el('ul','','principal-list'));
+      for (const item of related) {
+        const li = el('li');
+        li.append(link(item.id+' · '+item.title,networkHref(item.id),'reference-link'));
+        links.append(li);
+      }
+      const aside = persian(el('aside'));
+      aside.append(el('h3','درس‌های مرتبط شبکه'),links);
+      $('#dialog-body').append(aside);
+    }
   }
 
   function settingsCard(state) {
@@ -106,7 +121,9 @@ export function createDevopsViews(store,workbench,notify) {
         {label:'Track pace',value:state.settings.pace === 'full' ? '4–6 h' : '2–3 h',detail:'Suggested daily budget',destination:'workspace'},
       ],
     },devopsTrack,today);
-    root.append(settingsCard(state));
+    root.append(settingsCard(state),panelCard('آزمایشگاه تخصصی شبکه',
+      el('p','۱۴ درس و تمرین تکمیلی برای عیب‌یابی شبکه، همراه با آزمایشگاه محلی و ارزشیابی مستقل.'),
+      link('Networking Lab',networkHref(),'button primary')));
     if (next) {
       const planned = state.settings.start ? ' · تاریخ پیشنهادی '+addDays(state.settings.start,next.day-1) : '';
       root.append(panelCard('تمرین بعدی · روز '+next.day,el('p',next.title+planned),el('p','خروجی: '+next.evidence),link('باز کردن تمرین',dayHref(next.id),'button primary')));
@@ -151,6 +168,7 @@ export function createDevopsViews(store,workbench,notify) {
 
   function roadmap(root,state) {
     root.append(pageHeading('devops-roadmap-title',labels.roadmap,'۶۰ روز، ۹ مرحله و یک آزمایشگاه قابل بازسازی.',
+      link('Networking Lab',networkHref(),'button primary'),
       link('راهنمای کامل فارسی',guide,'button secondary')));
     const architecture = el('pre','Linux/systemd → Nginx → FastAPI → PostgreSQL / Redis\nGitHub Actions → registry → Argo CD → Helm / kind\nAPI / DB signals → Prometheus / Grafana / OpenTelemetry');
     architecture.dir = 'ltr';
@@ -175,7 +193,8 @@ export function createDevopsViews(store,workbench,notify) {
     const gates = devopsPhases.filter(phase => passed(state,phase));
     root.append(pageHeading('devops-progress-title',labels.progress,'این اعداد بر اساس شواهدی‌اند که خودت ثبت کرده‌ای، نه گواهی یا تجربهٔ کاری.'),
       panelCard('جمع‌بندی',el('p',days.length+' / ۶۰ روز · '+gates.length+' / ۹ مرحله با شواهد'),
-        el('p','نسخهٔ پشتیبان مشترک همین صفحه، یادداشت‌ها و تنظیمات این مسیر را هم شامل می‌شود.')),
+        el('p','نسخهٔ پشتیبان مشترک همین صفحه، یادداشت‌ها و تنظیمات این مسیر را هم شامل می‌شود.'),
+        link(networkCount(state)+' / ۱۴ درس شبکه با شواهد',networkHref(),'reference-link')),
       panelCard('تحویل نهایی',
         list(['روز ۵۷: راه‌اندازی از clone تازه و README خودت.','روز ۵۸: تمرین رخداد با تشخیص، شواهد، بازیابی و پیشگیری.','روز ۵۹: مصاحبهٔ عملی و تحلیل سناریوهای عیب‌یابی.','روز ۶۰: پروژه، دیاگرام، ADR، شواهد restore، چهار runbook و دو postmortem.']),
         link('معیارهای کامل پذیرش',guide,'reference-link')));
@@ -187,12 +206,15 @@ export function createDevopsViews(store,workbench,notify) {
     }
   }
 
-  return {open,draw(view,root,state,today) {
+  return {open,draw(view,root,state,today,{route} = {}) {
     persian(root).classList.add('devops-flow');
     root.replaceChildren();
     if (view === 'workspace') workspace(root,state,today);
     if (view === 'practice') practice(root,state);
-    if (view === 'roadmap') roadmap(root,state);
+    if (view === 'roadmap') {
+      if (route === 'network' || route?.startsWith('network/')) showNetwork(root,state,route.split('/')[1]);
+      else roadmap(root,state);
+    }
     if (view === 'progress') progress(root,state);
   }};
 }

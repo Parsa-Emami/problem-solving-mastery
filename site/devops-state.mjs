@@ -2,13 +2,14 @@ import { isDate } from './data/calendar.mjs';
 
 export const devopsDayCount = 60;
 export const validDevopsDay = id => typeof id === 'string' && /^DEVOPS-(0[1-9]|[1-5][0-9]|60)$/.test(id);
+export const validNetworkLesson = id => typeof id === 'string' && /^NET-(0[1-9]|1[0-4])$/.test(id);
 export const devopsPaces = ['essential','full'];
 export const devopsGateCount = 9;
 const validGate = id => /^phase-[1-9]$/.test(id);
 const timestamp = value => Number.isSafeInteger(value) && value >= 0 ? value : 0;
 const object = value => value && typeof value === 'object' && !Array.isArray(value);
 const evidence = value => typeof value === 'string' ? value.trim().slice(0,3000) : '';
-export const emptyDevops = () => ({settings:{start:'',pace:'full',updatedAt:0},days:{},gates:{}});
+export const emptyDevops = () => ({settings:{start:'',pace:'full',updatedAt:0},days:{},gates:{},network:{}});
 
 function records(input,valid) {
   const result = {};
@@ -31,6 +32,7 @@ export function readDevops(value) {
     },
     days:records(value.days,validDevopsDay),
     gates:records(value.gates,validGate),
+    network:records(value.network,validNetworkLesson),
   };
 }
 
@@ -45,5 +47,5 @@ function mergeRecords(a,b) {
 export function mergeDevops(before,after) {
   const a = readDevops(before);
   const b = readDevops(after);
-  return {settings:newer(a.settings,b.settings),days:mergeRecords(a.days,b.days),gates:mergeRecords(a.gates,b.gates)};
+  return {settings:newer(a.settings,b.settings),days:mergeRecords(a.days,b.days),gates:mergeRecords(a.gates,b.gates),network:mergeRecords(a.network,b.network)};
 }
