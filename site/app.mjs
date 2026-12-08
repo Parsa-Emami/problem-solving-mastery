@@ -4,6 +4,7 @@ import { levels,phases,protocol,session } from './data/curriculum.mjs';
 import { days,supplemental } from './data/practice.mjs';
 import { localDate,releaseFor } from './data/calendar.mjs';
 import { $,button,choice,el,link } from './dom.mjs';
+import { isSpecialization } from './specialization-state.mjs';
 import { createProgressStore } from './browser-store.mjs';
 import { dueReviews,exerciseStatus,getExercise,metrics,nextExercise,rank,score,gateStatus } from './model.mjs';
 import { mountMotion,mountShader } from './shader.mjs';
@@ -64,7 +65,7 @@ const activeTrack = () => trackOverride ?? store.value.principal.settings.track;
 const curriculumTabs = mountCurriculumTabs(track => {
   if (track === activeTrack() && (track !== principalTrack || store.value.principal.settings.start)) return;
   location.hash = trackHref(track,view);
-  if (track !== interviewTrack && track !== devopsTrack) {
+  if (track !== interviewTrack && track !== devopsTrack && !isSpecialization(track)) {
     store.commit(state => {
       const current = state.principal.settings;
       state.principal.settings = {...current,track,start:current.start || (track === principalTrack ? localDate() : ''),updatedAt:Date.now()};
@@ -83,7 +84,7 @@ async function showRoute() {
   for (const name of views) $('#'+name).hidden = name !== view;
 
   if (!target.exerciseTrack && dialog.open) workbench.dismiss();
-  if ((changed || (target.track === devopsTrack && /^network(?:\/|$)/.test(target.route))) && target.route !== 'main') {
+  if ((changed || (isSpecialization(target.track) && /^week\//.test(target.route)) || (target.track === devopsTrack && /^network(?:\/|$)/.test(target.route))) && target.route !== 'main') {
     if (!curriculumTabs.hasFocus()) $('#main').focus({preventScroll:true});
     window.scrollTo({top:0,behavior:'instant'});
   }
@@ -115,6 +116,7 @@ function render() {
   const principal = track === principalTrack;
   const interviewMode = track === interviewTrack;
   const devops = track === devopsTrack;
+  const specialization = isSpecialization(track);
   curriculumTabs.select(track);
   for (const name of views) {
     const nav = $('[data-view="'+name+'"]');
@@ -124,7 +126,7 @@ function render() {
   }
   document.querySelectorAll('.wordmark').forEach(link => { link.href = trackHref(track); });
   $('#training-budget').value = interviewMode ? state.interview.settings.budget : state.principal.settings.budget;
-  $('#budget-control').hidden = track === masteryTrack || devops;
+  $('#budget-control').hidden = track === masteryTrack || devops || specialization;
   $('#curriculum-pace').hidden = track !== masteryTrack;
   const panel = $('#'+view);
   panel.querySelector('[data-legacy]').hidden = track !== masteryTrack;
@@ -134,7 +136,9 @@ function render() {
   interviewPanel.hidden = !interviewMode;
   const devopsPanel = $('#devops-'+view);
   devopsPanel.hidden = !devops;
-  const prefix = devops ? 'devops-' : interviewMode ? 'interview-' : principal ? 'principal-' : '';
+  const specializationPanel = $('#specialization-'+view);
+  specializationPanel.hidden = !specialization;
+  const prefix = specialization ? 'specialization-' : devops ? 'devops-' : interviewMode ? 'interview-' : principal ? 'principal-' : '';
   if (view !== 'workspace') panel.setAttribute('aria-labelledby',prefix+view+'-title');
   const curriculum = runtime.get(track);
   if (track !== masteryTrack && !curriculum) {
@@ -148,10 +152,11 @@ function render() {
     });
   }
   showCurriculumStatus();
-  calibration.draw(view,state.calibration,today,principal);
+  $('#calibration').hidden = specialization;
+  if (!specialization) calibration.draw(view,state.calibration,today,principal);
   if (curriculum) {
-    const target = devops ? devopsPanel : interviewMode ? interviewPanel : principalPanel;
-    curriculum.draw(view,target,devops ? state.devops : interviewMode ? state.interview : state.principal,today,{route});
+    const target = specialization ? specializationPanel : devops ? devopsPanel : interviewMode ? interviewPanel : principalPanel;
+    curriculum.draw(view,target,specialization ? state.specializations[track] : devops ? state.devops : interviewMode ? state.interview : state.principal,today,{route});
   } else {
     if (view === 'workspace') drawDashboard(state,metrics(state,today));
     if (view === 'practice') drawLibrary(state);

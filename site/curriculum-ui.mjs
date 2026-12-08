@@ -3,9 +3,11 @@ import { $,el } from './dom.mjs';
 export const masteryTrack = 'mastery-24';
 export const principalTrack = 'principal-90';
 export const devopsTrack = 'devops-60';
+export const redReadinessTrack = 'red-readiness-90';
+export const reverseTrack = 'reverse-90';
 export const interviewTrack = 'interview-90';
 export const views = ['workspace','practice','roadmap','progress'];
-const paths = {[masteryTrack]:'mastery',[principalTrack]:'principal',[devopsTrack]:'devops',[interviewTrack]:'interview'};
+const paths = {[masteryTrack]:'mastery',[principalTrack]:'principal',[devopsTrack]:'devops',[interviewTrack]:'interview',[redReadinessTrack]:'red-readiness',[reverseTrack]:'reverse'};
 const tracks = Object.fromEntries(Object.entries(paths).map(([id,path]) => [path,id]));
 const workspaceDate = new Intl.DateTimeFormat('en',{dateStyle:'medium',timeZone:'UTC'});
 
@@ -30,11 +32,13 @@ export function mountCurriculumTabs(activate) {
     if (index < 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     const move = {
       ArrowLeft:(index+tabs.length-1)%tabs.length,
+      ArrowUp:(index+tabs.length-3)%tabs.length,
+      ArrowDown:(index+3)%tabs.length,
       ArrowRight:(index+1)%tabs.length,
       Home:0,
       End:tabs.length-1,
     };
-    if (!Object.hasOwn(move,event.key)) return;
+    if (!Object.hasOwn(move,event.key) || (/^Arrow(Up|Down)$/.test(event.key) && !matchMedia('(max-width:680px)').matches)) return;
     event.preventDefault();
     const tab = tabs[move[event.key]];
     tab.focus();
@@ -89,6 +93,8 @@ export function drawWorkspaceFrame({title,accent,context,description,action,stat
   $('#hero-phase').textContent = context;
   $('#hero-title').replaceChildren(document.createTextNode(title+' '),el('em',accent));
   $('#hero-note').textContent = description;
+  $('#hero-note').removeAttribute('lang');
+  $('#hero-note').removeAttribute('dir');
   const start = $('#start');
   start.textContent = action.label;
   start.onclick = action.run;

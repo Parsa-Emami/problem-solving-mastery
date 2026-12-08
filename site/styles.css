@@ -41,14 +41,16 @@
   --accent-haze:color-mix(in srgb,var(--accent) 29%,transparent);
   --hero-base:color-mix(in srgb,var(--accent) 7%,var(--bg));
   --hero-hue:0deg;
-  --tab-index:0;
+
   --sans:Manrope, ui-sans-serif, system-ui, -apple-system, sans-serif;
   --display:"Space Grotesk", ui-sans-serif, system-ui, sans-serif;
   --mono:"SFMono-Regular", Consolas, "Liberation Mono", monospace;
 }
-:root[data-curriculum="principal-90"] { --accent:var(--red); --hero-hue:85deg; --tab-index:1 }
-:root[data-curriculum="devops-60"] { --accent:var(--yellow); --hero-hue:145deg; --tab-index:2 }
-:root[data-curriculum="interview-90"] { --accent:var(--blue); --hero-hue:-55deg; --tab-index:3 }
+:root[data-curriculum="principal-90"] { --accent:var(--red); --hero-hue:85deg }
+:root[data-curriculum="devops-60"] { --accent:var(--yellow); --hero-hue:145deg }
+:root[data-curriculum="interview-90"] { --accent:var(--blue); --hero-hue:-55deg }
+:root[data-curriculum="red-readiness-90"] { --accent:#ff9ad5; --hero-hue:53deg }
+:root[data-curriculum="reverse-90"] { --accent:#81ecc5; --hero-hue:229deg }
 * { box-sizing:border-box }
 [hidden] { display:none !important }
 html { scroll-padding-top:94px; scrollbar-color:var(--accent-line) var(--bg); scroll-behavior:smooth }
@@ -323,8 +325,7 @@ dialog::backdrop { background:#08080cbd; backdrop-filter:blur(6px) }
 }
 
 .track-controls { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.65rem 1rem; margin:0 0 1rem }
-.curriculum-tabs { position:relative; isolation:isolate; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); width:min(100%,640px); padding:4px; background:var(--field); border:1px solid var(--line); border-radius:12px }
-.curriculum-tabs::before { content:""; position:absolute; inset-block:4px; left:4px; width:calc((100% - 8px) / 4); z-index:-1; background:var(--accent-surface); border:1px solid var(--accent-line); border-radius:8px; transform:translateX(calc(var(--tab-index) * 100%)); transition:transform .24s cubic-bezier(.2,.8,.2,1),background .2s,border-color .2s }
+.curriculum-tabs { position:relative; isolation:isolate; display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); width:min(100%,860px); padding:4px; background:var(--field); border:1px solid var(--line); border-radius:12px }
 .curriculum-tabs button { display:flex; align-items:center; justify-content:center; gap:.5rem; min-width:0; min-height:45px; padding:.42rem .55rem; border:1px solid transparent; border-radius:8px; background:transparent; color:var(--muted); text-align:center; font-size:.86rem; font-weight:750; line-height:1.25 }
 .curriculum-tabs button::before { content:""; width:.45rem; height:.45rem; flex:none; border-radius:50%; background:var(--tab-color) }
 .curriculum-tabs button[data-curriculum="mastery-24"] { --tab-color:var(--violet) }
@@ -332,7 +333,7 @@ dialog::backdrop { background:#08080cbd; backdrop-filter:blur(6px) }
 .curriculum-tabs button[data-curriculum="devops-60"] { --tab-color:var(--yellow) }
 .curriculum-tabs button[data-curriculum="interview-90"] { --tab-color:var(--blue) }
 .curriculum-tabs button:hover { background:var(--accent-glow); color:var(--text) }
-.curriculum-tabs button[aria-selected="true"] { color:var(--text) }
+.curriculum-tabs button[aria-selected="true"] { color:var(--text); background:var(--accent-surface); border-color:var(--accent-line) }
 .curriculum-tabs button[aria-selected="true"]::before { box-shadow:0 0 .75rem var(--accent-haze) }
 .curriculum-tabs button:focus-visible { outline-offset:-2px }
 .principal-controls,.interview-days { display:flex; flex-wrap:wrap; align-items:end; gap:.55rem; margin-bottom:1rem }
@@ -422,3 +423,13 @@ dialog::backdrop { background:#08080cbd; backdrop-filter:blur(6px) }
 .devops-evidence { display:grid; gap:.8rem }
 .devops-evidence textarea { min-height:8rem; resize:vertical }
 .devops-flow pre { white-space:pre-wrap; overflow-wrap:anywhere; text-align:left }
+
+.curriculum-tabs button[data-curriculum="red-readiness-90"] { --tab-color:#ff9ad5 }
+.curriculum-tabs button[data-curriculum="reverse-90"] { --tab-color:#81ecc5 }
+.specialization-flow .page-heading { gap:1rem }
+.specialization-flow .status-link { display:inline-block; margin-block:.4rem }
+.specialization-flow li + li { margin-block-start:.42rem }
+.specialization-flow .progress-card ol,.specialization-flow .progress-card ul { padding-inline-start:1.4rem }
+@media (max-width:680px) {
+  .curriculum-tabs { grid-template-columns:repeat(3,minmax(0,1fr)) }
+}

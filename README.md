@@ -21,6 +21,10 @@ Open the yellow [DevOps 60 track](https://parsa-emami.github.io/problem-solving-
 
 The [Networking Lab](https://parsa-emami.github.io/problem-solving-mastery/#devops/network) adds 14 Persian lessons, an [owned local lab](labs/devops-network/), and a [networking field guide](docs/devops-networking.md) with topology exercises and an independent capstone. Networking evidence is stored separately and comes with the shared backup.
 
+## Security and reverse engineering
+
+Next to DevOps 60, open [Red Team Readiness](https://parsa-emami.github.io/problem-solving-mastery/#red-readiness/workspace) (rose) for defensive security assessment with synthetic evidence and tabletop exercises, or [Reverse Engineering 90](https://parsa-emami.github.io/problem-solving-mastery/#reverse/workspace) (mint) for offline analysis of learner-owned binaries. Each has 12 Persian weekly modules, three evidence gates, official sources, a capstone, and local progress with shared export/import. Start with the [guide and offline lab](docs/specializations-90.md).
+
 ## Start the baseline
 
 1. Select **Start baseline** on the dashboard or [open the first exercise directly](https://parsa-emami.github.io/problem-solving-mastery/#exercise/PSM-00-Q01). You can also read [the first exercise](daily/2026-11-29.md) in GitHub.

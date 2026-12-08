@@ -1,19 +1,22 @@
 import { interviewExerciseRefs,principalExerciseRefs } from './data/curriculum-refs.mjs';
 import { validDevopsDay } from './devops-state.mjs';
-import { curriculumRoute,devopsTrack,interviewTrack,masteryTrack,principalTrack,views } from './curriculum-ui.mjs';
+import { isSpecialization } from './specialization-state.mjs';
+import { redReadinessTrack,reverseTrack,curriculumRoute,devopsTrack,interviewTrack,masteryTrack,principalTrack,views } from './curriculum-ui.mjs';
 import { getExercise } from './model.mjs';
 
 export function resolveCurriculumRoute(hash,previousView) {
   const {route,track} = curriculumRoute(hash);
   const id = route.startsWith('exercise/') ? route.slice(9) : '';
   let exerciseTrack;
-  if (id && track === devopsTrack) {
+  if (id && isSpecialization(track)) exerciseTrack = undefined;
+  else if (id && track === devopsTrack) {
     if (validDevopsDay(id)) exerciseTrack = devopsTrack;
   } else if (id && track === interviewTrack) {
     if (interviewExerciseRefs.has(id)) exerciseTrack = interviewTrack;
   } else if (id && principalExerciseRefs.has(id)) exerciseTrack = principalTrack;
   else if (id && getExercise(id)) exerciseTrack = masteryTrack;
-  const view = track === devopsTrack && (route === 'network' || route.startsWith('network/')) ? 'roadmap'
+  const view = isSpecialization(track) && route.startsWith('week/') ? 'practice'
+    : track === devopsTrack && (route === 'network' || route.startsWith('network/')) ? 'roadmap'
     : route === 'calibration' || route.startsWith('exercise/') ? 'practice' : route === 'reviews' ? 'progress'
     : views.includes(route) ? route : route === 'main' && previousView || 'workspace';
   return {route,view,track:exerciseTrack ?? track,id,exerciseTrack};
@@ -22,7 +25,13 @@ export function resolveCurriculumRoute(hash,previousView) {
 export function createCurriculumRuntime(store,workbench,notify) {
   const loads = new Map();
   const ready = new Map();
+  const specialization = (track,load) => async () => {
+    const [{createSpecializationViews},{default:course}] = await Promise.all([import('./specialization-views.mjs'),load()]);
+    return createSpecializationViews(track,course,store,workbench,notify);
+  };
   const loaders = {
+    [redReadinessTrack]:specialization(redReadinessTrack,() => import('./data/specializations/security.mjs')),
+    [reverseTrack]:specialization(reverseTrack,() => import('./data/specializations/reverse.mjs')),
     [devopsTrack]:async () => {
       const {createDevopsViews} = await import('./devops-views.mjs');
       return createDevopsViews(store,workbench,notify);

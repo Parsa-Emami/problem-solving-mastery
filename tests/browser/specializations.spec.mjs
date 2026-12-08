@@ -1,0 +1,32 @@
+import { expect,test } from '@playwright/test';
+
+test('both courses, lesson evidence persistence and fine-grained navigation',async ({page}) => {
+  const loaded = new Set();
+  page.on('request',r => loaded.add(r.url()));
+  const requested = name => [...loaded].some(url => url.endsWith('/data/specializations/'+name+'.mjs'));
+  await page.goto('/#red-readiness/workspace');
+  await expect(page.getByRole('heading',{name:'Red Team Readiness',exact:true})).toBeVisible();
+  expect(requested('security')).toBe(true);
+  expect(requested('reverse')).toBe(false);
+  await page.getByRole('button',{name:'Open next week'}).click();
+  await expect(page).toHaveURL(/#red-readiness\/week\/01$/);
+  await page.getByRole('button',{name:'ثبت شواهد',exact:true}).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('شواهد و نتیجهٔ تمرین').fill('Synthetic scope matrix: confirmed four tabletop decisions.');
+  await dialog.getByLabel('امتیاز خودارزیابی از ۱۰۰ (اختیاری)').fill('82');
+  await dialog.getByRole('button',{name:'ذخیرهٔ شواهد'}).click();
+  await expect(dialog).not.toBeVisible();
+  await expect(page.getByRole('button',{name:'ویرایش شواهد'})).toBeFocused();
+  await page.reload();
+  await page.getByRole('button',{name:'ویرایش شواهد'}).click();
+  await expect(dialog.getByLabel('شواهد و نتیجهٔ تمرین')).toHaveValue(/confirmed four/);
+  await dialog.getByRole('button',{name:'انصراف'}).click();
+  await page.goto('/#reverse/week/01');
+  await expect(page.getByRole('heading',{name:/مدل حافظه و نمایش بایت/})).toBeVisible();
+  expect(requested('reverse')).toBe(true);
+  await expect(page.getByRole('button',{name:'ثبت شواهد',exact:true})).toBeVisible();
+  await page.goto('/#reverse/week/99');
+  await expect(page.getByText('این هفته پیدا نشد؛ از فهرست زیر انتخاب کن.')).toBeVisible();
+  await page.goto('/#devops/network');
+  await expect(page.getByRole('heading',{name:'آزمایشگاه شبکه · DevOps 60'})).toBeVisible();
+});
