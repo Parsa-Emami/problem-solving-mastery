@@ -1,3 +1,4 @@
+import { lessonGuide } from './lesson-guide.mjs';
 import { $,button,check,choice,el,field,link } from './dom.mjs';
 import { localDate } from './data/calendar.mjs';
 import { phases,rubric } from './data/curriculum.mjs';
@@ -194,13 +195,14 @@ export function createWorkbench(store,notify,onClose) {
     total.textContent = score(scores.map(input => input.value))+' / 100';
     form.addEventListener('input',queueDraft);
     help.addEventListener('change',trackHelp);
-    if (reading) {
-      const recordReference = () => {
+    const recordReference = () => {
         mandatoryHelp = effectiveHelp('reference',revealed,mandatoryHelp);
         trackHelp();
         queueDraft();
         flushDraft();
-      };
+    };
+    root.append(lessonGuide('mastery',item,recordReference));
+    if (reading) {
       reading.addEventListener('click',recordReference);
       reading.addEventListener('auxclick',event => { if (event.button === 1) recordReference(); });
     }

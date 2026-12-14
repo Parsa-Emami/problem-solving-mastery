@@ -469,3 +469,7 @@ dialog::backdrop { background:#08080cbd; backdrop-filter:blur(6px) }
   .stage-grid,.case-options { grid-template-columns:1fr; gap:.6rem }
   .stage-tile { padding:.95rem }
 }
+.lesson-guide { margin:1rem 0; padding:.85rem 1rem; border:1px solid var(--accent-line); border-radius:12px; background:var(--accent-surface) }
+.lesson-guide summary { color:var(--accent-text); font-weight:750; cursor:pointer }
+.lesson-guide h3 { font-size:1.12rem; margin:1.15rem 0 .5rem }
+.lesson-guide p,.lesson-guide a { line-height:1.7; font-size:.95rem }

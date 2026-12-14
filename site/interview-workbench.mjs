@@ -1,3 +1,4 @@
+import { lessonGuide } from './lesson-guide.mjs';
 import { button,check,choice,el,field,link } from './dom.mjs';
 import { localDate } from './data/calendar.mjs';
 import { sections } from './data/interview/index.mjs';
@@ -60,6 +61,10 @@ export function createInterviewWorkbench(store,workbench,notify) {
     initial(help);
     Object.entries(outcomes).forEach(([id,label]) => choice(outcome,id,label));
     Object.entries(helpOptions).forEach(([id,label]) => choice(help,id,label));
+    if (!review) root.append(lessonGuide('interview',item,() => {
+      if (!help.value || help.value === 'none') help.value = 'reference';
+      help.querySelector('option[value="none"]').disabled = true;
+    }));
     form.append(row);
     const novel = review ? null : check(form,'This scenario was unfamiliar before the attempt.',false);
     if (novel) novel.disabled = Boolean(past || mockSource);
