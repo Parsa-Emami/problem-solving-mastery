@@ -42,7 +42,7 @@ test('catch-up repairs missing dates without overwriting archived exercises or m
 test('the build produces a revision manifest and rotates asset paths when static content changes',async () => {
   const scratch = await mkdtemp(join(tmpdir(),'mastery-build-'));
   try {
-    await Promise.all(['site','scripts'].map(name => cp(join(root,name),join(scratch,name),{recursive:true})));
+    await Promise.all(['site','scripts','labs','docs','tests'].map(name => cp(join(root,name),join(scratch,name),{recursive:true})));
     const revision = 'a'.repeat(40);
     const build = () => execFileSync(process.execPath,['scripts/build-site.mjs'],{
       cwd:scratch,env:{...process.env,MASTERY_RELEASE_SHA:revision},

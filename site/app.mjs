@@ -1,3 +1,4 @@
+import { mountWeeklyPlan } from './weekly-plan.mjs';
 import { createCalibrationView } from './calibration-view.mjs';
 import { baseline } from './data/baseline.mjs';
 import { levels,phases,protocol,session } from './data/curriculum.mjs';
@@ -62,6 +63,7 @@ const runtime = createCurriculumRuntime(store,workbench,notify);
 const calibration = createCalibrationView(store,workbench);
 const activeTrack = () => trackOverride ?? store.value.principal.settings.track;
 
+const refreshPlan = mountWeeklyPlan(store,activeTrack,notify);
 const curriculumTabs = mountCurriculumTabs(track => {
   if (track === activeTrack() && (track !== principalTrack || store.value.principal.settings.start)) return;
   location.hash = trackHref(track,view);
@@ -118,6 +120,7 @@ function render() {
   const devops = track === devopsTrack;
   const specialization = isSpecialization(track);
   curriculumTabs.select(track);
+  refreshPlan();
   for (const name of views) {
     const nav = $('[data-view="'+name+'"]');
     nav.href = trackHref(track,name);

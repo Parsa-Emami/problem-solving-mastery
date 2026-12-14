@@ -1,3 +1,5 @@
+import { execFileSync } from 'node:child_process';
+import { lessonBook } from './lesson-book.mjs';
 import { createHash } from 'node:crypto';
 import { copyFile,mkdir,readFile,readdir,rm,writeFile } from 'node:fs/promises';
 import { dirname,join } from 'node:path';
@@ -20,6 +22,8 @@ const validationIndex = Buffer.from([
 ].join('\n')+'\n');
 const bundle = await Promise.all(staticFiles.map(async name =>
   [name,name === 'data/curriculum-refs.mjs' ? validationIndex : await readFile(join(source,name))]));
+const archive = execFileSync('python3',[fileURLToPath(new URL('./pack-labs.py',import.meta.url))],{input:lessonBook()});
+bundle.push(['lab-kit.zip',archive]);
 const javascript = bundle.filter(([name]) => name.endsWith('.mjs'));
 const application = javascript.filter(([name]) => !name.startsWith('data/'));
 const interview = javascript.filter(([name]) => name.startsWith('data/interview/'));
@@ -41,11 +45,14 @@ const specializationBytes = compressed(specializations);
 if (appBytes > 150_000 || contentBytes > 65_000 || interviewBytes > 38_000 || devopsBytes > 18_000 || specializationBytes > 15_000) throw Error('Static JavaScript exceeds the gzip budget.');
 console.log('JavaScript gzip budget · application '+appBytes+' / 150000 bytes · existing curricula '+contentBytes
   +' / 65000 bytes · Interview Mastery '+interviewBytes+' / 38000 bytes · DevOps '+devopsBytes+' / 18000 bytes · Specializations '+specializationBytes+' / 15000 bytes');
-const hash = createHash('sha256');
+const rootIndex = await readFile(join(source,'index.html'),'utf8');
+const worker = await readFile(new URL('./offline-worker.js',import.meta.url),'utf8');
+const hash = createHash('sha256').update(rootIndex).update(worker);
 for (const [name,content] of bundle) hash.update(name).update('\0').update(content).update('\0');
 const version = hash.digest('hex').slice(0,16);
 const prefix = 'assets/'+version;
-const rootIndex = await readFile(join(source,'index.html'),'utf8');
+const offline = 'const directory = '+JSON.stringify(prefix)+';\nconst files = '
+  +JSON.stringify(bundle.map(([file]) => prefix+'/'+file))+';\n'+worker;
 const index = rootIndex.replace('href="./styles.css"','href="./'+prefix+'/styles.css"')
   .replace('src="./app.mjs"','src="./'+prefix+'/app.mjs"');
 if (!index.includes(prefix+'/styles.css') || !index.includes(prefix+'/app.mjs')) throw Error('Site entry points are missing.');
@@ -58,6 +65,7 @@ await Promise.all(bundle.map(async ([name,content]) => {
 }));
 await Promise.all([
   writeFile(join(dist,'index.html'),index),
+  writeFile(join(dist,'offline.js'),offline),
   copyFile(join(source,'data/daily.json'),join(dist,'data/daily.json')),
   writeFile(join(dist,'release.json'),JSON.stringify({revision:process.env.MASTERY_RELEASE_SHA ?? 'local', assets:prefix})+'\n'),
 ]);

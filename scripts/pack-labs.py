@@ -1,0 +1,20 @@
+"""Make a deterministic lab archive. Only explicitly named teaching files are included."""
+import sys
+from pathlib import Path
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+
+root = Path(__file__).resolve().parent.parent
+paths = [
+    "labs/devops-network/README.md", "labs/devops-network/lab.py",
+    "labs/foundations/README.md", "labs/foundations/starter.py", "labs/foundations/reference.py",
+    "labs/principal/README.md", "labs/principal/ScoreCounter.java", "labs/principal/idempotency.php",
+    "labs/principal/query-plans.sql", "labs/principal/score.py", "labs/principal/score_test.go",
+    "labs/specializations/measure.py", "labs/specializations/toy.c", "site/data/interview/orders.sql",
+    "tests/test_devops_network.py", "tests/test_foundation_drills.py", "tests/test_interview_sql.py",
+    "tests/test_principal_labs.py", "docs/devops-60.md", "docs/devops-networking.md",
+    "docs/specializations-90.md", "docs/interview-mastery-90.md",
+]
+with ZipFile(sys.stdout.buffer, "w") as kit:
+    for name in paths:
+        kit.writestr(ZipInfo(name), (root / name).read_bytes(), compress_type=ZIP_DEFLATED)
+    kit.writestr(ZipInfo("LESSONS.md"), sys.stdin.buffer.read(), compress_type=ZIP_DEFLATED)

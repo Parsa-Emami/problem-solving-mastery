@@ -67,6 +67,10 @@ export function mountProgressBackup(store,workbench) {
         const fresh = ids.filter(id => !Object.hasOwn(current,id)).length;
         differences.append(el('li',label+' · '+fresh+' new · '+(ids.length-fresh)+' existing'));
       }
+      if (incoming.plan.updatedAt) {
+        const plan = incoming.plan;
+        differences.append(el('li','Weekly plan · '+plan.days.length+' days × '+plan.minutes+' min · '+plan.mode));
+      }
       preview.append(differences,el('p','Existing records with matching IDs keep their latest version. Settings, notes and drafts can also be updated.','muted'));
       preview.append(button('Merge backup',async event => {
         event.currentTarget.disabled = true;
