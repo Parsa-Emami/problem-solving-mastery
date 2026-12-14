@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 test('weekly plans preview, persist, and travel with social evidence',async ({page}) => {
   await page.setViewportSize({width:320,height:860});
   await page.goto('/#social/week/01');
+  await page.getByLabel('Confidence before deciding').selectOption('80');
   await page.getByRole('button',{name:'Use view access as approval'}).click();
   await expect(page.locator('.case-result')).toContainText('Reconsider');
   await page.getByRole('button',{name:'Hold and consult the designated deputy'}).click();
@@ -32,6 +33,7 @@ test('weekly plans preview, persist, and travel with social evidence',async ({pa
   await page.getByRole('button',{name:'Export progress'}).click();
   const backup = await readFile(await (await file).path());
   const parsed = JSON.parse(backup);
+  expect(parsed.caseDecisions['01'].choice).toBe(0);
   expect(parsed.plan.secondary).toBe('network');
   expect(parsed.specializations['social-90']['01'].evidence).toContain('deputy');
   await page.evaluate(() => localStorage.clear());
@@ -41,6 +43,8 @@ test('weekly plans preview, persist, and travel with social evidence',async ({pa
   await page.getByRole('button',{name:'Merge backup'}).click();
   await expect(page.locator('#plan-summary')).toContainText('45 min · Local only');
   await expect(page.locator('#specialization-progress')).toContainText('Week 4');
+  await expect(page.locator('#specialization-progress')).toContainText('0 correct on first choice');
+  await expect(page.locator('#specialization-progress')).toContainText('80 percentage points above');
   await page.goto('/#social/week/01');
   await expect(page.getByRole('button',{name:'Edit evidence'})).toBeVisible();
 });

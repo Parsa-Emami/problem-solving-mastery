@@ -1,3 +1,4 @@
+import { caseDesk,caseSummary } from './case-desk.mjs';
 import { button,el,field,link } from './dom.mjs';
 import { drawWorkspaceFrame,exerciseRow,pageHeading,panelCard,trackHref } from './curriculum-ui.mjs';
 import { validSpecializationWeek } from './specialization-state.mjs';
@@ -17,24 +18,6 @@ function list(items,ordered = false) {
     return row;
   }));
   return root;
-}
-
-function caseDesk([scenario,options,answer]) {
-  const responses = el('div','','case-options');
-  const result = el('p','','case-result');
-  result.setAttribute('role','status');
-  options.forEach(([label,why],i) => {
-    const option = button(label,() => {
-      for (const child of responses.children) child.setAttribute('aria-pressed',String(child === option));
-      result.textContent = (i === answer ? 'Sound decision. ' : 'Reconsider. ')+why;
-      result.dataset.correct = String(i === answer);
-    });
-    option.setAttribute('aria-pressed','false');
-    responses.append(option);
-  });
-  const card = panelCard('Case desk',el('p',scenario),responses,result);
-  card.classList.add('case-desk');
-  return card;
 }
 
 export function createSpecializationViews(track,course,store,workbench,notify) {
@@ -96,8 +79,8 @@ export function createSpecializationViews(track,course,store,workbench,notify) {
     evidenceButton.dataset.dialogReturn = track+'-week-'+id;
     root.append(heading('practice','Week '+format.format(index)+' · '+title,course.title,
       link('All weeks',trackHref(track,'practice'),'button secondary')),
+      ...(course.cases ? [caseDesk(course.cases[index-1],id,store)] : []),
       panelCard('Concept and boundaries',el('p',model),el('p',course.scope,'muted')),
-      ...(course.cases ? [caseDesk(course.cases[index-1])] : []),
       panelCard('Practical assignment',list([build,verify],true),el('p','Deliver · '+artifact),
         evidenceButton),
       panelCard('Retrieval practice',el('p',question),reveal),
@@ -158,6 +141,7 @@ export function createSpecializationViews(track,course,store,workbench,notify) {
         return;
       }
       target.append(heading(view,'Progress · '+course.title,'Work stays in this browser. Use the shared backup to move between devices.'),
+        ...(course.cases ? [caseSummary(course,store.value.caseDecisions)] : []),
         panelCard('Evidence gates',list([4,8,12].map(week => {
           const id = idFor(week-1);
           const record = state[id];

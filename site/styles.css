@@ -524,3 +524,7 @@ dialog::backdrop { background:#08080cbd; backdrop-filter:blur(6px) }
 @media (min-width:1100px) {
   .curriculum-tabs { grid-template-columns:1fr .88fr .86fr 1.22fr 1.37fr 1.2fr .9fr }
 }
+.case-controls { display:flex; flex-wrap:wrap; gap:1rem; align-items:center; margin-top:1.25rem }
+.case-controls label { display:grid; font-size:.85rem; font-weight:650; gap:.3rem }
+.case-controls p { flex:1 1 18rem; font-size:.9rem }
+.case-revisit { display:block; margin:.45rem 0 }

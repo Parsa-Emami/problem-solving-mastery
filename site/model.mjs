@@ -1,3 +1,4 @@
+import { readCases } from './case-state.mjs';
 import { readPlan } from './plan-state.mjs';
 import { baseline } from './data/baseline.mjs';
 import { days } from './data/practice.mjs';
@@ -22,7 +23,7 @@ const minMax = (value,max) => Math.max(0,Math.min(max,Math.trunc(Number(value) |
 const rubricValues = values => rubric.map(([,max],index) => minMax(values?.[index],max));
 const helpIndex = value => Math.max(0,helpOptions.indexOf(value));
 
-export const emptyState = () => Object.fromEntries([['version',2], ['plan',readPlan()], ...groups.map(group => [group,{}]), ['principal',emptyPrincipal()], ['calibration',{}], ['interview',emptyInterview()], ['devops',emptyDevops()], ['specializations',emptySpecializations()]]);
+export const emptyState = () => Object.fromEntries([['version',2], ['caseDecisions',{}], ['plan',readPlan()], ...groups.map(group => [group,{}]), ['principal',emptyPrincipal()], ['calibration',{}], ['interview',emptyInterview()], ['devops',emptyDevops()], ['specializations',emptySpecializations()]]);
 
 export function getExercise(id) {
   if (exercises.has(id)) return exercises.get(id);
@@ -57,6 +58,7 @@ export function readState(raw) {
     state.principal = readPrincipal(raw.principal);
     state.calibration = readCalibration(raw.calibration);
     state.interview = readInterview(raw.interview);
+    state.caseDecisions = readCases(raw.caseDecisions);
     state.plan = readPlan(raw.plan);
     state.devops = readDevops(raw.devops);
     state.specializations = readSpecializations(raw.specializations);
@@ -117,6 +119,7 @@ export function mergeState(current, backup) {
   result.principal = mergePrincipal(current.principal,backup.principal);
   result.calibration = mergeCalibration(current.calibration,backup.calibration);
   result.interview = mergeInterview(current.interview,backup.interview);
+  result.caseDecisions = readCases(current.caseDecisions,backup.caseDecisions);
   result.plan = latest(readPlan(current.plan),readPlan(backup.plan));
   result.devops = mergeDevops(current.devops,backup.devops);
   result.specializations = mergeSpecializations(current.specializations,backup.specializations);

@@ -89,3 +89,15 @@ test('reading selections are available across every study area and alternation p
   const tomorrow = await planWeek(plan,state,'2026-12-15');
   assert.equal(tomorrow[0].blocks[0].area,'social-90');
 });
+
+test('only valid first decisions contribute to case accuracy, separate from evidence',async () => {
+  const {caseReport} = await import('../site/case-state.mjs');
+  const state = emptyState();
+  state.caseDecisions = {'01':{choice:0,confidence:80,updatedAt:10},'13':{choice:1,updatedAt:10},'02':{choice:3,updatedAt:1}};
+  const next = emptyState();
+  next.caseDecisions = {'01':{choice:1,confidence:95,updatedAt:20},'02':{choice:0,confidence:500,updatedAt:7}};
+  const merged = mergeState(readState(state),readState(next));
+  assert.deepEqual(merged,mergeState(readState(next),readState(state)));
+  assert.deepEqual(merged.specializations['social-90'],{});
+  assert.deepEqual(caseReport(merged.caseDecisions,social.cases),{total:2,correct:1,predicted:1,gap:80,missed:['01']});
+});
