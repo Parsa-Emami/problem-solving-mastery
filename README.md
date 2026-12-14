@@ -5,11 +5,25 @@ A training lab for independent problem solving, engineering judgment and technic
 [**Open Mastery Lab**](https://parsa-emami.github.io/problem-solving-mastery/) · [Practice library](https://parsa-emami.github.io/problem-solving-mastery/#practice) · [Roadmap](ROADMAP.md) · [Daily exercises](daily/) · [Progress and scoring](PROGRESS.md) · [Skill matrix](SKILL-MATRIX.md)
 
 
-Mastery Lab includes the original 24-week curriculum, **Principal 90** with 96 core and 24 stretch exercises, and **Interview Mastery 90** for independent timed interview preparation. Switch curricula using the **Problem Solving**, **Principal 90** and **Interview 90** tabs in the [live application](https://parsa-emami.github.io/problem-solving-mastery/). Principal 90 and Interview Mastery both offer 15, 25 and 35 hours per week. Work stays in this browser and can move via a previewed JSON merge.
+## Plan your week
+
+The English curriculum spans seven tracks and a networking lab. Open **Weekly planner**, choose one or two areas, select study days and allocate 15–360 minutes per day. A rolling seven-day plan links directly to unfinished work. It alternates tracks, splits longer labs and flags timed assessments that need a longer sitting. The planner respects available benchmarks and Principal prerequisites. Recording an attempt does not automatically satisfy a gate.
+
+- **Local only** keeps the schedule focused on practice. Choose **Save for offline use** while connected on HTTPS or localhost. Wait for confirmation, then reopen the same address in the same browser. A browser may evict saved site data. Keep a JSON backup.
+- **Online** adds a reading list for the current week. Attempt the task before consulting references and arrange review with a consenting partner when useful.
+- **Hybrid** combines local experiments with reference checks and review. Use **Download lab kit** for an offline English workbook, fixtures, supporting guides and tests. Third-party content, compilers, packages, container images and hosted services are separate. Prepare the tools for your exercise before disconnecting.
+
+Progress stays on this browser and origin. To move between a local build and Pages use **Progress → Export progress**, then import and inspect the merge preview at the destination. Plans and evidence move with the backup. First case decisions retain the earliest record. There is no automatic cloud synchronization.
+
+## Practice for transfer
+
+Problem Solving, Principal and Interview exercises include study guides by phase, week, interview skill and algorithm pattern. Each guide combines a worked example, a changed constraint and primary reading. Opening a guide during a new attempt counts as help. Independent retests stay separate. Use a new example and defend your result under changed assumptions before calling a skill reliable.
+
+Start with [Problem Solving](https://parsa-emami.github.io/problem-solving-mastery/#mastery/workspace) for the 24-week foundation. [Principal 90](https://parsa-emami.github.io/problem-solving-mastery/#principal/workspace) has 96 core exercises and 24 stretch exercises. Principal and Interview offer 15, 25 or 35 hours per week. The weekly planner is a personal time budget and leaves the course assessments intact.
 
 [Principal 90 curriculum and evidence guide](docs/principal-90.md) · [Local lab fixtures](labs/principal/README.md) · [Verification and deployment](docs/principal-90-verification.md)
 
-Use [Calibration Lab](https://parsa-emami.github.io/problem-solving-mastery/#calibration) from any track for a scored baseline, worked examples and a delayed transfer form. The [learning evidence guide](docs/learning-evidence.md) covers retests, capstone reviewer feedback and the bridge to real work.
+Use [Calibration Lab](https://parsa-emami.github.io/problem-solving-mastery/#calibration) from the Problem Solving, Principal, Interview or DevOps track for a scored baseline, worked examples and a delayed transfer form. The [learning evidence guide](docs/learning-evidence.md) covers retests, capstone reviewer feedback and the bridge to real work.
 
 ## Interview Mastery 90
 
@@ -17,13 +31,17 @@ Open the [Interview Mastery workspace](https://parsa-emami.github.io/problem-sol
 
 ## DevOps 60
 
-Open the yellow [DevOps 60 track](https://parsa-emami.github.io/problem-solving-mastery/#devops/workspace), next to Principal 90. Its Persian roadmap covers 60 labs and nine evidence gates from Linux through GitOps, observability, recovery and a capstone. Choose an essential or full daily pace, keep evidence in your browser, and use the shared Progress backup to move it. The [complete Persian guide](docs/devops-60.md) includes architecture, daily outcomes, reference links, incident drills and portfolio acceptance criteria. This is a hands-on local training path, not a production experience credential.
+Open the yellow [DevOps 60 track](https://parsa-emami.github.io/problem-solving-mastery/#devops/workspace), next to Principal 90. Its English roadmap covers 60 labs and nine evidence gates from Linux through GitOps, observability, recovery and a capstone. Choose an essential or full daily pace, keep evidence in your browser, and use the shared Progress backup to move it. The [complete field guide](docs/devops-60.md) includes architecture, daily outcomes, reference links, incident drills and portfolio acceptance criteria. This is a hands-on local training path, not a production experience credential.
 
-The [Networking Lab](https://parsa-emami.github.io/problem-solving-mastery/#devops/network) adds 14 Persian lessons, an [owned local lab](labs/devops-network/), and a [networking field guide](docs/devops-networking.md) with topology exercises and an independent capstone. Networking evidence is stored separately and comes with the shared backup.
+The [Networking Lab](https://parsa-emami.github.io/problem-solving-mastery/#devops/network) adds 14 English lessons, an [owned local lab](labs/devops-network/), and a [networking field guide](docs/devops-networking.md) with topology exercises and an independent capstone. Networking evidence is stored separately and comes with the shared backup.
 
 ## Security and reverse engineering
 
-Next to DevOps 60, open [Red Team Readiness](https://parsa-emami.github.io/problem-solving-mastery/#red-readiness/workspace) (rose) for defensive security assessment with synthetic evidence and tabletop exercises, or [Reverse Engineering 90](https://parsa-emami.github.io/problem-solving-mastery/#reverse/workspace) (mint) for offline analysis of learner-owned binaries. Each has 12 Persian weekly modules, three evidence gates, official sources, a capstone, and local progress with shared export/import. Start with the [guide and offline lab](docs/specializations-90.md).
+Next to DevOps 60, open [Red Team Readiness](https://parsa-emami.github.io/problem-solving-mastery/#red-readiness/workspace) (rose) for defensive security assessment with synthetic evidence and tabletop exercises, or [Reverse Engineering 90](https://parsa-emami.github.io/problem-solving-mastery/#reverse/workspace) (mint) for offline analysis of learner-owned binaries. Each has 12 English weekly modules, three evidence gates, official sources, a capstone, and local progress with shared export/import. Start with the [guide and offline lab](docs/specializations-90.md).
+
+## Social Engineering Defense
+
+Open [Social Engineering Defense](https://parsa-emami.github.io/problem-solving-mastery/#social/workspace) or [start the first case](https://parsa-emami.github.io/problem-solving-mastery/#social/week/01). Twelve fictional service-desk cases cover independent verification, voice and mobile impersonation, payment changes, accessible account recovery, permissions, incident response and program evaluation. Compare forecast confidence with first-choice accuracy, examine the reasoning for all three options and defend an artifact at weeks 4, 8 and 12. [Read the guide and primary sources](docs/specializations-90.md). All exercises use synthetic data and informed consent.
 
 ## Start the baseline
 
@@ -48,13 +66,14 @@ A calendar release publishes to `daily/` on the default branch at approximately 
 
 ## Run locally
 
-Use Node.js 24 and Python 3.11+.
+Use Node.js 24 and Python 3.11+. The local build and server need no npm dependencies. Install development dependencies for browser tests.
 
 ```sh
-npm ci --ignore-scripts
 npm run build
 python3 -m http.server 8080 --directory dist
 # Open http://localhost:8080
+# In a separate terminal for verification
+npm ci --ignore-scripts
 npm test
 python3 -m unittest discover -s tests -p 'test_*.py'
 python3 benchmarks/join.py

@@ -1,7 +1,7 @@
 import { interviewExerciseRefs,principalExerciseRefs } from './data/curriculum-refs.mjs';
 import { validDevopsDay } from './devops-state.mjs';
 import { isSpecialization } from './specialization-state.mjs';
-import { redReadinessTrack,reverseTrack,curriculumRoute,devopsTrack,interviewTrack,masteryTrack,principalTrack,views } from './curriculum-ui.mjs';
+import { socialTrack,redReadinessTrack,reverseTrack,curriculumRoute,devopsTrack,interviewTrack,masteryTrack,principalTrack,views } from './curriculum-ui.mjs';
 import { getExercise } from './model.mjs';
 
 export function resolveCurriculumRoute(hash,previousView) {
@@ -30,6 +30,7 @@ export function createCurriculumRuntime(store,workbench,notify) {
     return createSpecializationViews(track,course,store,workbench,notify);
   };
   const loaders = {
+    [socialTrack]:specialization(socialTrack,() => import('./data/social/course.mjs')),
     [redReadinessTrack]:specialization(redReadinessTrack,() => import('./data/specializations/security.mjs')),
     [reverseTrack]:specialization(reverseTrack,() => import('./data/specializations/reverse.mjs')),
     [devopsTrack]:async () => {

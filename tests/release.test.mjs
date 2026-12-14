@@ -42,7 +42,7 @@ test('catch-up repairs missing dates without overwriting archived exercises or m
 test('the build produces a revision manifest and rotates asset paths when static content changes',async () => {
   const scratch = await mkdtemp(join(tmpdir(),'mastery-build-'));
   try {
-    await Promise.all(['site','scripts'].map(name => cp(join(root,name),join(scratch,name),{recursive:true})));
+    await Promise.all(['site','scripts','labs','docs','tests'].map(name => cp(join(root,name),join(scratch,name),{recursive:true})));
     const revision = 'a'.repeat(40);
     const build = () => execFileSync(process.execPath,['scripts/build-site.mjs'],{
       cwd:scratch,env:{...process.env,MASTERY_RELEASE_SHA:revision},
@@ -56,6 +56,17 @@ test('the build produces a revision manifest and rotates asset paths when static
     assert.ok(index.includes(first.assets+'/app.mjs'));
     assert.ok(index.includes(first.assets+'/styles.css'));
     assert.ok(await readFile(join(output,first.assets,'assets/manrope.woff2')));
+    const kit = join(output,first.assets,'lab-kit.zip');
+    execFileSync('python3',['-c',`
+import sys, zipfile
+with zipfile.ZipFile(sys.argv[1]) as archive:
+    assert archive.testzip() is None
+    for path in ('tests/test_interview_sql.py','site/data/interview/orders.sql','labs/devops-network/lab.py','labs/specializations/toy.c'):
+        assert archive.read(path)
+    guide = archive.read('LESSONS.md').decode()
+    for text in ('PSM-00-Q01','Principal 90','Interview 90','DevOps 60','NET-06','Permission, trust and human factors','Validate a measurement','Memory model'):
+        assert text in guide, text
+`,kit]);
     const refs = await import(pathToFileURL(join(output,first.assets,'data/curriculum-refs.mjs')).href);
     assert.equal(refs.capstoneGate,capstoneGate);
     assert.deepEqual(refs.principalExerciseRefs,principalExerciseRefs);

@@ -1,52 +1,12 @@
-# آزمایشگاه شبکهٔ DevOps 60
+# Networking Lab · A path from process to client
 
-[باز کردن آزمایشگاه در Mastery Lab](https://parsa-emami.github.io/problem-solving-mastery/#devops/network) · [تمرین اجرایی بدون نیاز به root](../labs/devops-network/) · [مسیر اصلی ۶۰ روز](devops-60.md)
+[Open the lab](https://parsa-emami.github.io/problem-solving-mastery/#devops/network) · [Run the local fixture](../labs/devops-network/README.md)
 
-## واقعاً به چه سطحی می‌رسی؟
+Complete the nine core lessons before the five extensions if service troubleshooting is your priority. For each incident draw both directions of one request and identify the earliest layer you cannot yet verify. Label your evidence as live loopback, simulated, inferred or unknown. Never use other people’s traffic or infrastructure.
 
-با تکمیل مستقل درس‌های اصلی، باید بتوانی مسیر درخواست را از کلاینت تا backend توضیح بدهی، بین مشکل DNS، TCP، TLS، HTTP و upstream فرق بگذاری، عیب شبکهٔ سرویس در Kubernetes را دنبال کنی و بازیابی را با شاهد ثبت کنی. این هدف **شبکهٔ کاربردی DevOps در محدودهٔ جونیور** است؛ سطح با کار مستقل و آزمون نادیده سنجیده می‌شود، نه تعداد ساعت و نه زدن تیک.
+## A · Collect a baseline
 
-درس‌های تکمیلی تمرین روی VLAN، IPv6، routing، MTU و شبکهٔ سازمانی را اضافه می‌کنند. این برنامه جای کار با روتر و سوئیچ واقعی، change window، on-call، شبکهٔ بی‌سیم سازمانی، طراحی BGP تولید یا گواهی CCNA نیست. برای ورود به مسیر Network Engineer، بعد از دوره تمرین بیشتر را بر اساس [سرفصل رسمی CCNA](https://learningnetwork.cisco.com/s/ccna-exam-topics) و بازبینی یک مربی برنامه‌ریزی کن.
-
-### زمان‌بندی پیشنهادی
-
-| مرحله | در دوره | خروجی |
-| --- | --- | --- |
-| شروع | روزهای ۳ و ۸ تا ۱۴ | نقشهٔ مسیر، subnetting، TCP، DNS و TLS |
-| انتقال به پروژه | روزهای ۱۸، ۲۹ تا ۳۹ | شبکهٔ کانتینر، Service، EndpointSlice، policy |
-| عملیات | روزهای ۴۳ تا ۵۶ | اندازه‌گیری، route و مجوز VPC، بازیابی |
-| سنجش نهایی | روزهای ۵۷ تا ۶۰ | بازسازی، سه رخداد نادیده، postmortem |
-| تکمیل مهندسی شبکه | موازی در مسیر کامل یا ۴ تا ۶ هفته پس از دوره | VLAN/STP، IPv6، OSPF، MTU و شبکهٔ سازمانی |
-
-اگر روزی ۲ تا ۳ ساعت وقت داری، ابتدا ۹ درس هسته را در روزهای مرتبط جا بده؛ درس‌های تکمیلی بعد از روز ۶۰ مجازند. مجموع زمان‌ها تخمینی است. برای هر درس: یک بار پیش‌بینی کن، آزمایش را انجام بده، مشاهده را ثبت کن و بعد معیار تصحیح را باز کن. ۱، ۷ و ۱۴ روز بعد، بدون نگاه به گزارش قبلی سناریو را با یک prefix، ابزار یا نقطهٔ مشاهدهٔ متفاوت تکرار کن.
-
-## توپولوژی و ساختار شواهد
-
-```text
-Client (10.42.8.10, VLAN 10) ── Gateway ── Reverse proxy / ingress
-                                        └─ API segment (10.42.8.64/26)
-                                            └─ DB segment (10.42.8.128/26)
-Management segment (10.42.8.192/27) ── only explicit management paths
-```
-
-این نقشه برای مثال آموزشی است. قبل از شروع، subnet واقعی VM یا شبیه‌ساز خودت را ثبت کن و اگر overlap دارد آن را تغییر بده. هیچ CIDR واقعی سازمان را منتشر نکن. برای هر جریان، **مبدأ، مقصد، name resolution، مسیر رفت، پورت، مرز دسترسی و مسیر برگشت** را ثبت کن. نمونهٔ ساختار در پروژهٔ شخصی:
-
-```text
-network-lab/
-  topology.md
-  address-plan.md
-  baseline/
-  incidents/INC-01.md
-  rubric.md
-  retest.md
-  cleanup.md
-```
-
-حداقل اطلاعات شواهد: نسخه یا commit، زمان و نقطهٔ مشاهده، انتظار، مشاهدهٔ کوتاه، فرضیهٔ ردشده، تغییر، rollback و تأیید از دید کلاینت. خروجی‌های خصوصی، PCAP واقعی، IPهای سازمان و credentials را داخل سایت یا ریپو وارد نکن.
-
-## آزمایشگاه A: مشاهدهٔ TCP و HTTP، بدون دسترسی ویژه
-
-از checkout محلی:
+Use Python 3.11+ from the repository root. These cases use ephemeral loopback ports or in-memory tables. No admin privileges are required. Predict success, refusal, delayed response, application unavailability and proxy failure before starting.
 
 ```sh
 python3 labs/devops-network/lab.py transport
@@ -57,19 +17,11 @@ python3 labs/devops-network/lab.py upstream
 python3 labs/devops-network/lab.py routes
 ```
 
-قبل از اجرا، پیش‌بینی کن هر حالت TCP connect، خواندن پاسخ HTTP یا انتخاب route را نشان می‌دهد. مورد `timeout` بعد از اتصال واقعی رخ می‌دهد؛ اگر آن را «connect timeout» تشخیص داده‌ای، تحلیل را اصلاح کن. HTTP 502 و 503 خروجی‌های واقعی HTTP با **علت ساختگی** هستند؛ در این fixture، reverse proxy و DB واقعی نداریم. DNS و routing، مدل‌های in-memory هستند. برای اثبات رفتار واقعی، تمرین‌های B تا E را در محیط خودت انجام بده.
+The timeout fixture accepts a connection before delaying its response. The 502 and 503 fixtures send scripted HTTP results. Neither starts a proxy or a database. Compare with a healthy control using `python3 labs/devops-network/lab.py ready`. A synthetic DNS map cannot demonstrate recursive query behavior or TTL expiration.
 
-## آزمایشگاه B: مسیر لایهٔ ۲ و ۳ در محیط شخصی
+## B · Trace routes and layer two
 
-### کار ۱: VLAN و مسیر برگشت
-
-در [Cisco Packet Tracer](https://www.netacad.com/cisco-packet-tracer) یا یک شبیه‌ساز مورد تأیید خودت، دو سوئیچ، یک روتر و یک کلاینت در هر VLAN بساز. هر دو پورت access را از روی نقشه ثبت کن. ابتدا دو کلاینت هم‌VLAN را تست کن؛ سپس با routing فعال فقط جریان مورد انتظار میان دو VLAN را تست کن. MAC table و ARP را در دو جهت ثبت کن. یک VLAN مجاز را فقط در توپولوژی تمرینی از trunk بردار، وضعیت تازه و نتیجهٔ بازگردانی را ثبت کن. اگر شبیه‌ساز فیچر خاصی را پشتیبانی نمی‌کند، سناریو را «تحلیل روی کاغذ» علامت بزن، نه «تست شد».
-
-**معیار عبور:** برای چهار جریان (دو مجاز، دو نامجاز)، نتیجه و مکان دقیق شکست را گزارش کن. نشان بده چرا لینک روشن، به‌تنهایی membership درست VLAN را ثابت نمی‌کند.
-
-### کار ۲: مسیریابی و IPv6
-
-در Linux آزمایشگاهی این فرمان‌ها فقط وضعیت را نمایش می‌دهند؛ مقصد `192.0.2.8` یک آدرس مستنداتی است و `ip route get` lookup محلی انجام می‌دهد:
+Use a disposable local Linux VM for read-only observation. Sketch three separate subnets and include the route selected for replies. In a paper example 10.42.8.64/26 covers .64 to .127. A more specific .80/28 covers .80 to .95. Explain which gateway receives traffic for .79, .80 and .96.
 
 ```sh
 ip -br address
@@ -81,13 +33,11 @@ ip -6 neigh
 ss -lnt
 ```
 
-روی نقشهٔ سه‌روتر، ابتدا static route و بعد OSPF تک‌ناحیه‌ای را تمرین کن. یک لینک متعلق به توپولوژی را از مدار خارج و زمان همگرایی و مسیر برگشت را ثبت کن. در سناریوی IPv6، scope آدرس link-local و router advertisement را توضیح بده. برای BGP، فقط روی نقشهٔ دو AS بگو کدام prefix باید پذیرفته یا رد شود و چرا؛ تنظیم تولید یا certificate-level expertise از این تمرین نتیجه نمی‌شود.
+Use two simulated switches and two VLANs. Record MAC learning, ARP and the trunk allowlist before and after removing a lab VLAN. Restore the baseline. Repeat routing on a three-node triangle and compare IPv4 to an IPv6 /64. Record which decisions you actually measured.
 
-## آزمایشگاه C: DNS، TLS و HTTP
+## C · Compare TLS and HTTP
 
-فقط با resolver آزمونگاه، نه سرویس اشتراکی. نام `api.lab.invalid` رزروشدهٔ مستنداتی است؛ وقتی resolver محلی را تنظیم نکرده‌ای، انتظار پاسخ عمومی موفق نداشته باش. `dig` مستقیم به DNS می‌زند، اما `getent` از مسیر حل نام سیستم استفاده می‌کند. پاسخ، TTL، سرور واقعی و نام کوتاه در برابر نام کامل را قبل از تغییر بنویس.
-
-برای آزمایش TLS در ماشین آزمایشگاه، یک زوج کلید موقت بساز و هیچ‌وقت آن را commit نکن:
+Use a fresh private directory on an owned workstation. The local certificate below is temporary. Keep the generated key private and never add it to a system trust store.
 
 ```sh
 work_dir="$(mktemp -d)"
@@ -99,20 +49,16 @@ openssl req -x509 -newkey rsa:2048 -nodes -days 1 \
 openssl s_server -accept 127.0.0.1:8443 -cert cert.pem -key key.pem -www
 ```
 
-در ترمینال دوم، از همان دایرکتوری:
+From a second terminal in the same temporary directory, compare service names. The first request should validate the name and the second should fail identity verification. Keep verification enabled. Stop the server after the exercise and remove only your temporary files.
 
 ```sh
 curl --noproxy '*' --cacert cert.pem https://localhost:8443/
 curl --noproxy '*' --cacert cert.pem https://127.0.0.1:8443/
 ```
 
-دومی باید mismatch نام گزارش کند، چون گواهی SANِ IP ندارد. اگر اولی خطا داد، اول bind، resolve localhost و مسیر فایل گواهی را بررسی کن. با Ctrl-C سرور را متوقف کن و کلید موقتی را طبق رویهٔ ماشین آزمایشی پاک کن. از `-k` برای اعلام قبولی TLS استفاده نکن.
+## D · Follow traffic to a workload
 
-**معیار عبور:** برای «نام پیدا نشد»، «TCP رد شد»، «TLS نام نادرست» و «HTTP upstream failure»، یک خطا، نقطهٔ مشاهده و تست تأیید مجزا داشته باش.
-
-## آزمایشگاه D: Container و Kubernetes
-
-در کلاستر تمرینی خودت ابتدا context را تأیید کن. اگر هر نشانه‌ای از environment واقعی دیدی، توقف کن. وضعیت را با این ترتیب بخوان:
+Use only the isolated kind cluster from DevOps 60. Verify its context first. Match Pod labels and readiness to EndpointSlice entries, then compare a successful request with a deliberately unavailable toy replica. Restore readiness and verify from the original client.
 
 ```sh
 kubectl config current-context
@@ -121,52 +67,340 @@ kubectl get endpointslice -n devops60-lab
 kubectl get events -n devops60-lab --sort-by=.lastTimestamp
 ```
 
-1. از نقطهٔ آزمایشی مشخص ابتدا endpoint، بعد Service و بعد ورودی را مقایسه کن.
-2. برای یک Service تمرینی selector اشتباه در شیء متعلق به آزمایشگاه قرار بده؛ تعداد endpointها را قبل و بعد ببین.
-3. تنظیم را از نسخهٔ کنترل یا GitOps بازگردان و همان آزمون را تکرار کن.
-4. اگر CNI از NetworkPolicy پشتیبانی می‌کند، دو جریان مثبت و منفی برای direction و namespace تست کن. اگر enforce نمی‌کند، فقط «محدودیت محیط» ثبت کن.
+## E · Transfer to another topology
 
-**معیار عبور:** تفاوت Pod Running، readiness و route سالم به Service را با شاهد توضیح بده. تمام تنظیمات در namespace آزمایشی، نه default یا production.
+Draw two fictional zones with private service subnets. Track translation and client port pairs in each direction and distinguish routing from filtering. Compare a tunnel reducing available MTU, an exhausted DHCP pool and lost application readiness. Identify one observation that separates each pair. Use a simulator or paper when you do not have the relevant hardware.
 
-## آزمایشگاه E: Cloud، NAT، شبکهٔ بی‌سیم و تاب‌آوری
+## Lesson index
 
-برای ساخت نقشهٔ AWS نیازی به حساب ابری نیست. در دو AZ، subnetهای عمومی و خصوصی، route table و مسیر رفت‌وبرگشت LB→API→DB را مشخص کن. ماتریس SG و NACL را جدا بنویس؛ NACL stateless است و برگشت باید جداگانه مجاز باشد. مدل NAT و قطع یک مسیر را با جدول و تمرین positive/negative مستند کن. اگر بعداً از LocalStack استفاده کردی، خروجی را شبیه‌سازی بنام، نه اندازه‌گیری VPC واقعی.
+### [NET-01 · From process to packet on Linux](https://parsa-emami.github.io/problem-solving-mastery/#devops/network/NET-01)
 
-برای شاخهٔ شبکهٔ سازمانی، SSID، VLAN، authentication و DHCP را در نقشه جدا کن. با شبیه‌ساز یا تجهیزات شخصی و ایزوله کار کن. اگر حدود ابزار اجازهٔ آزمایش 802.1X، رادیو یا بار واقعی نمی‌دهد، نتیجه را «مفهومی» ثبت کن. تمرین RF و on-call باید در برنامهٔ بعد از روز ۶۰ پوشش داده شوند.
+Core · 75 min · DevOps days 3, 8
 
-## آزمون نهایی و معیار بازخورد
+A process can exist without a bound socket. Distinguish the process, network namespace and interface used by a listener.
 
-یک هم‌تمرینی سه مشکل از **سه لایهٔ متفاوت** در محیط owned انتخاب کند. اگر تنها هستی، از یک نقشهٔ ناآشنا و مواردی که قبلاً تمرین نکرده‌ای استفاده کن و خودارزیابی بودن را بنویس. جدول زیر راهنمای انتخاب است؛ پیش از آزمون ستون «شاهد و بازیابی» را نخوان.
+1. Draw client, resolver, route, listener and application.
+2. Run transport and refused with the bundled lab. Identify the stage each reaches.
+3. Compare ip -br address, ip route and ss -lnt on an owned VM.
 
-| مشکل | شاهد و بازیابیِ مورد انتظار |
-| --- | --- |
-| prefix اختصاصی اشتباه | lookup روی هر دو جهت، حذف یا اصلاح فقط route آزمایشگاهی، بازآزمایی |
-| یک VLAN از trunk عبور نمی‌کند | مقایسهٔ VLAN list و MAC learning، بازگردانی VLAN آزمایشی |
-| DNS search suffix اشتباه | تفاوت نام کوتاه و FQDN از همان محیط، بازگردانی config |
-| listener فقط روی loopback | مقایسهٔ bind و مسیر کلاینت؛ در lab آدرس امن مورد انتظار را برگردان |
-| TLS hostname mismatch | ثبت SAN و نام درخواستی، اصلاح گواهی/نام، تأیید بدون خاموش‌کردن validation |
-| Service بدون endpoint | بررسی selector، readiness و EndpointSlice قبل از restart |
-| deny از NetworkPolicy | تأیید CNI و تست جداگانهٔ درخواست مجاز و غیرمجاز |
-| اتصال برقرار ولی پاسخ کند | شکستن زمان DNS/connect/TTFB؛ مقایسهٔ baseline و مشاهدهٔ مسیر downstream |
+**Evidence** — A diagram and three observations tied to rejected hypotheses.
 
-| معیار | امتیاز |
-| --- | ---: |
-| نقشه، مسیر رفت‌وبرگشت و baseline | ۲۰ |
-| تشخیص با شواهد و رد فرضیه‌های جایگزین | ۳۰ |
-| رفع کم‌خطر و rollback قابل تکرار | ۲۰ |
-| تأیید از دید کاربر و بازآزمایی | ۲۰ |
-| مستندات قابل بازسازی | ۱۰ |
+**Transfer** — Only loopback works. Where do you start?
 
-**معیار آمادگی پیشنهادی:** ۸۰/۱۰۰، بازسازی از محیط تازه، حل سه خرابی نادیده در سه لایه بدون تغییر حدسی، و بازآزمایی مستقل پس از یک هفته. این امتیاز گواهی نیست. اگر تشخیص بدون راهنما سخت بود، یک ماژول را عمیق‌تر تکرار کن و بعد برگرد سر آزمون. تکمیل واقعی مسیر به مشاهدهٔ ترافیک و خروجی آزمایش خودت وابسته است.
+<details>
+<summary>Compare after predicting</summary>
 
-## منابع و مسیر ادامه
+Check bind address and namespace before generalizing to other interfaces. A process list cannot prove successful binding.
 
-- [Cisco CCNA Blueprint](https://learningnetwork.cisco.com/s/ccna-exam-topics): مرجع تشخیص پوشش و شکاف، نه ادعای پوشش کامل.
-- [Wireshark User Guide](https://www.wireshark.org/docs/wsug_html_chunked/): روش خواندن capture؛ فقط ترافیک owned.
-- [Linux ip-route](https://man7.org/linux/man-pages/man8/ip-route.8.html) و [ip-netns](https://man7.org/linux/man-pages/man8/ip-netns.8.html): مرز ابزار و namespace.
-- [TCP RFC 9293](https://www.rfc-editor.org/rfc/rfc9293)، [DNS RFC 1034](https://www.rfc-editor.org/rfc/rfc1034)، [HTTP RFC 9110](https://www.rfc-editor.org/rfc/rfc9110) و [TLS RFC 8446](https://www.rfc-editor.org/rfc/rfc8446): تعریف رفتار پروتکل‌ها.
-- [Kubernetes: Debug Services](https://kubernetes.io/docs/tasks/debug/debug-application/debug-service/)، [DNS Debugging](https://kubernetes.io/docs/tasks/administer-cluster/dns-debugging-resolution/) و [NetworkPolicy](https://kubernetes.io/docs/concepts/services-networking/network-policies/): آزمایش روی پشتهٔ واقعی.
-- [AWS VPC route tables](https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Route_Tables.html) و [VPC Network ACLs](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html): تفکیک مسیریابی و کنترل ترافیک.
-- [Google SRE Workbook: SLOs](https://sre.google/workbook/implementing-slos/): اندازه‌گیری رفتار سرویس از نگاه کاربر.
+</details>
 
-برای مسیر **DevOps/SRE** بعد از دوره: شبکهٔ چند محیط، observability، incident واقعی با نظارت و حداقل یک change با rollback. برای مسیر **Network Engineer**: تمرین دستگاه واقعی یا CML/Packet Tracer، مدیریت VLAN/STP/LACP، مسیریابی چندمسیره، WLAN، سیاست‌های شبکه، مستندسازی پیکربندی و یک پروژهٔ بازبینی‌شدهٔ مستقل. برای هر دو مسیر، مسئلهٔ ناآشنا و بازخورد مهندس دیگر ارزشمندتر از افزودن فهرست ابزارهاست.
+[Linux ip-route](https://man7.org/linux/man-pages/man8/ip-route.8.html) · [Linux ss](https://man7.org/linux/man-pages/man8/ss.8.html)
+
+### [NET-02 · IPv4 prefixes and route selection](https://parsa-emami.github.io/problem-solving-mastery/#devops/network/NET-02)
+
+Core · 90 min · DevOps days 8, 52
+
+The most specific matching route wins within a table. A default route covers everything without a more specific match.
+
+1. Split 10.42.8.0/24 into three disjoint subnets.
+2. Predict three next hops before running routes.
+3. Add an overlapping /28 on paper and trace both directions.
+
+**Evidence** — A table of ranges, next hops, return paths and observed differences.
+
+**Transfer** — Which path covers .70 in 10.42.8.0/24 and 10.42.8.64/26?
+
+<details>
+<summary>Compare after predicting</summary>
+
+The /26 spans .64 to .127 and is more specific. A low default metric cannot beat a more specific prefix in the same table.
+
+</details>
+
+[Linux routing](https://man7.org/linux/man-pages/man8/ip-route.8.html) · [CCNA blueprint](https://learningnetwork.cisco.com/s/ccna-exam-topics)
+
+### [NET-03 · Ethernet, VLANs and redundancy](https://parsa-emami.github.io/problem-solving-mastery/#devops/network/NET-03)
+
+Extension · 120 min · DevOps days 8
+
+Switches learn source MACs. ARP resolves local IPv4 next hops. VLANs split broadcast domains, STP controls loops and LACP negotiates link aggregation.
+
+1. Sketch two switches, two VLANs and a trunk.
+2. Compare MAC and ARP tables in a simulator before and after segmentation.
+3. Remove one allowed lab VLAN, predict the effect and restore it. Trace root bridge selection.
+
+**Evidence** — A forwarding table and verified recovery.
+
+**Transfer** — Which MAC does a host need for a remote IPv4 destination?
+
+<details>
+<summary>Compare after predicting</summary>
+
+Normally the local gateway MAC. The destination IP remains remote. Uncoordinated parallel links can create loops.
+
+</details>
+
+[Cisco CCNA: network access](https://learningnetwork.cisco.com/s/ccna-exam-topics) · [ARP RFC 826](https://www.rfc-editor.org/rfc/rfc826)
+
+### [NET-04 · IPv6 and dual stack](https://parsa-emami.github.io/problem-solving-mastery/#devops/network/NET-04)
+
+Extension · 100 min · DevOps days 8, 10
+
+IPv6 neighbor discovery uses ICMPv6. Router advertisements convey router and prefix information. SLAAC and DHCPv6 serve different needs.
+
+1. Partition 2001:db8::/48 into three /64s on paper.
+2. Trace link-local discovery and neighbor resolution.
+3. Compare A and AAAA answers with separate application results.
+
+**Evidence** — A family-by-family matrix and a reason one family could fail.
+
+**Transfer** — Can a valid AAAA answer establish IPv6 reachability?
+
+<details>
+<summary>Compare after predicting</summary>
+
+Check source selection, route, neighbor discovery and listener independently. Successful IPv4 can hide broken IPv6.
+
+</details>
+
+[IPv6 RFC 8200](https://www.rfc-editor.org/rfc/rfc8200) · [NDP RFC 4861](https://www.rfc-editor.org/rfc/rfc4861) · [SLAAC RFC 4862](https://www.rfc-editor.org/rfc/rfc4862)
+
+### [NET-05 · TCP, UDP and timing](https://parsa-emami.github.io/problem-solving-mastery/#devops/network/NET-05)
+
+Core · 110 min · DevOps days 9, 58
+
+TCP establishes a stream before the application responds. UDP offers datagrams. An explicit error and silence imply different confidence.
+
+1. Predict transport, refused and timeout outcomes.
+2. Run each case three times and separate connection and response time.
+3. Draw a UDP exchange and identify missing evidence.
+
+**Evidence** — A timeline and an alternative explanation for silence.
+
+**Transfer** — Can a completed handshake coexist with an HTTP timeout?
+
+<details>
+<summary>Compare after predicting</summary>
+
+Yes. An accepted client can wait past its deadline for an application response. Refusal differs from an application timeout.
+
+</details>
+
+[TCP RFC 9293](https://www.rfc-editor.org/rfc/rfc9293) · [Wireshark User Guide](https://www.wireshark.org/docs/wsug_html_chunked/)
+
+### [NET-06 · DNS, DHCP and resolver boundaries](https://parsa-emami.github.io/problem-solving-mastery/#devops/network/NET-06)
+
+Core · 115 min · DevOps days 10, 31, 58
+
+DHCP can supply resolver configuration. Applications can consult hosts files, caches and DNS in different orders. Negative results can persist.
+
+1. Run the synthetic dns case.
+2. Draw resolver chains for a VM and a Pod with A, AAAA, CNAME and TTL.
+3. Model a stale negative cache after adding a record. Vary expiry.
+
+**Evidence** — A timeline and a test to separate configuration from stale data.
+
+**Transfer** — Why can DNS succeed while an application still fails?
+
+<details>
+<summary>Compare after predicting</summary>
+
+It might use another resolver, family, namespace or cache. Check the same name at the same boundary. A hosts-map fixture cannot reproduce recursive DNS.
+
+</details>
+
+[DNS RFC 1034](https://www.rfc-editor.org/rfc/rfc1034) · [DNS RFC 1035](https://www.rfc-editor.org/rfc/rfc1035) · [DHCP RFC 2131](https://www.rfc-editor.org/rfc/rfc2131)
+
+### [NET-07 · HTTP, TLS and proxies](https://parsa-emami.github.io/problem-solving-mastery/#devops/network/NET-07)
+
+Core · 120 min · DevOps days 11, 12, 13
+
+Server name indication can select a TLS endpoint. Verification checks identity. HTTP status arrives later and a proxy can generate it.
+
+1. Draw the handshake and two HTTP hops.
+2. Compare ready, unhealthy and upstream and label the scripted responses.
+3. Test an owned certificate with correct and incorrect names using an isolated trust file.
+
+**Evidence** — A trace separating certificate, gateway and readiness errors.
+
+**Transfer** — Does a 503 prove a failed TLS negotiation?
+
+<details>
+<summary>Compare after predicting</summary>
+
+An HTTP status requires an HTTP exchange. Identify the responding component and whether that hop used TLS. A scripted 502 cannot prove an upstream cause.
+
+</details>
+
+[HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110) · [TLS 1.3 RFC 8446](https://www.rfc-editor.org/rfc/rfc8446) · [Nginx proxy module](https://nginx.org/en/docs/http/ngx_http_proxy_module.html)
+
+### [NET-08 · Static routing, OSPF and BGP](https://parsa-emami.github.io/problem-solving-mastery/#devops/network/NET-08)
+
+Extension · 150 min · DevOps days 29, 52
+
+OSPF computes paths within a routing domain using costs. BGP distributes reachability under policy across domains.
+
+1. Draw a triangle with costs 2, 3 and 8.
+2. Compute shortest paths before and after losing the cost-2 link.
+3. Add two fictional providers with different policies and trace replies.
+
+**Evidence** — A convergence timeline and forwarding entries.
+
+**Transfer** — Why might the lowest delay lose?
+
+<details>
+<summary>Compare after predicting</summary>
+
+Delay may differ from configured cost. Policy and route eligibility restrict the candidates. The preferred policy path can have more hops.
+
+</details>
+
+[OSPFv2 RFC 2328](https://www.rfc-editor.org/rfc/rfc2328) · [BGP-4 RFC 4271](https://www.rfc-editor.org/rfc/rfc4271) · [CCNA blueprint](https://learningnetwork.cisco.com/s/ccna-exam-topics)
+
+### [NET-09 · State, translation and path MTU](https://parsa-emami.github.io/problem-solving-mastery/#devops/network/NET-09)
+
+Extension · 125 min · DevOps days 18, 39, 55
+
+Translation, filtering and encapsulation affect different parts of a flow. Tunnel overhead reduces available payload.
+
+1. Draw a translation table with return mapping.
+2. Calculate an inner packet budget for a 1500-byte link with 80 bytes overhead.
+3. Compare small and large exchanges on paper including MTU feedback.
+
+**Evidence** — A packet-size budget and two explanations for stalls.
+
+**Transfer** — What is the upper bound on the inner packet?
+
+<details>
+<summary>Compare after predicting</summary>
+
+1420 bytes including its own headers. Further overhead or a smaller downstream MTU reduces it. Small probes alone cannot certify large transfers.
+
+</details>
+
+[IPv6 PMTUD RFC 8201](https://www.rfc-editor.org/rfc/rfc8201) · [AWS VPC security groups](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html)
+
+### [NET-10 · Container DNS and Kubernetes Services](https://parsa-emami.github.io/problem-solving-mastery/#devops/network/NET-10)
+
+Core · 150 min · DevOps days 18, 30, 31, 39
+
+Service names can resolve despite empty endpoints. Selection, readiness, ports and policy must agree.
+
+1. Draw Docker bridge and Kubernetes Service paths.
+2. Compare selectors, Pod labels and EndpointSlices in an isolated lab.
+3. Change toy readiness, observe endpoints and recover.
+
+**Evidence** — A client check paired with endpoint changes and enforcement caveats.
+
+**Transfer** — No ready endpoints despite DNS success. What next?
+
+<details>
+<summary>Compare after predicting</summary>
+
+Compare selectors with labels and inspect readiness before investigating HTTP logic. DNS resolution cannot prove backend health.
+
+</details>
+
+[Kubernetes Debug Services](https://kubernetes.io/docs/tasks/debug/debug-application/debug-service/) · [NetworkPolicy](https://kubernetes.io/docs/concepts/services-networking/network-policies/) · [Docker bridge networking](https://docs.docker.com/engine/network/drivers/bridge/)
+
+### [NET-11 · Cloud return paths](https://parsa-emami.github.io/problem-solving-mastery/#devops/network/NET-11)
+
+Core · 120 min · DevOps days 50, 52, 55
+
+Subnet routes, network ACLs and security groups impose distinct conditions. Stateless rules can block a reply a stateful boundary allows.
+
+1. Draw a load balancer, API and private database in two zones.
+2. Trace ports forward and backward.
+3. Remove a fictional return permission and compare with a missing route.
+
+**Evidence** — A decision table at each boundary.
+
+**Transfer** — Why check ephemeral ports on return?
+
+<details>
+<summary>Compare after predicting</summary>
+
+Replies target the client source port. A stateless ACL evaluates the packet independently. Public subnet membership alone cannot guarantee reachability.
+
+</details>
+
+[AWS VPC route tables](https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Route_Tables.html) · [AWS network ACLs](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html) · [AWS security groups](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html)
+
+### [NET-12 · Wireless access and operations](https://parsa-emami.github.io/problem-solving-mastery/#devops/network/NET-12)
+
+Extension · 95 min · DevOps days 55, 59
+
+Association, authentication, segmentation, addressing and application reachability are separate observations.
+
+1. Draw guest and enterprise SSIDs on separate VLANs.
+2. Classify weak signal, missing lease and resolver tickets.
+3. Plan rollback for a simulated test SSID.
+
+**Evidence** — A decision tree with privacy-preserving evidence per layer.
+
+**Transfer** — Association succeeds but no lease appears. What deserves attention?
+
+<details>
+<summary>Compare after predicting</summary>
+
+Check VLAN placement, relay and pool capacity before diagnosing the application. Strong radio signal can coexist with no lease.
+
+</details>
+
+[Cisco CCNA: WLAN and access](https://learningnetwork.cisco.com/s/ccna-exam-topics) · [DHCP RFC 2131](https://www.rfc-editor.org/rfc/rfc2131)
+
+### [NET-13 · Reversible changes and observations](https://parsa-emami.github.io/problem-solving-mastery/#devops/network/NET-13)
+
+Core · 110 min · DevOps days 43, 49, 57
+
+A baseline includes environment, expected output and timing. Repeatable comparisons give rollback criteria meaning.
+
+1. Measure five timings using ready.
+2. Define a threshold then introduce the synthetic timeout.
+3. Restore healthy behavior and compare median, range and count.
+
+**Evidence** — A worksheet with prediction, threshold and recovery evidence.
+
+**Transfer** — Why can a low median hide an incident?
+
+<details>
+<summary>Compare after predicting</summary>
+
+A minority may miss the objective. Report failures, timeouts and sample counts alongside latency. Five samples cannot support a precise tail estimate.
+
+</details>
+
+[Google SRE: implementing SLOs](https://sre.google/workbook/implementing-slos/) · [curl manual](https://curl.se/docs/manpage.html) · [OpenTelemetry](https://opentelemetry.io/docs/)
+
+### [NET-14 · Capstone · Three layers](https://parsa-emami.github.io/problem-solving-mastery/#devops/network/NET-14)
+
+Core · 180 min · DevOps days 57, 58, 59, 60
+
+Identify the earliest unverified boundary and keep a competing hypothesis alive. Choose an observation that separates them.
+
+1. Shuffle three unseen cases across DNS, routing, transport and proxy behavior.
+2. Predict before revealing labels. Verify one repair in a disposable replica.
+3. Repeat on a changed topology after seven days.
+
+**Evidence** — A reproducible incident report, timeline, recovery checks and peer status.
+
+**Transfer** — A local fix works but the original client fails. Is recovery complete?
+
+<details>
+<summary>Compare after predicting</summary>
+
+Recheck the original client path and verify resolver, routing and service behavior against the initial acceptance check. Familiar symptoms alone cannot establish a cause.
+
+</details>
+
+[Google SRE: postmortems](https://sre.google/sre-book/postmortem-culture/) · [CCNA blueprint](https://learningnetwork.cisco.com/s/ccna-exam-topics)
+
+## Independent assessment
+
+- Baseline and bidirectional paths · 20 points
+- Diagnosis and alternatives · 30 points
+- Correction and rollback · 20 points
+- Client verification and transfer · 20 points
+- Reproducible documentation · 10 points
+
+Aim for 80/100 across three unseen cases on different layers. Verify recovery, retest on a changed topology after seven days and identify which observations a reviewer reproduced.

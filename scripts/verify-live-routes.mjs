@@ -34,8 +34,21 @@ try {
   await page.keyboard.press('Escape');
   await page.goto(new URL('#interview/exercise/algorithm-1-1',base).href);
   await page.getByRole('dialog',{name:'Reverse words'}).waitFor();
+  await page.keyboard.press('Escape');
+  for (const [hash,title] of [
+    ['#social/week/01','Permission, trust and human factors'],
+    ['#devops/network/NET-06','DNS, DHCP'],
+    ['#red-readiness/week/08','Validate a measurement'],
+    ['#reverse/week/01','Memory model'],
+  ]) {
+    await page.goto(new URL(hash,base).href);
+    await page.getByRole('heading',{level:1,name:new RegExp(title)}).waitFor();
+    if (hash.startsWith('#social/')) await page.getByLabel('Confidence before deciding').waitFor();
+  }
+  await page.locator('#study-plan summary').click();
+  await page.getByRole('button',{name:'Save weekly plan'}).waitFor();
   if (errors.length) throw Error(errors.join('\n'));
-  console.log('Verified four public routes across three curricula, Calibration Lab and exercise deep links at '+base.pathname);
+  console.log('Verified all seven curricula, the networking lab, calibration, exercise deep links and planner at '+base.pathname);
 } finally {
   await browser.close();
 }

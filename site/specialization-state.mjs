@@ -1,4 +1,4 @@
-export const specializationTracks = ['red-readiness-90','reverse-90'];
+export const specializationTracks = ['red-readiness-90','reverse-90','social-90'];
 export const isSpecialization = track => specializationTracks.includes(track);
 export const validSpecializationWeek = value => typeof value === 'string' && /^(0[1-9]|1[0-2])$/.test(value);
 export const emptySpecializations = () => Object.fromEntries(specializationTracks.map(track => [track,{}]));

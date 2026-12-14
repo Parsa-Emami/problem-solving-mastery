@@ -10,6 +10,14 @@ The shader pauses offscreen and while the tab is hidden. A Canvas 2D version run
 
 The DevOps catalog is lazy-loaded; only its bounded evidence schema is eager. The DevOps state is additive in v2 backups and does not change the existing tracks’ IDs or settings. Gates count only while their prerequisite days and gate evidence remain complete.
 
+## Weekly planning and offline use
+
+The planner normalizes two curriculum choices, days, mode, time budget and start date in a bounded version 2 extension. It reads evidence without writing completion. Timed assessments remain intact. Weekly results use the latest plan, while first-choice case records use the earliest valid timestamp. Case feedback and confidence are separate from portfolio evidence. Older backups start with an empty case log.
+
+The build uses Node and the Python standard library. The offline workbook is derived from the same course objects used by the browser. The lab archive includes only allowlisted repository files. Scheduled interview benchmarks and calibration questions remain in the interactive application. Study guides and individual specializations load on demand, each with a separate compressed size limit.
+
+Offline support is opt-in. A service worker scoped to the project directory precaches the versioned bundle and shell, then confirms that the shell points at the same asset directory. It uses the network first for navigation and the daily feed and the cache first for immutable files. It ignores third-party URLs and unrelated requests. Upgrades rotate only matching project caches. Clearing site data can remove progress and the offline copy. Export JSON first. The hosting origin and localhost have separate browser stores.
+
 ## Release and deployment
 
 The workflow validates curriculum and solution harness tests. On the default branch it checks the current local date in Asia/Tehran and publishes any missing dates, publishes from the verified commit when it is still current and deploys the resulting revision to GitHub Pages. The final job checks the live revision manifest and key assets. Scheduled publication is normally 08:17 Tehran time. The workflow can also be dispatched manually. Committing and deploying in the same workflow allows the dashboard to update even when the bot commit does not trigger a new workflow.

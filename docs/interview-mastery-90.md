@@ -1,6 +1,6 @@
 # Interview Mastery 90
 
-تب **Interview 90** را در Mastery Lab باز کن. بودجهٔ پیشنهادی **۲۵ ساعت در هفته** است. تاریخ شروع را ثبت کن، آزمون تعیین سطح را در زمان تعیین‌شده انجام بده و نتیجهٔ هر تلاش را با زمان و شواهدش ذخیره کن. در روزهای ۳۰، ۶۰ و ۹۰، فرم تازه‌ای را با همان معیار نمره‌گذاری انجام بده و اختلاف را در **Progress** ببین.
+Choose a weekly budget and record a personal start date. Keep the first benchmark intact, then compare fresh forms on days 30, 60 and 90 using the same rubric. Each practice prompt offers a study guide with an example, a new constraint and a primary reading. Opening it counts as help for that attempt.
 
 ## Run the plan
 

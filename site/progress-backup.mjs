@@ -56,6 +56,8 @@ export function mountProgressBackup(store,workbench) {
         ['DevOps gate evidence',primary.devops.gates,incoming.devops.gates],
         ['Networking lab evidence',primary.devops.network,incoming.devops.network],
         ['Red Team Readiness',primary.specializations['red-readiness-90'],incoming.specializations['red-readiness-90']],
+        ['First case decisions',primary.caseDecisions,incoming.caseDecisions],
+        ['Social Engineering Defense',primary.specializations['social-90'],incoming.specializations['social-90']],
         ['Reverse Engineering 90',primary.specializations['reverse-90'],incoming.specializations['reverse-90']],
       ];
       const preview = workbench.show('Preview backup merge','Portable progress');
@@ -66,7 +68,11 @@ export function mountProgressBackup(store,workbench) {
         const fresh = ids.filter(id => !Object.hasOwn(current,id)).length;
         differences.append(el('li',label+' · '+fresh+' new · '+(ids.length-fresh)+' existing'));
       }
-      preview.append(differences,el('p','Existing records with matching IDs keep their latest version. Settings, notes and drafts can also be updated.','muted'));
+      if (incoming.plan.updatedAt) {
+        const plan = incoming.plan;
+        differences.append(el('li','Weekly plan · '+plan.days.length+' days × '+plan.minutes+' min · '+plan.mode));
+      }
+      preview.append(differences,el('p','First case decisions keep the earliest entry. Weekly evidence and the study plan keep the latest version. Settings, notes and drafts can also be updated.','muted'));
       preview.append(button('Merge backup',async event => {
         event.currentTarget.disabled = true;
         const saved = await store.commit(state => mergeState(state,incoming));

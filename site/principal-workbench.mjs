@@ -1,3 +1,4 @@
+import { lessonGuide } from './lesson-guide.mjs';
 import { button,check,choice,el,field,link } from './dom.mjs';
 import { localDate } from './data/calendar.mjs';
 import { artifactTypes,capstoneDeliverables,decisionFields,rubric } from './data/principal/catalog.mjs';
@@ -188,7 +189,11 @@ export function createPrincipalWorkbench(store,workbench,notify,openLegacy) {
         share.replaceWith(link('Open exercise link',url,'text-button'));
       }
     },'text-button');
-    if (!review) root.append(share,sources);
+    if (!review) root.append(lessonGuide('principal',item,() => {
+      forcedAid = true;
+      saveDraft();
+      persist();
+    }),share,sources);
     root.append(form);
     refresh();
     workbench.setCleanup(() => { persist(); timer.stop(); });
