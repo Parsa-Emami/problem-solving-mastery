@@ -31,15 +31,16 @@ export function mountCurriculumTabs(activate) {
   list.addEventListener('keydown',event => {
     const index = tabs.indexOf(event.target);
     if (index < 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const columns = matchMedia('(max-width:680px)').matches ? 2 : matchMedia('(max-width:960px)').matches ? 4 : tabs.length;
     const move = {
       ArrowLeft:(index+tabs.length-1)%tabs.length,
-      ArrowUp:(index+tabs.length-3)%tabs.length,
-      ArrowDown:(index+3)%tabs.length,
+      ArrowUp:index >= columns ? index-columns : index+Math.floor((tabs.length-1-index)/columns)*columns,
+      ArrowDown:index+columns < tabs.length ? index+columns : index%columns,
       ArrowRight:(index+1)%tabs.length,
       Home:0,
       End:tabs.length-1,
     };
-    if (!Object.hasOwn(move,event.key) || (/^Arrow(Up|Down)$/.test(event.key) && !matchMedia('(max-width:680px)').matches)) return;
+    if (!Object.hasOwn(move,event.key) || (/^Arrow(Up|Down)$/.test(event.key) && columns === tabs.length)) return;
     event.preventDefault();
     const tab = tabs[move[event.key]];
     tab.focus();

@@ -29,6 +29,7 @@ self.addEventListener('fetch',event => {
   if (request.method !== 'GET' || request.headers.has('range')) return;
   const address = new URL(request.url);
   address.search = '';
+  address.hash = '';
   const navigation = request.mode === 'navigate' && [scope,shell].includes(address.href);
   const immutable = assets.has(request.url);
   if (!navigation && !immutable && request.url !== feed) return;

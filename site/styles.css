@@ -447,7 +447,7 @@ dialog::backdrop { background:#08080cbd; backdrop-filter:blur(6px) }
 .stage-tile strong { font:650 1.16rem/1.25 var(--display) }
 .stage-tile span:first-child { color:var(--accent-text); font-size:.78rem }
 .stage-tile span:last-child { color:var(--muted); font-size:.84rem }
-.stage-tile::after { content:"↗"; position:absolute; right:1rem; top:.8rem; color:var(--accent) }
+.stage-tile::after { content:""; position:absolute; right:1.25rem; top:1.5rem; width:.48rem; height:.48rem; border:solid var(--accent); border-width:2px 2px 0 0; transform:rotate(45deg) }
 .case-desk { background:linear-gradient(130deg,var(--accent-surface),var(--panel) 78%); border-color:var(--accent-line) }
 .case-options { display:grid; gap:.6rem; grid-template-columns:repeat(3,minmax(0,1fr)); margin-top:1rem }
 .case-options .button { height:auto; min-height:60px; white-space:normal; line-height:1.45; padding:.8rem }
@@ -516,4 +516,11 @@ dialog::backdrop { background:#08080cbd; backdrop-filter:blur(6px) }
 @media (max-width:480px) {
   .plan-selectors { grid-template-columns:minmax(0,1fr) }
   .day-picker span { min-width:2.9rem }
+}
+.reading-shelf { border:1px solid var(--line); border-radius:10px }
+.reading-shelf a { display:block; margin:.3rem 1rem .85rem }
+.reading-shelf summary { color:var(--accent-text); justify-content:space-between }
+.reading-shelf summary::before { display:none }
+@media (min-width:1100px) {
+  .curriculum-tabs { grid-template-columns:1fr .88fr .86fr 1.22fr 1.37fr 1.2fr .9fr }
 }

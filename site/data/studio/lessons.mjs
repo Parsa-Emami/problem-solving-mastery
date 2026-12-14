@@ -404,5 +404,9 @@ export const byTopic = {
 export function guideFor(track,item) {
   if (track === 'mastery') return mastery[item.phase];
   if (track === 'principal') return principal[item.week];
-  return item.kind === 'algorithm' ? byTopic[item.topic] : interview[item.kind];
+  if (item.kind === 'algorithm') {
+    const [source,example,variant] = byTopic[item.topic];
+    return [source,example+' '+interview.algorithm[1],variant+' '+interview.algorithm[2]];
+  }
+  return interview[item.kind];
 }

@@ -1,4 +1,4 @@
-import { addDays } from './data/calendar.mjs';
+import { addDays,daysBetween } from './data/calendar.mjs';
 import { baseline } from './data/baseline.mjs';
 import { coreDays,dueReviews,exerciseComplete } from './model.mjs';
 import { trackHref } from './curriculum-ui.mjs';
@@ -11,14 +11,21 @@ const courses = {
 };
 
 export async function queueFor(area,state,today) {
+  const {library,guideFor} = await import('./data/studio/lessons.mjs');
+  function reading(item) {
+    if (item.reading?.url) return [item.reading.title,item.reading.url];
+    const track = area === 'interview-90' ? 'interview' : area === 'principal-90' ? 'principal' : 'mastery';
+    return library[guideFor(track,item)[0]];
+  }
   const exercise = item => ({
+    reading:reading(item),
     title:item.title,minutes:item.minutes,href:trackHref(area,'exercise/'+item.id),
     timed:Boolean(item.assessment || item.interview || item.category || item.kind === 'mock' || item.kind === 'benchmark'),
   });
   const reviews = n => n ? [{title:'Review queue · '+n+' due',minutes:25,href:trackHref(area,'reviews')}] : [];
   if (area === 'mastery-24') {
     return [...reviews(dueReviews(state,today).length),
-      ...[...baseline,...coreDays].filter(i => !exerciseComplete(state,i)).map(exercise)];
+      ...coreDays.flatMap(day => [...day.questions.map(id => baseline.find(item => item.id === id)),day]).filter(i => !exerciseComplete(state,i)).map(exercise)];
   }
   if (area === 'principal-90') {
     const {reportPrincipal} = await import('./principal-model.mjs');
@@ -44,12 +51,12 @@ export async function queueFor(area,state,today) {
   if (area === 'network') {
     const {networkLessons} = await import('./data/devops/network.mjs');
     return networkLessons.filter(i => !state.devops.network[i.id]?.complete)
-      .map(i => ({title:i.title,minutes:i.minutes,href:'#devops/network/'+i.id}));
+      .map(i => ({title:i.title,minutes:i.minutes,reading:[i.reading[0].label,i.reading[0].url],href:'#devops/network/'+i.id}));
   }
   const {default:course} = await courses[area]();
-  return course.weeks.flatMap(([title],index) => {
+  return course.weeks.flatMap(([title,,,,,,,refs],index) => {
     const week = String(index+1).padStart(2,'0');
-    return state.specializations[area][week] ? [] : [{title,minutes:480,href:trackHref(area,'week/'+week)}];
+    return state.specializations[area][week] ? [] : [{title,minutes:480,reading:course.resources[refs[0]],href:trackHref(area,'week/'+week)}];
   });
 }
 
@@ -59,6 +66,11 @@ export async function planWeek(input,state,today) {
   const start = plan.start > today ? plan.start : today;
   const areas = [plan.main,plan.secondary].filter(Boolean);
   const queues = await Promise.all(areas.map(area => queueFor(area,state,today)));
+  // Preserve the alternating cadence as the seven-day window moves forward.
+  const daysSinceStart = plan.start ? daysBetween(plan.start,start) : 0;
+  const skipped = Math.floor(daysSinceStart/7)*plan.days.length
+    + Array.from({length:daysSinceStart%7},(_,i) => (new Date(plan.start).getUTCDay()+i)%7)
+      .filter(day => plan.days.includes(day)).length;
   const sessions = [];
   for (let i=0; i<7; i++) {
     const date = addDays(start,i);
@@ -66,7 +78,7 @@ export async function planWeek(input,state,today) {
     let remaining = plan.minutes;
     let needs = 0;
     const blocks = [];
-    const first = sessions.length % areas.length;
+    const first = (skipped+sessions.length) % areas.length;
     for (let j=0; j<areas.length && remaining; j++) {
       const lane = (first+j)%areas.length;
       const queue = queues[lane];

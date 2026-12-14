@@ -610,9 +610,19 @@ const labs = [
   ],
 ];
 
+// Select the closest chapter within each phase for every day.
+const readings = [
+  [5,5,5,0,1,2,6], [7,4,5,0,6,1,2], [0,0,0,0,1,0,1],
+  [0,0,0,0,1,2,2], [1,0,2,0,3,0,0], [0,0,3,3,1,1,2],
+  [0,0,1,0,2,2,3], [0,1,4,0,2,0,0], [1,2,2,2],
+];
+devopsPhases[1].docs.push({title:'Linux route selection',url:'https://man7.org/linux/man-pages/man8/ip-route.8.html'});
+devopsPhases[7].docs.push({title:'VPC route tables',url:'https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Route_Tables.html'});
+
 export const devopsDays = labs.map(([title,model,lab,evidence],index) => {
   const day = index+1;
   const phase = devopsPhases.find(p => p.first <= day && day <= p.last);
-  return {id:'DEVOPS-'+String(day).padStart(2,'0'),day,phase:phase.id,title,model,lab,evidence};
+  const reading = phase.docs[readings[devopsPhases.indexOf(phase)][day-phase.first]];
+  return {reading,id:'DEVOPS-'+String(day).padStart(2,'0'),day,phase:phase.id,title,model,lab,evidence};
 });
 export const devopsById = new Map(devopsDays.map(day => [day.id,day]));

@@ -40,11 +40,14 @@ export function createDevopsViews(store,workbench,notify) {
       const phase = phasesById.get(day.phase);
       const references = el('details','','principal-details');
       references.append(el('summary','Online reading · '+phase.title),sourceLinks(phase));
+      const primary = link('Read · '+day.reading.title,day.reading.url,'reference-link');
+      primary.target = '_blank';
+      primary.rel = 'noopener noreferrer';
       form.append(el('h3','How it works'),el('p',day.model),el('h3','Local experiment'),el('p',day.lab),
         el('p',store.value.devops.settings.pace === 'full'
           ? 'Change one condition in your sandbox. Predict the symptom, record the first signal and verify recovery from the client.'
           : 'Record a prediction, result and limit. Use only disposable environments you own.','callout'),
-        references,el('h3','Acceptance check'));
+        primary,references,el('h3','Acceptance check'));
     }
     form.append(el('p',criterion),el('p','Include a test, observed result and local artifact ID. Omit secrets and private data.','muted'));
     const notes = field(form,'Evidence and notes','textarea',{value:current?.notes ?? '',maxLength:3000,dir:'auto'});
@@ -69,7 +72,7 @@ export function createDevopsViews(store,workbench,notify) {
     form.addEventListener('submit',event => event.preventDefault());
     form.append(status,actions);
     root.append(form);
-    notes.focus();
+    if (kind !== 'days') notes.focus();
   }
 
   const showNetwork = createNetworkView(lesson => evidenceDialog({id:lesson.id,kind:'network',title:lesson.title,criterion:lesson.evidence}));

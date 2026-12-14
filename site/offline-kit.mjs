@@ -6,6 +6,21 @@ export function offlineKit() {
   status.setAttribute('role','status');
   const archive = link('Download lab kit',new URL('./lab-kit.zip',import.meta.url).href,'button secondary');
   archive.download = 'mastery-labs.zip';
+  // Browser download managers can bypass service workers. Read the cached bytes in-page.
+  archive.addEventListener('click',async event => {
+    event.preventDefault();
+    try {
+      const response = await fetch(archive.href);
+      if (!response.ok) throw Error();
+      const url = URL.createObjectURL(await response.blob());
+      const file = link('',url);
+      file.download = archive.download;
+      file.click();
+      setTimeout(() => URL.revokeObjectURL(url),30000);
+    } catch {
+      status.textContent = 'Lab kit unavailable. Reconnect and save an offline copy first.';
+    }
+  });
   const save = button('Save for offline use',async () => {
     save.disabled = true;
     status.textContent = 'Saving the full course library…';

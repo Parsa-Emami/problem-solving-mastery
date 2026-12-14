@@ -31,6 +31,7 @@ export function mountWeeklyPlan(store,activeTrack,notify) {
   const panel = $('#study-plan');
   const container = $('#plan-content');
   const kit = offlineKit();
+  const readings = el('details','','reading-shelf');
   let revision = 0;
   const current = () => store.value.plan.updatedAt ? store.value.plan : readPlan({main:activeTrack()});
   function refresh() {
@@ -78,6 +79,7 @@ export function mountWeeklyPlan(store,activeTrack,notify) {
       const settings = values();
       submit.disabled = !settings.days.length || !form.checkValidity();
       timeline.replaceChildren();
+      readings.hidden = true;
       if (submit.disabled) {
         note.textContent = 'Choose a study day, 15–360 minutes and a valid optional date.';
         return;
@@ -88,6 +90,18 @@ export function mountWeeklyPlan(store,activeTrack,notify) {
         if (request !== revision) return;
         note.textContent = sessions.length*settings.minutes+' min available · '+prompts[settings.mode];
         timeline.replaceChildren(...sessions.map(session => renderSession(session,panel)));
+        const unique = new Map();
+        for (const {blocks} of sessions) {
+          for (const {reading} of blocks) if (reading) unique.set(reading[1],reading[0]);
+        }
+        readings.hidden = settings.mode === 'local' || !unique.size;
+        readings.replaceChildren(el('summary','This week’s sources · '+unique.size));
+        for (const [url,label] of unique) {
+          const source = link(label,url,'reference-link');
+          source.target = '_blank';
+          source.rel = 'noopener noreferrer';
+          readings.append(source);
+        }
       } catch {
         if (request === revision) note.textContent = 'This preview could not load. Refresh the offline copy or reconnect.';
       }
@@ -96,12 +110,12 @@ export function mountWeeklyPlan(store,activeTrack,notify) {
     form.addEventListener('submit',async event => {
       event.preventDefault();
       if (submit.disabled) return;
-      const settings = readPlan({...values(),updatedAt:Date.now()});
+      const settings = readPlan({...values(),start:start.value || localDate(),updatedAt:Date.now()});
       const saved = await store.commit(state => { state.plan = settings; });
       notify(saved ? 'Weekly plan saved.' : 'Plan held in this tab. Export a backup.');
       container.querySelector('button[type="submit"]')?.focus({preventScroll:true});
     });
-    container.replaceChildren(form,note,timeline,el('p','This rolling preview alternates study days and skips recorded work. Longer assignments span several blocks. Only submitted evidence changes course progress.','muted'),kit);
+    container.replaceChildren(form,note,timeline,readings,el('p','This rolling preview alternates study days and skips recorded work. Longer assignments span several blocks. Only submitted evidence changes course progress.','muted'),kit);
     preview();
   }
   panel.addEventListener('toggle',refresh);
