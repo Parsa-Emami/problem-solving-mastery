@@ -56,6 +56,7 @@ export function mountProgressBackup(store,workbench) {
         ['DevOps gate evidence',primary.devops.gates,incoming.devops.gates],
         ['Networking lab evidence',primary.devops.network,incoming.devops.network],
         ['Red Team Readiness',primary.specializations['red-readiness-90'],incoming.specializations['red-readiness-90']],
+        ['Social Engineering Defense',primary.specializations['social-90'],incoming.specializations['social-90']],
         ['Reverse Engineering 90',primary.specializations['reverse-90'],incoming.specializations['reverse-90']],
       ];
       const preview = workbench.show('Preview backup merge','Portable progress');

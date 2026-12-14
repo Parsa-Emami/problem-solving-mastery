@@ -7,6 +7,7 @@ const tracks = [
   {label:'DevOps 60',theme:'devops-60',route:'devops',title:'DevOps 60',color:'rgb(255, 218, 112)'},
   {label:'Red Team Readiness',theme:'red-readiness-90',route:'red-readiness',title:'Red Team Readiness',color:'rgb(255, 154, 213)'},
   {label:'Reverse Engineering 90',theme:'reverse-90',route:'reverse',title:'Reverse Engineering 90',color:'rgb(129, 236, 197)'},
+  {label:'Social Engineering',theme:'social-90',route:'social',title:'Social Engineering Defense',color:'rgb(114, 224, 244)'},
   {label:'Interview 90',theme:'interview-90',route:'interview',title:'Interview Mastery 90',color:'rgb(138, 197, 255)'},
 ];
 
@@ -77,7 +78,7 @@ test('the opening route loads its own catalog and rapid switching ignores stale 
     expect(loaded('principal')).toBe(false);
     expect(loaded('interview')).toBe(false);
 
-    await tab(page,5).click();
+    await tab(page,6).click();
     await expect(page.getByText('Loading curriculum…')).toBeVisible();
     await tab(page,0).click();
     await expect(page.getByRole('heading',{name:'Problem Solving Mastery',exact:true})).toBeVisible();

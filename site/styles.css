@@ -433,3 +433,39 @@ dialog::backdrop { background:#08080cbd; backdrop-filter:blur(6px) }
 @media (max-width:680px) {
   .curriculum-tabs { grid-template-columns:repeat(3,minmax(0,1fr)) }
 }
+
+:root[data-curriculum="social-90"] { --accent:#72e0f4; --hero-hue:-84deg }
+.curriculum-tabs button[data-curriculum="social-90"] { --tab-color:#72e0f4 }
+.track-controls { margin-bottom:.65rem }
+.curriculum-tabs { grid-template-columns:repeat(7,minmax(0,1fr)); width:100% }
+.curriculum-tabs button { padding:.6rem .32rem; overflow-wrap:anywhere }
+.curriculum-pace,.track-controls label { margin:0 0 0 auto }
+.curriculum-pace strong { min-height:32px; padding:.18rem .6rem }
+.stage-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem }
+.stage-tile { display:grid; position:relative; padding:1.25rem; border-radius:12px; border:1px solid var(--line); background:linear-gradient(125deg,var(--accent-surface),var(--panel) 85%); gap:.4rem }
+.stage-tile:hover { border-color:var(--accent-line) }
+.stage-tile strong { font:650 1.16rem/1.25 var(--display) }
+.stage-tile span:first-child { color:var(--accent-text); font-size:.78rem }
+.stage-tile span:last-child { color:var(--muted); font-size:.84rem }
+.stage-tile::after { content:"↗"; position:absolute; right:1rem; top:.8rem; color:var(--accent) }
+.case-desk { background:linear-gradient(130deg,var(--accent-surface),var(--panel) 78%); border-color:var(--accent-line) }
+.case-options { display:grid; gap:.6rem; grid-template-columns:repeat(3,minmax(0,1fr)); margin-top:1rem }
+.case-options .button { height:auto; min-height:60px; white-space:normal; line-height:1.45; padding:.8rem }
+.case-options [aria-pressed=true] { border-color:var(--accent); background:var(--accent-strong); color:var(--accent-text) }
+.case-result:not(:empty) { padding:1rem; border-inline-start:3px solid var(--peach); background:var(--field); border-radius:6px }
+.case-result[data-correct=true] { border-color:var(--mint) }
+.devops-flow .progress-card > :is(p,ol,ul:not(.devops-list)) { max-width:80ch; line-height:1.75 }
+.devops-flow .progress-card h2 { letter-spacing:-.035em }
+.devops-evidence h3 { margin-top:.55rem; color:var(--accent-text) }
+.devops-evidence p { margin:0 }
+.devops-evidence input { min-height:44px; border:1px solid var(--strong-line); border-radius:8px; background:var(--field); padding:.55rem; color:var(--text) }
+@media (max-width:960px) {
+  .curriculum-tabs { grid-template-columns:repeat(4,minmax(0,1fr)) }
+  .curriculum-tabs button:last-child { grid-column:span 2 }
+}
+@media (max-width:680px) {
+  .curriculum-tabs { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .curriculum-tabs button { min-height:42px }
+  .stage-grid,.case-options { grid-template-columns:1fr; gap:.6rem }
+  .stage-tile { padding:.95rem }
+}

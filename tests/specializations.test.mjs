@@ -1,13 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import security from '../site/data/specializations/security.mjs';
+import social from '../site/data/social/course.mjs';
 import reverse from '../site/data/specializations/reverse.mjs';
 import { resolveCurriculumRoute } from '../site/curriculum-router.mjs';
 import { trackHref } from '../site/curriculum-ui.mjs';
 import { emptyState,readState,mergeState } from '../site/model.mjs';
 import { specializationTracks } from '../site/specialization-state.mjs';
 
-for (const [i,course] of [security,reverse].entries()) {
+for (const [i,course] of [security,reverse,social].entries()) {
   const track = specializationTracks[i];
   test(track+' has a complete curriculum with HTTPS references',() => {
     assert.equal(course.weeks.length,12);
@@ -20,7 +21,7 @@ for (const [i,course] of [security,reverse].entries()) {
       assert.ok(week[7].length > 0);
       for (const ref of week[7]) assert.equal(new URL(course.resources[ref][1]).protocol,'https:');
     }
-    for (const week of [4,8,12]) assert.match(course.weeks[week-1][4],/دروازه/);
+    for (const week of [4,8,12]) assert.match(course.weeks[week-1][4],/Gate [1-3]/);
   });
   test(track+' deep links preserve curriculum and route to practice',() => {
     for (const segment of ['01','08','12','13','garbage']) {
