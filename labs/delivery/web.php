@@ -6,26 +6,26 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Database\UniqueConstraintViolationException;
 
 // Local fixture membership. No login provider or client-selected identity.
-function labScope(Request $request): array
+$labScope = static function (Request $request): array
 {
     $members = ['a' => ['tenant'=>'red','owner'=>'7'], 'b' => ['tenant'=>'blue','owner'=>'7'],
         'c' => ['tenant'=>'red','owner'=>'8']];
     return $members[$request->session()->get('member', '')] ?? abort(403);
-}
+};
 
 Route::get('/', function (Request $request) {
     $request->session()->put('member', 'a');
     return view('reserve');
 });
 
-Route::get('/reservations/{id}', function (Request $request, int $id) {
-    $row = DB::table('reservations')->where(labScope($request))->where('id', $id)->first(['id','units']);
+Route::get('/reservations/{id}', function (Request $request, int $id) use ($labScope) {
+    $row = DB::table('reservations')->where($labScope($request))->where('id', $id)->first(['id','units']);
     abort_unless($row, 404);
     return response()->json($row)->header('Cache-Control','no-store');
 })->whereNumber('id');
 
-Route::post('/reservations', function (Request $request) {
-    $scope = labScope($request);
+Route::post('/reservations', function (Request $request) use ($labScope) {
+    $scope = $labScope($request);
     abort_unless($request->isJson(), 415);
     $body = $request->json()->all();
     abort_if(array_diff(array_keys($body), ['units','operation']) || !is_int($body['units'] ?? null), 422);
