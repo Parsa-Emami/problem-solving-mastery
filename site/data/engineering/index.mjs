@@ -1,13 +1,8 @@
-import { engineeringTracks,sessionHref } from '../../engineering-state.mjs';
+import { engineeringTracks,sessionHref,rubric } from '../../engineering-state.mjs';
 import { modules } from './backend.mjs';
 import { nodeLessons } from './node.mjs';
 
-export const rubric=[
-  ['Correctness','Show the invariant and a changed input that could falsify it.'],
-  ['Reproduction','Name a revision, environment, command and observed result.'],
-  ['Failure handling','Demonstrate a rejected case and the recovery or safe fallback.'],
-  ['Communication','Explain a trade-off in English unaided and name an untested limit.'],
-];
+export { rubric } from '../../engineering-state.mjs';
 const item=(track,n,fields)=>({id:track+'/'+n,n,href:sessionHref(track,n),minutes:90,...fields});
 export const courses={
   node:{track:'node',title:engineeringTracks.node,unit:'Session',headline:['Node.js','Crash Course'],

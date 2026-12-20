@@ -9,7 +9,7 @@ export const reverseTrack = 'reverse-90';
 export const socialTrack = 'social-90';
 export const interviewTrack = 'interview-90';
 export const views = ['workspace','practice','roadmap','progress'];
-const paths = {node:'node',backend:'backend',[securityTrack]:'security',[masteryTrack]:'mastery',[principalTrack]:'principal',[devopsTrack]:'devops',[interviewTrack]:'interview',[redReadinessTrack]:'red-readiness',[reverseTrack]:'reverse',[socialTrack]:'social'};
+const paths = {q1:'q1',node:'node',backend:'backend',[securityTrack]:'security',[masteryTrack]:'mastery',[principalTrack]:'principal',[devopsTrack]:'devops',[interviewTrack]:'interview',[redReadinessTrack]:'red-readiness',[reverseTrack]:'reverse',[socialTrack]:'social'};
 const tracks = Object.fromEntries(Object.entries(paths).map(([id,path]) => [path,id]));
 const workspaceDate = new Intl.DateTimeFormat('en',{dateStyle:'medium',timeZone:'UTC'});
 
@@ -32,16 +32,24 @@ export function mountCurriculumTabs(activate) {
   list.addEventListener('keydown',event => {
     const index = tabs.indexOf(event.target);
     if (index < 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    const columns = matchMedia('(max-width:680px)').matches ? 2 : 5;
+    // Use visual rows, including the double-width quarter tab, at any zoom level.
+    const rows = [...new Set(tabs.map(t=>t.offsetTop))];
+    const row = rows.indexOf(event.target.offsetTop);
+    const adjacent = step => {
+      const y=rows[(row+step+rows.length)%rows.length];
+      const candidates=tabs.filter(tab=>tab.offsetTop===y);
+      const distance=tab=>Math.abs(tab.offsetLeft-event.target.offsetLeft);
+      return tabs.indexOf(candidates.sort((a,b)=>distance(a)-distance(b))[0]);
+    };
     const move = {
       ArrowLeft:(index+tabs.length-1)%tabs.length,
-      ArrowUp:index >= columns ? index-columns : index+Math.floor((tabs.length-1-index)/columns)*columns,
-      ArrowDown:index+columns < tabs.length ? index+columns : index%columns,
+      ArrowUp:adjacent(-1),
+      ArrowDown:adjacent(1),
       ArrowRight:(index+1)%tabs.length,
       Home:0,
       End:tabs.length-1,
     };
-    if (!Object.hasOwn(move,event.key) || (/^Arrow(Up|Down)$/.test(event.key) && columns === tabs.length)) return;
+    if (!Object.hasOwn(move,event.key) || (/^Arrow(Up|Down)$/.test(event.key) && rows.length===1)) return;
     event.preventDefault();
     const tab = tabs[move[event.key]];
     tab.focus();

@@ -16,7 +16,8 @@ export function resolveCurriculumRoute(hash,previousView) {
     if (interviewExerciseRefs.has(id)) exerciseTrack = interviewTrack;
   } else if (id && principalExerciseRefs.has(id)) exerciseTrack = principalTrack;
   else if (id && getExercise(id)) exerciseTrack = masteryTrack;
-  const view = engineeringTrack(track) && /^(session|day)\//.test(route) ? 'practice'
+  const view = track==='q1' && route.startsWith('course/') ? 'practice'
+    : engineeringTrack(track) && /^(session|day)\//.test(route) ? 'practice'
     : track === securityTrack && route.startsWith('course/') ? 'practice'
     : isSpecialization(track) && route.startsWith('week/') ? 'practice'
     : track === devopsTrack && (route === 'network' || route.startsWith('network/')) ? 'roadmap'
@@ -37,6 +38,10 @@ export function createCurriculumRuntime(store,workbench,notify) {
     return createEngineeringViews(track,store);
   };
   const loaders = {
+    q1:async () => {
+      const {createQuarterViews} = await import('./quarter-views.mjs');
+      return createQuarterViews(store);
+    },
     node:engineering('node'),
     backend:engineering('backend'),
     [securityTrack]:async () => {

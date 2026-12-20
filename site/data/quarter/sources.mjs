@@ -1,0 +1,60 @@
+const azure='https://learn.microsoft.com/en-us/azure/architecture/';
+const google='https://sre.google/sre-book/';
+const sql='https://www.postgresql.org/docs/current/';
+const aws='https://docs.aws.amazon.com/';
+const laravel='https://laravel.com/docs/13.x/';
+export const sources={
+  well:['AWS Well-Architected Framework',aws+'wellarchitected/latest/framework/welcome.html'],
+  c4:['C4 model','https://c4model.com/'],
+  ddd:['Domain analysis',azure+'microservices/model/domain-analysis'],
+  adr:['Architecture decision records',aws+'prescriptive-guidance/latest/architectural-decision-records/welcome.html'],
+  ports:['Hexagonal architecture','https://alistair.cockburn.us/hexagonal-architecture/'],
+  http:['RFC 9110 · HTTP semantics','https://www.rfc-editor.org/rfc/rfc9110.html'],
+  auth:['Laravel authorization',laravel+'authorization'],
+  transactions:['Laravel database transactions',laravel+'database'],
+  outbox:['Transactional outbox',aws+'prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html'],
+  saga:['Saga',azure+'patterns/saga'],
+  cqrs:['CQRS',azure+'patterns/cqrs'],
+  events:['CloudEvents specification','https://github.com/cloudevents/spec/blob/main/cloudevents/spec.md'],
+  timeouts:['AWS Builders Library · timeouts and retries','https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/'],
+  otel:['OpenTelemetry signals','https://opentelemetry.io/docs/concepts/signals/'],
+  privacy:['OWASP logging guidance','https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html'],
+  evolution:['Evolutionary database design','https://martinfowler.com/articles/evodb.html'],
+  strangler:['Gradual replacement',azure+'patterns/strangler-fig'],
+  sre:['Monitoring distributed systems',google+'monitoring-distributed-systems/'],
+  fitness:['ArchUnit · architecture rules','https://www.archunit.org/userguide/html/000_Index.html'],
+  ai:['DORA · AI and software delivery','https://dora.dev/research/2025/dora-report/'],
+  latency:['The Tail at Scale','https://research.google/pubs/the-tail-at-scale/'],
+  storage:['PostgreSQL · indexes and ordering',sql+'indexes-ordering.html'],
+  overload:['Handling overload',google+'handling-overload/'],
+  partition:['Sharding',azure+'patterns/sharding'],
+  locks:['PostgreSQL · locking',sql+'explicit-locking.html'],
+  cache:['Cache aside',azure+'patterns/cache-aside'],
+  postgres:['PostgreSQL · connections',sql+'runtime-config-connection.html'],
+  slo:['Implementing SLOs','https://sre.google/workbook/implementing-slos/'],
+  canary:['Canary releases','https://sre.google/workbook/canarying-releases/'],
+  incident:['Incident response','https://sre.google/workbook/incident-response/'],
+  replication:['PostgreSQL · standby servers',sql+'warm-standby.html'],
+  recovery:['Disaster recovery',aws+'wellarchitected/latest/reliability-pillar/plan-for-disaster-recovery-dr.html'],
+  cost:['Cost optimization',aws+'wellarchitected/latest/cost-optimization-pillar/welcome.html'],
+  forms:['W3C · form notifications','https://www.w3.org/WAI/tutorials/forms/notifications/'],
+  validation:['Laravel validation',laravel+'validation'],
+  ts:['TypeScript narrowing','https://www.typescriptlang.org/docs/handbook/2/narrowing.html'],
+  react:['React · managing state','https://react.dev/learn/managing-state'],
+  playwright:['Playwright best practices','https://playwright.dev/docs/best-practices'],
+  effect:['React · synchronizing with external systems','https://react.dev/reference/react/useEffect'],
+  wcag:['WCAG 2.2','https://www.w3.org/TR/WCAG22/'],
+  vitals:['Web Vitals','https://web.dev/articles/vitals'],
+  ci:['GitHub Actions','https://docs.github.com/en/actions'],
+  intl:['Intl.DateTimeFormat','https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat'],
+  interview:['Engineering code review','https://google.github.io/eng-practices/review/'],
+};
+
+export const hiring=[
+  ['Diligent · Software Engineer II','https://job-boards.greenhouse.io/diligentcorporation/jobs/5788915004','Laravel APIs, monitoring and release ownership','fullstack',20],
+  ['Adyen · Payments','https://careers.adyen.com/vacancies/7369512-java-software-engineer-payments','Design through operations in a Java environment','design',30],
+  ['RepRisk · Software Architect','https://jobs.smartrecruiters.com/RepRiskAG/744000167401144-software-architect','Architecture records, design reviews and integration','architecture',20],
+  ['Lovable · Cloud and app hosting','https://lovable.dev/careers/fullstack-engineer-cloud-and-app-hosting-4a2535','React, TypeScript and product ownership','fullstack',29],
+  ['Aikido · Core','https://aikidosecurity.recruitee.com/o/full-stack-developer-core','Modularity, testing and English communication','fullstack',27],
+];
+export const scope='Role examples reviewed 20 December 2026. These illustrate skills. Postings may expire. Check language, seniority, stack and work authorization per position. The labs use Laravel and React. They do not establish Java, Vue or production cloud experience.';

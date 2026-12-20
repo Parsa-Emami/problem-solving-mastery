@@ -1,4 +1,5 @@
 import { $,el,field,link,choice } from './dom.mjs';
+import { quarterDefaults,overlap } from './quarter-state.mjs';
 import { focusAreas,readPlan } from './plan-state.mjs';
 import { planWeek } from './plan-model.mjs';
 import { localDate } from './data/calendar.mjs';
@@ -33,7 +34,7 @@ export function mountWeeklyPlan(store,activeTrack,notify) {
   const kit = offlineKit();
   const readings = el('details','','reading-shelf');
   let revision = 0;
-  const current = () => store.value.plan.updatedAt ? store.value.plan : readPlan({main:activeTrack()});
+  const current = () => store.value.plan.updatedAt ? store.value.plan : readPlan(activeTrack()==='q1'?quarterDefaults:{main:activeTrack()});
   function refresh() {
     const plan = current();
     $('#plan-summary').textContent = focusAreas[plan.main]+' · '+plan.days.length+' × '+plan.minutes+' min · '+modes[plan.mode];
@@ -74,8 +75,8 @@ export function mountWeeklyPlan(store,activeTrack,notify) {
       start:start.value,days:toggles.flatMap((day,i) => day.checked ? [i] : [])});
     async function preview() {
       const request = ++revision;
-      for (const option of secondary.options) option.disabled = option.value === main.value;
-      if (secondary.value === main.value) secondary.value = '';
+      for (const option of secondary.options) option.disabled = overlap(main.value,option.value);
+      if (overlap(main.value,secondary.value)) secondary.value = '';
       const settings = values();
       submit.disabled = !settings.days.length || !form.checkValidity();
       timeline.replaceChildren();

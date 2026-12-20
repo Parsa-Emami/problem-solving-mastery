@@ -36,6 +36,12 @@ try {
   await page.getByRole('dialog',{name:'Reverse words'}).waitFor();
   await page.keyboard.press('Escape');
   for (const [hash,title] of [
+    ['#q1/course/architecture','Software Architecture'],
+    ['#q1/course/design','System Design'],
+    ['#q1/course/fullstack','Full Stack Software Engineer'],
+    ['#q1/day/1','Turn goals into constraints'],
+    ['#q1/day/2','Estimate peak demand'],
+    ['#q1/day/90','Full-stack hiring panel'],
     ['#node/session/1','Runtime, modules and npm'],
     ['#backend/day/1','Predict BFA-002'],
     ['#backend/day/90','Make the readiness decision'],
@@ -57,7 +63,7 @@ try {
   await page.locator('#study-plan > summary').click();
   await page.getByRole('button',{name:'Save weekly plan'}).waitFor();
   if (errors.length) throw Error(errors.join('\n'));
-  console.log('Verified all ten curricula, the networking lab, calibration, exercise deep links and planner at '+base.pathname);
+  console.log('Verified all eleven curriculum tabs, the networking lab, calibration, exercise deep links and planner at '+base.pathname);
 } finally {
   await browser.close();
 }

@@ -5,6 +5,18 @@ A training lab for independent problem solving, engineering judgment and technic
 [**Open Mastery Lab**](https://parsa-emami.github.io/problem-solving-mastery/) · [Practice library](https://parsa-emami.github.io/problem-solving-mastery/#practice) · [Roadmap](ROADMAP.md) · [Daily exercises](daily/) · [Progress and scoring](PROGRESS.md) · [Skill matrix](SKILL-MATRIX.md)
 
 
+## Q1 2027 engineering
+
+[Start day 1](https://parsa-emami.github.io/problem-solving-mastery/#q1/day/1) · [Open the calendar](https://parsa-emami.github.io/problem-solving-mastery/#q1/roadmap) · [Set up the project](labs/quarter/README.md) · [Review all 23 study areas](docs/catalog-audit.md)
+
+Follow one reservation through a design decision, a capacity model and a working product. The schedule rotates across three courses from 1 January through 31 March. Allow two hours every day, 180 hours in all, plus initial setup. Activate it in the [Q1 workspace](https://parsa-emami.github.io/problem-solving-mastery/#q1/workspace) to replace a saved weekly plan. Each course also works on its own and shares progress with the calendar.
+
+- [Software Architecture](https://parsa-emami.github.io/problem-solving-mastery/#q1/course/architecture) covers boundaries, decision records, transactions, event delivery and migration.
+- [System Design](https://parsa-emami.github.io/problem-solving-mastery/#q1/course/design) covers load, latency, storage, contention, queues, availability, recovery and cost.
+- [Full Stack Software Engineer](https://parsa-emami.github.io/problem-solving-mastery/#q1/course/fullstack) connects Laravel, SQL, React and TypeScript with accessible forms, browser tests and incident handling.
+
+Each course contains 30 English lessons. Complete one reasoning check and save evidence per lesson. Lessons 10, 20 and 30 in each course require prior work and an independent self-review of at least 80/100. Compare your defense with the follow-up case. Export the [private portfolio](https://parsa-emami.github.io/problem-solving-mastery/#q1/progress) and reproduce the results before using them in an interview.
+
 ## Engineering courses
 
 - [Backend 90](https://parsa-emami.github.io/problem-solving-mastery/#backend/workspace) covers a 90-day portfolio and interview plan. Start with [BFA-002](https://parsa-emami.github.io/problem-solving-mastery/#backend/day/1), reproduce a stale update on MySQL and PostgreSQL, then deliver a Laravel and React reservation with an isolated recovery drill. Independent reviews fall on days 30, 60 and 90.
@@ -14,7 +26,7 @@ A training lab for independent problem solving, engineering judgment and technic
 
 ## Plan your week
 
-The English curriculum spans ten tracks and a networking lab. Open **Weekly planner**, choose one or two areas, select study days and allocate 15–360 minutes per day. A rolling seven-day plan links directly to unfinished work. It alternates tracks, splits longer labs and flags timed assessments that need a longer sitting. The planner respects available benchmarks and Principal prerequisites. Recording an attempt does not automatically satisfy a gate.
+The English curriculum spans eleven tracks and a networking lab. Open **Weekly planner**, choose one or two areas, select study days and allocate 15–360 minutes per day. A rolling seven-day plan links directly to unfinished work. It alternates tracks, splits longer labs and flags timed assessments that need a longer sitting. The planner respects available benchmarks and Principal prerequisites. Recording an attempt does not automatically satisfy a gate.
 
 - **Local only** keeps the schedule focused on practice. Choose **Save for offline use** while connected on HTTPS or localhost. Wait for confirmation, then reopen the same address in the same browser. A browser may evict saved site data. Keep a JSON backup.
 - **Online** adds a reading list for the current week. Attempt the task before consulting references and arrange review with a consenting partner when useful.
