@@ -15,6 +15,20 @@ return new class extends Migration {
             $table->unique(['tenant', 'owner', 'operation']);
             $table->index(['tenant', 'owner', 'id']);
         });
+        Schema::create('reservation_outbox', function (Blueprint $table) {
+            $table->unsignedBigInteger('reservation_id')->primary();
+            $table->string('tenant', 16);
+            $table->string('owner', 16);
+            $table->boolean('delivered')->default(false);
+        });
+        Schema::create('local_receipts', function (Blueprint $table) {
+            $table->unsignedBigInteger('reservation_id')->primary();
+            $table->string('tenant', 16);
+            $table->unsignedInteger('units');
+        });
     }
-    public function down(): void { Schema::dropIfExists('reservations'); }
+    public function down(): void
+    {
+        foreach (['local_receipts', 'reservation_outbox', 'reservations'] as $name) Schema::dropIfExists($name);
+    }
 };

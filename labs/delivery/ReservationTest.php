@@ -26,6 +26,23 @@ class ReservationTest extends TestCase
         $this->assertDatabaseCount('reservations', 2);
     }
 
+    public function test_worker_rechecks_membership_and_survives_duplicate_delivery(): void
+    {
+        $body = ['units'=>2, 'operation'=>'b7405d3a-49cf-4c32-b356-b6bfc5568861'];
+        $this->withSession(['member'=>'a']);
+        $id = $this->postJson('/reservations', $body)->assertCreated()->json('id');
+        $this->postJson('/reservations', $body)->assertOk();
+        $this->assertDatabaseCount('reservation_outbox', 1);
+        $worker = new \App\Actions\DeliverReservation();
+        $allow = fn($tenant, $owner) => $tenant === 'red' && $owner === '7';
+        $this->assertSame('denied', $worker->handle($id, 'blue', fn() => true));
+        $this->assertSame('denied', $worker->handle($id, 'red', fn() => false));
+        $this->assertDatabaseCount('local_receipts', 0);
+        $this->assertSame('delivered', $worker->handle($id, 'red', $allow));
+        $this->assertSame('replayed', $worker->handle($id, 'red', $allow));
+        $this->assertDatabaseCount('local_receipts', 1);
+    }
+
     public function test_input_fails_before_mutation(): void
     {
         $this->withSession(['member'=>'a']);

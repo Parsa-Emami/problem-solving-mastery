@@ -1,3 +1,4 @@
+import { readEngineering,readRoles } from './engineering-state.mjs';
 import { readField } from './field-state.mjs';
 import { readCases } from './case-state.mjs';
 import { readPlan } from './plan-state.mjs';
@@ -24,7 +25,7 @@ const minMax = (value,max) => Math.max(0,Math.min(max,Math.trunc(Number(value) |
 const rubricValues = values => rubric.map(([,max],index) => minMax(values?.[index],max));
 const helpIndex = value => Math.max(0,helpOptions.indexOf(value));
 
-export const emptyState = () => Object.fromEntries([['version',2], ['field',{}], ['caseDecisions',{}], ['plan',readPlan()], ...groups.map(group => [group,{}]), ['principal',emptyPrincipal()], ['calibration',{}], ['interview',emptyInterview()], ['devops',emptyDevops()], ['specializations',emptySpecializations()]]);
+export const emptyState = () => Object.fromEntries([['version',2], ['engineering',{}], ['roles',{}], ['field',{}], ['caseDecisions',{}], ['plan',readPlan()], ...groups.map(group => [group,{}]), ['principal',emptyPrincipal()], ['calibration',{}], ['interview',emptyInterview()], ['devops',emptyDevops()], ['specializations',emptySpecializations()]]);
 
 export function getExercise(id) {
   if (exercises.has(id)) return exercises.get(id);
@@ -60,6 +61,8 @@ export function readState(raw) {
     state.calibration = readCalibration(raw.calibration);
     state.interview = readInterview(raw.interview);
     state.caseDecisions = readCases(raw.caseDecisions);
+    state.engineering = readEngineering(raw.engineering);
+    state.roles = readRoles(raw.roles);
     state.field = readField(raw.field);
     state.plan = readPlan(raw.plan);
     state.devops = readDevops(raw.devops);
@@ -122,6 +125,8 @@ export function mergeState(current, backup) {
   result.calibration = mergeCalibration(current.calibration,backup.calibration);
   result.interview = mergeInterview(current.interview,backup.interview);
   result.caseDecisions = readCases(current.caseDecisions,backup.caseDecisions);
+  result.engineering = readEngineering(current.engineering,backup.engineering);
+  result.roles = readRoles(current.roles,backup.roles);
   result.field = readField(current.field,backup.field);
   result.plan = latest(readPlan(current.plan),readPlan(backup.plan));
   result.devops = mergeDevops(current.devops,backup.devops);

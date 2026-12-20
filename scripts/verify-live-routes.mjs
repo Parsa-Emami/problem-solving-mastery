@@ -36,6 +36,9 @@ try {
   await page.getByRole('dialog',{name:'Reverse words'}).waitFor();
   await page.keyboard.press('Escape');
   for (const [hash,title] of [
+    ['#node/session/1','Runtime, modules and npm'],
+    ['#backend/day/1','Predict BFA-002'],
+    ['#backend/day/90','Make the readiness decision'],
     ['#security/course/appsec/1','Trace trust boundaries'],
     ['#security/course/agents/8','Evaluate before release'],
     ['#social/week/01','Permission, trust and human factors'],
@@ -54,7 +57,7 @@ try {
   await page.locator('#study-plan > summary').click();
   await page.getByRole('button',{name:'Save weekly plan'}).waitFor();
   if (errors.length) throw Error(errors.join('\n'));
-  console.log('Verified all eight curricula, the networking lab, calibration, exercise deep links and planner at '+base.pathname);
+  console.log('Verified all ten curricula, the networking lab, calibration, exercise deep links and planner at '+base.pathname);
 } finally {
   await browser.close();
 }

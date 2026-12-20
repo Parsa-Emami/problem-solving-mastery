@@ -590,3 +590,26 @@ dialog::backdrop { background:#08080cbd; backdrop-filter:blur(6px) }
   .order-metrics strong { font-size:1.15rem }
   .order-code { font-size:.81rem }
 }
+
+/* Two rows at full width keep every curriculum label legible. */
+:root[data-curriculum="node"] { --accent:#a4e786; --hero-hue:205deg }
+:root[data-curriculum="backend"] { --accent:#94dbff; --hero-hue:-45deg }
+.curriculum-tabs button[data-curriculum="node"] { --tab-color:#a4e786 }
+.curriculum-tabs button[data-curriculum="backend"] { --tab-color:#94dbff }
+@media (min-width:681px) { .curriculum-tabs { grid-template-columns:repeat(5,minmax(0,1fr)) } }
+.eng-phases { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr)); gap:1rem; align-items:start }
+.eng-phases .progress-card { min-width:0; padding:1.1rem }
+.eng-list,.eng-form,.eng-form label,.eng-grid label { display:grid; min-width:0; gap:.55rem }
+.eng-list a { display:grid; grid-template-columns:2rem 1fr 1.35rem; align-items:center; min-height:52px; padding:.55rem; border-radius:.75rem; background:var(--field); border:1px solid var(--line); font-size:.92rem; line-height:1.4; overflow-wrap:anywhere }
+.eng-list a span { color:var(--accent-text); font-variant-numeric:tabular-nums }
+.eng-list a:hover,.eng-list a[aria-current] { background:var(--accent-surface); border-color:var(--accent) }
+.eng-list a[data-complete=true] span { color:var(--mint) }
+.eng-grid,.eng-trace { display:grid; gap:.85rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); margin-block:1rem }
+.eng-form label,.eng-grid label { color:var(--text); font-weight:650 }
+.eng-form input,.eng-form select,.eng-form textarea,.eng-grid input,.eng-grid select { min-height:46px; min-width:0; width:100%; font-size:1rem }
+.eng-trace div { background:var(--accent-glow); border-inline-start:3px solid var(--accent); padding:.75rem }
+.eng-trace div:first-child { border-color:var(--yellow) }
+.eng-trace strong { display:block; font-variant-numeric:tabular-nums; font-size:1.2rem }
+.eng-quiz input[type=radio] { width:1.3rem; height:1.3rem; flex:none; min-height:0; margin:0; accent-color:var(--accent) }
+.eng-quiz { min-width:0 }
+.eng-quiz legend { max-width:100% }

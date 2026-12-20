@@ -1,3 +1,4 @@
+import { engineeringTrack } from './engineering-state.mjs';
 import { interviewExerciseRefs,principalExerciseRefs } from './data/curriculum-refs.mjs';
 import { validDevopsDay } from './devops-state.mjs';
 import { isSpecialization } from './specialization-state.mjs';
@@ -8,14 +9,15 @@ export function resolveCurriculumRoute(hash,previousView) {
   const {route,track} = curriculumRoute(hash);
   const id = route.startsWith('exercise/') ? route.slice(9) : '';
   let exerciseTrack;
-  if (id && (track === securityTrack || isSpecialization(track))) exerciseTrack = undefined;
+  if (id && (engineeringTrack(track) || track === securityTrack || isSpecialization(track))) exerciseTrack = undefined;
   else if (id && track === devopsTrack) {
     if (validDevopsDay(id)) exerciseTrack = devopsTrack;
   } else if (id && track === interviewTrack) {
     if (interviewExerciseRefs.has(id)) exerciseTrack = interviewTrack;
   } else if (id && principalExerciseRefs.has(id)) exerciseTrack = principalTrack;
   else if (id && getExercise(id)) exerciseTrack = masteryTrack;
-  const view = track === securityTrack && route.startsWith('course/') ? 'practice'
+  const view = engineeringTrack(track) && /^(session|day)\//.test(route) ? 'practice'
+    : track === securityTrack && route.startsWith('course/') ? 'practice'
     : isSpecialization(track) && route.startsWith('week/') ? 'practice'
     : track === devopsTrack && (route === 'network' || route.startsWith('network/')) ? 'roadmap'
     : route === 'calibration' || route.startsWith('exercise/') ? 'practice' : route === 'reviews' ? 'progress'
@@ -30,7 +32,13 @@ export function createCurriculumRuntime(store,workbench,notify) {
     const [{createSpecializationViews},{default:course}] = await Promise.all([import('./specialization-views.mjs'),load()]);
     return createSpecializationViews(track,course,store,workbench,notify);
   };
+  const engineering = track => async () => {
+    const { createEngineeringViews } = await import('./engineering-views.mjs');
+    return createEngineeringViews(track,store);
+  };
   const loaders = {
+    node:engineering('node'),
+    backend:engineering('backend'),
     [securityTrack]:async () => {
       const {createSecurityViews} = await import('./security-views.mjs');
       return createSecurityViews(store,notify);

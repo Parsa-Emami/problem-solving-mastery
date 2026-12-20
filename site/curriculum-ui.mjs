@@ -9,7 +9,7 @@ export const reverseTrack = 'reverse-90';
 export const socialTrack = 'social-90';
 export const interviewTrack = 'interview-90';
 export const views = ['workspace','practice','roadmap','progress'];
-const paths = {[securityTrack]:'security',[masteryTrack]:'mastery',[principalTrack]:'principal',[devopsTrack]:'devops',[interviewTrack]:'interview',[redReadinessTrack]:'red-readiness',[reverseTrack]:'reverse',[socialTrack]:'social'};
+const paths = {node:'node',backend:'backend',[securityTrack]:'security',[masteryTrack]:'mastery',[principalTrack]:'principal',[devopsTrack]:'devops',[interviewTrack]:'interview',[redReadinessTrack]:'red-readiness',[reverseTrack]:'reverse',[socialTrack]:'social'};
 const tracks = Object.fromEntries(Object.entries(paths).map(([id,path]) => [path,id]));
 const workspaceDate = new Intl.DateTimeFormat('en',{dateStyle:'medium',timeZone:'UTC'});
 
@@ -32,7 +32,7 @@ export function mountCurriculumTabs(activate) {
   list.addEventListener('keydown',event => {
     const index = tabs.indexOf(event.target);
     if (index < 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    const columns = matchMedia('(max-width:680px)').matches ? 2 : matchMedia('(max-width:960px)').matches ? 4 : tabs.length;
+    const columns = matchMedia('(max-width:680px)').matches ? 2 : 5;
     const move = {
       ArrowLeft:(index+tabs.length-1)%tabs.length,
       ArrowUp:index >= columns ? index-columns : index+Math.floor((tabs.length-1-index)/columns)*columns,

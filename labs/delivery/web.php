@@ -36,7 +36,11 @@ Route::post('/reservations', function (Request $request) use ($labScope) {
     }
     $key = $scope + ['operation'=>strtolower($input['operation'])];
     try {
-        $id = DB::transaction(fn() => DB::table('reservations')->insertGetId($key + ['units'=>$input['units']]));
+        $id = DB::transaction(function () use ($scope, $key, $input) {
+            $reservation = DB::table('reservations')->insertGetId($key + ['units'=>$input['units']]);
+            DB::table('reservation_outbox')->insert($scope + ['reservation_id'=>$reservation]);
+            return $reservation;
+        });
         return response()->json(['id'=>$id,'units'=>$input['units']],201);
     } catch (UniqueConstraintViolationException $error) {
         // The failed transaction has ended before we read the winner.

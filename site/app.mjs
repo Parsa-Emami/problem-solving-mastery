@@ -5,6 +5,7 @@ import { levels,phases,protocol,session } from './data/curriculum.mjs';
 import { days,supplemental } from './data/practice.mjs';
 import { localDate,releaseFor } from './data/calendar.mjs';
 import { $,button,choice,el,link } from './dom.mjs';
+import { engineeringTrack } from './engineering-state.mjs';
 import { isSpecialization } from './specialization-state.mjs';
 import { createProgressStore } from './browser-store.mjs';
 import { dueReviews,exerciseStatus,getExercise,metrics,nextExercise,rank,score,gateStatus } from './model.mjs';
@@ -72,7 +73,7 @@ const refreshPlan = mountWeeklyPlan(store,planArea,notify);
 const curriculumTabs = mountCurriculumTabs(track => {
   if (track === activeTrack() && (track !== principalTrack || store.value.principal.settings.start)) return;
   location.hash = trackHref(track,view);
-  if (track !== interviewTrack && track !== devopsTrack && track !== securityTrack && !isSpecialization(track)) {
+  if (!engineeringTrack(track) && track !== interviewTrack && track !== devopsTrack && track !== securityTrack && !isSpecialization(track)) {
     store.commit(state => {
       const current = state.principal.settings;
       state.principal.settings = {...current,track,start:current.start || (track === principalTrack ? localDate() : ''),updatedAt:Date.now()};
@@ -91,7 +92,8 @@ async function showRoute() {
   for (const name of views) $('#'+name).hidden = name !== view;
 
   if (!target.exerciseTrack && dialog.open) workbench.dismiss();
-  const detail = (isSpecialization(target.track) && target.route.startsWith('week/'))
+  const detail = (engineeringTrack(target.track) && /^(session|day)\//.test(target.route))
+    || (isSpecialization(target.track) && target.route.startsWith('week/'))
     || (target.track === securityTrack && target.route.startsWith('course/'))
     || (target.track === devopsTrack && /^network(?:\/|$)/.test(target.route));
   if ((changed || detail) && target.route !== 'main') {
@@ -126,7 +128,7 @@ function render() {
   const principal = track === principalTrack;
   const interviewMode = track === interviewTrack;
   const devops = track === devopsTrack;
-  const specialization = track === securityTrack || isSpecialization(track);
+  const specialization = engineeringTrack(track) || track === securityTrack || isSpecialization(track);
   curriculumTabs.select(track);
   refreshPlan();
   for (const name of views) {
@@ -167,7 +169,7 @@ function render() {
   if (!specialization) calibration.draw(view,state.calibration,today,principal);
   if (curriculum) {
     const target = specialization ? specializationPanel : devops ? devopsPanel : interviewMode ? interviewPanel : principalPanel;
-    const progress = track === securityTrack ? state.field : specialization ? state.specializations[track]
+    const progress = engineeringTrack(track) ? state.engineering : track === securityTrack ? state.field : specialization ? state.specializations[track]
       : devops ? state.devops : interviewMode ? state.interview : state.principal;
     curriculum.draw(view,target,progress,today,{route});
   } else {

@@ -5,9 +5,16 @@ A training lab for independent problem solving, engineering judgment and technic
 [**Open Mastery Lab**](https://parsa-emami.github.io/problem-solving-mastery/) · [Practice library](https://parsa-emami.github.io/problem-solving-mastery/#practice) · [Roadmap](ROADMAP.md) · [Daily exercises](daily/) · [Progress and scoring](PROGRESS.md) · [Skill matrix](SKILL-MATRIX.md)
 
 
+## Engineering courses
+
+- [Backend 90](https://parsa-emami.github.io/problem-solving-mastery/#backend/workspace) covers a 90-day portfolio and interview plan. Start with [BFA-002](https://parsa-emami.github.io/problem-solving-mastery/#backend/day/1), reproduce a stale update on MySQL and PostgreSQL, then deliver a Laravel and React reservation with an isolated recovery drill. Independent reviews fall on days 30, 60 and 90.
+- [Node.js Crash Course](https://parsa-emami.github.io/problem-solving-mastery/#node/workspace) offers 12 TypeScript implementations over 18 hours. Start with [session 1](https://parsa-emami.github.io/problem-solving-mastery/#node/session/1). The Node 24 exercises run with no package install. The optional compiler and the full delivery rehearsal have additional dependencies.
+
+[Setup, sample outputs and limits](labs/engineering/README.md) · [Delivery CI](https://github.com/Parsa-Emami/problem-solving-mastery/actions/workflows/engineering-labs.yml)
+
 ## Plan your week
 
-The English curriculum spans eight tracks and a networking lab. Open **Weekly planner**, choose one or two areas, select study days and allocate 15–360 minutes per day. A rolling seven-day plan links directly to unfinished work. It alternates tracks, splits longer labs and flags timed assessments that need a longer sitting. The planner respects available benchmarks and Principal prerequisites. Recording an attempt does not automatically satisfy a gate.
+The English curriculum spans ten tracks and a networking lab. Open **Weekly planner**, choose one or two areas, select study days and allocate 15–360 minutes per day. A rolling seven-day plan links directly to unfinished work. It alternates tracks, splits longer labs and flags timed assessments that need a longer sitting. The planner respects available benchmarks and Principal prerequisites. Recording an attempt does not automatically satisfy a gate.
 
 - **Local only** keeps the schedule focused on practice. Choose **Save for offline use** while connected on HTTPS or localhost. Wait for confirmation, then reopen the same address in the same browser. A browser may evict saved site data. Keep a JSON backup.
 - **Online** adds a reading list for the current week. Attempt the task before consulting references and arrange review with a consenting partner when useful.

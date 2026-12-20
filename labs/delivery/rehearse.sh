@@ -27,6 +27,8 @@ cd "$work/app"
 cp .env.example .env
 cp "$lab/migration.php" database/migrations/2026_01_01_000100_create_reservations.php
 cp "$lab/ReservationTest.php" tests/Feature/
+mkdir -p app/Actions
+cp "$lab/DeliverReservation.php" app/Actions/
 cp "$lab/web.php" routes/web.php
 cp "$lab/reserve.blade.php" resources/views/
 cp "$ui/build/app.js" public/

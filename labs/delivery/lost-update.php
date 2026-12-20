@@ -36,4 +36,23 @@ foreach (['mysql' => 33941, 'pgsql' => 54941] as $driver => $port) {
     } finally {
         $a->exec("DROP TABLE $table");
     }
+
+    // A private connection owns the temporary teaching table until disconnect.
+    $script = file_get_contents(__DIR__.'/practice.sql');
+    foreach (explode(';', $script) as $statement) {
+        $sql = trim($statement);
+        if ($sql === '') continue;
+        if (!str_starts_with($sql, 'SELECT') && !str_starts_with($sql, 'EXPLAIN')) {
+            $a->exec($sql);
+            continue;
+        }
+        $rows = $a->query($sql)->fetchAll(PDO::FETCH_ASSOC);
+        if (str_starts_with($sql, 'SELECT id,') && array_map('intval', array_column($rows,'id')) !== [107,127,147]) {
+            throw new RuntimeException('Cursor regression');
+        }
+        if (str_starts_with($sql, 'SELECT tenant,') && (count($rows) !== 24 || (int)$rows[0]['id'] !== 799)) {
+            throw new RuntimeException('Partition regression');
+        }
+        echo json_encode([$driver, $rows], JSON_THROW_ON_ERROR)."\n";
+    }
 }
