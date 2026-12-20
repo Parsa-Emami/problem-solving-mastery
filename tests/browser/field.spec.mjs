@@ -1,0 +1,86 @@
+import { test,expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import { readFile } from 'node:fs/promises';
+
+async function accessible(page) {
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  const results = await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
+  expect(results.violations.map(v => [v.id,v.nodes.map(n => n.target)])).toEqual([]);
+}
+
+test('security catalog, phone decisions, draft, completion, backup and planner',async ({page}) => {
+  await page.setViewportSize({width:320,height:750});
+  await page.goto('/#security/workspace');
+  await expect(page.locator('.course-card:visible')).toHaveCount(10);
+  await accessible(page);
+  await page.getByLabel('Find a course or skill').fill('OAuth');
+  await expect(page.locator('.course-card:visible')).toHaveCount(1);
+  await page.locator('.course-card:visible').click();
+  await expect(page.locator('#specialization-practice .exercise-row')).toHaveCount(8);
+  await page.getByRole('link',{name:'Continue with week 1'}).click();
+  await page.getByRole('button',{name:'Record week'}).click();
+  await expect(page.locator('#security-notes')).toContainText('Solve the selection');
+  await page.getByLabel('Approve team membership').check();
+  await page.getByRole('button',{name:'Check selection'}).click();
+  await expect(page.locator('.check-response')).toContainText('Review your selection');
+  await page.getByLabel('My evidence').fill('Model L4. Authentication passed. Role changes still need an owner.');
+  await page.getByRole('button',{name:'Save draft'}).click();
+  await expect(page.locator('#security-notes')).toContainText('Draft saved');
+  await page.reload();
+  await expect(page.getByLabel('My evidence')).toHaveValue(/Model L4/);
+  await page.getByLabel('Verify bound passkey assertion').check();
+  await page.getByLabel('Validate existing authenticator code').check();
+  await page.getByRole('button',{name:'Check selection'}).click();
+  await expect(page.locator('.field-check')).toContainText('First try missed · Solved');
+  await accessible(page);
+  await page.getByRole('button',{name:'Record week'}).click();
+  await expect(page.locator('#security-notes')).toContainText('Evidence recorded');
+  await page.locator('#study-plan > summary').click();
+  await expect(page.getByLabel('Primary track')).toHaveValue('identity');
+  await expect(page.locator('.plan-block').first()).toHaveAttribute('href','#security/course/identity/2');
+  await page.locator('#study-plan > summary').click();
+  await page.goto('/#security/progress');
+  await expect(page.locator('#specialization-progress')).toContainText('0 correct on the first try out of 1');
+  const download = page.waitForEvent('download');
+  await page.getByRole('button',{name:'Export progress'}).click();
+  const backup = await readFile(await (await download).path());
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await page.locator('#import-file').setInputFiles({name:'export.json',mimeType:'application/json',buffer:backup});
+  await expect(page.getByRole('dialog')).toContainText('Security and DevOps field checks · 1 new');
+  await page.getByRole('button',{name:'Merge backup'}).click();
+  await expect(page.locator('#specialization-progress')).toContainText('Identity, Passkeys & OAuth · 1/8');
+  await page.goto('/#security/course/bad/12');
+  await expect(page.locator('#specialization-practice')).toContainText('Unknown course');
+});
+
+test('offline phone loads unseen courses, simulates inputs and keeps checks independent of lab evidence',async ({page,context}) => {
+  await page.setViewportSize({width:360,height:780});
+  await page.goto('/#mastery/workspace');
+  await page.locator('#study-plan > summary').click();
+  await page.getByRole('button',{name:'Save for offline use'}).click();
+  await expect(page.locator('.offline-kit [role=status]')).toContainText('Offline copy ready',{timeout:20000});
+  await context.setOffline(true);
+  await page.reload();
+  await page.goto('/#security/course/agents/7');
+  await page.getByText('Try new inputs · Reserve a tool budget').click();
+  await page.getByLabel(/Reserved credits/).fill('6');
+  await expect(page.locator('.simulator .callout:visible')).toContainText('Outside rule');
+  await page.goto('/#devops/exercise/DEVOPS-49');
+  const dialog = page.getByRole('dialog');
+  await dialog.getByText('Try new inputs · Error budget').click();
+  await dialog.getByLabel(/Bad events/).fill('10');
+  await expect(dialog.locator('.simulator .callout')).toContainText('Remaining · 0');
+  await dialog.getByRole('button',{name:'Reset inputs'}).click();
+  await expect(dialog.locator('.simulator .callout')).toContainText('Remaining · -3');
+  await dialog.getByLabel('Allowed 10').check();
+  await dialog.getByLabel('Over by 3').check();
+  await dialog.getByRole('button',{name:'Check selection'}).click();
+  await expect(dialog.locator('.check-response')).toContainText('Correct selection');
+  expect(await dialog.evaluate(d => d.scrollWidth <= d.clientWidth)).toBe(true);
+  await accessible(page);
+  await page.keyboard.press('Escape');
+  await page.goto('/#devops/progress');
+  await expect(page.locator('#devops-progress')).toContainText('Phone cases attempted · 1');
+  await expect(page.locator('#devops-progress')).toContainText('0 / 60 days');
+});

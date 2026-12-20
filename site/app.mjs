@@ -12,7 +12,7 @@ import { mountMotion,mountShader } from './shader.mjs';
 import { createWorkbench } from './workbench.mjs';
 import { mountProgressBackup } from './progress-backup.mjs';
 import { createCurriculumRuntime,resolveCurriculumRoute } from './curriculum-router.mjs';
-import { curriculumRoute,devopsTrack,drawWorkspaceFrame,exerciseRow,interviewTrack,masteryTrack,mountCurriculumTabs,principalTrack,trackHref,views } from './curriculum-ui.mjs';
+import { securityTrack,curriculumRoute,devopsTrack,drawWorkspaceFrame,exerciseRow,interviewTrack,masteryTrack,mountCurriculumTabs,principalTrack,trackHref,views } from './curriculum-ui.mjs';
 
 const dialog = $('#dialog');
 const repository = $('[data-repository]').href;
@@ -63,11 +63,16 @@ const runtime = createCurriculumRuntime(store,workbench,notify);
 const calibration = createCalibrationView(store,workbench);
 const activeTrack = () => trackOverride ?? store.value.principal.settings.track;
 
-const refreshPlan = mountWeeklyPlan(store,activeTrack,notify);
+function planArea() {
+  if (activeTrack() !== securityTrack) return activeTrack();
+  const [,key] = /^#security\/course\/([a-z]+)/.exec(location.hash) ?? [];
+  return key || 'appsec';
+}
+const refreshPlan = mountWeeklyPlan(store,planArea,notify);
 const curriculumTabs = mountCurriculumTabs(track => {
   if (track === activeTrack() && (track !== principalTrack || store.value.principal.settings.start)) return;
   location.hash = trackHref(track,view);
-  if (track !== interviewTrack && track !== devopsTrack && !isSpecialization(track)) {
+  if (track !== interviewTrack && track !== devopsTrack && track !== securityTrack && !isSpecialization(track)) {
     store.commit(state => {
       const current = state.principal.settings;
       state.principal.settings = {...current,track,start:current.start || (track === principalTrack ? localDate() : ''),updatedAt:Date.now()};
@@ -86,7 +91,10 @@ async function showRoute() {
   for (const name of views) $('#'+name).hidden = name !== view;
 
   if (!target.exerciseTrack && dialog.open) workbench.dismiss();
-  if ((changed || (isSpecialization(target.track) && /^week\//.test(target.route)) || (target.track === devopsTrack && /^network(?:\/|$)/.test(target.route))) && target.route !== 'main') {
+  const detail = (isSpecialization(target.track) && target.route.startsWith('week/'))
+    || (target.track === securityTrack && target.route.startsWith('course/'))
+    || (target.track === devopsTrack && /^network(?:\/|$)/.test(target.route));
+  if ((changed || detail) && target.route !== 'main') {
     if (!curriculumTabs.hasFocus()) $('#main').focus({preventScroll:true});
     window.scrollTo({top:0,behavior:'instant'});
   }
@@ -118,7 +126,7 @@ function render() {
   const principal = track === principalTrack;
   const interviewMode = track === interviewTrack;
   const devops = track === devopsTrack;
-  const specialization = isSpecialization(track);
+  const specialization = track === securityTrack || isSpecialization(track);
   curriculumTabs.select(track);
   refreshPlan();
   for (const name of views) {
@@ -159,7 +167,9 @@ function render() {
   if (!specialization) calibration.draw(view,state.calibration,today,principal);
   if (curriculum) {
     const target = specialization ? specializationPanel : devops ? devopsPanel : interviewMode ? interviewPanel : principalPanel;
-    curriculum.draw(view,target,specialization ? state.specializations[track] : devops ? state.devops : interviewMode ? state.interview : state.principal,today,{route});
+    const progress = track === securityTrack ? state.field : specialization ? state.specializations[track]
+      : devops ? state.devops : interviewMode ? state.interview : state.principal;
+    curriculum.draw(view,target,progress,today,{route});
   } else {
     if (view === 'workspace') drawDashboard(state,metrics(state,today));
     if (view === 'practice') drawLibrary(state);

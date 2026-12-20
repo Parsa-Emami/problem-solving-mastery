@@ -437,7 +437,7 @@ dialog::backdrop { background:#08080cbd; backdrop-filter:blur(6px) }
 :root[data-curriculum="social-90"] { --accent:#72e0f4; --hero-hue:-84deg }
 .curriculum-tabs button[data-curriculum="social-90"] { --tab-color:#72e0f4 }
 .track-controls { margin-bottom:.65rem }
-.curriculum-tabs { grid-template-columns:repeat(7,minmax(0,1fr)); width:100% }
+.curriculum-tabs { grid-template-columns:repeat(8,minmax(0,1fr)); width:100% }
 .curriculum-tabs button { padding:.6rem .32rem; overflow-wrap:anywhere }
 .curriculum-pace,.track-controls label { margin:0 0 0 auto }
 .curriculum-pace strong { min-height:32px; padding:.18rem .6rem }
@@ -461,11 +461,10 @@ dialog::backdrop { background:#08080cbd; backdrop-filter:blur(6px) }
 .devops-evidence input { min-height:44px; border:1px solid var(--strong-line); border-radius:8px; background:var(--field); padding:.55rem; color:var(--text) }
 @media (max-width:960px) {
   .curriculum-tabs { grid-template-columns:repeat(4,minmax(0,1fr)) }
-  .curriculum-tabs button:last-child { grid-column:span 2 }
 }
 @media (max-width:680px) {
   .curriculum-tabs { grid-template-columns:repeat(2,minmax(0,1fr)) }
-  .curriculum-tabs button { min-height:42px }
+  .curriculum-tabs button { min-height:44px }
   .stage-grid,.case-options { grid-template-columns:1fr; gap:.6rem }
   .stage-tile { padding:.95rem }
 }
@@ -522,9 +521,40 @@ dialog::backdrop { background:#08080cbd; backdrop-filter:blur(6px) }
 .reading-shelf summary { color:var(--accent-text); justify-content:space-between }
 .reading-shelf summary::before { display:none }
 @media (min-width:1100px) {
-  .curriculum-tabs { grid-template-columns:1fr .88fr .86fr 1.22fr 1.37fr 1.2fr .9fr }
+  .curriculum-tabs { grid-template-columns:1fr .88fr .86fr 1fr 1.22fr 1.37fr 1.2fr .9fr }
 }
 .case-controls { display:flex; flex-wrap:wrap; gap:1rem; align-items:center; margin-top:1.25rem }
 .case-controls label { display:grid; font-size:.85rem; font-weight:650; gap:.3rem }
 .case-controls p { flex:1 1 18rem; font-size:.9rem }
 .case-revisit { display:block; margin:.45rem 0 }
+
+:root[data-curriculum="security"] { --accent:var(--peach); --hero-hue:135deg }
+.curriculum-tabs button[data-curriculum="security"] { --tab-color:var(--peach) }
+.security-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr)); gap:1rem }
+.course-card { display:grid; gap:.7rem; padding:1.4rem; grid-template-rows:auto auto 1fr auto auto; background:linear-gradient(125deg,var(--accent-surface),var(--panel) 65%) }
+.course-card .mono { font-size:.8rem; color:var(--accent-text) }
+.course-card h2 { font-size:1.45rem; line-height:1.25 }
+.course-card h2::after { content:' ↗'; color:var(--accent) }
+.course-card:hover { border-color:var(--accent) }
+.field-check { display:grid; min-inline-size:0; margin:.8rem 0; padding:.9rem; border:1px solid var(--accent-line); border-radius:12px; gap:.6rem; background:var(--accent-glow); overflow-wrap:anywhere }
+.field-check legend { padding:0 .5rem; font-weight:750; color:var(--accent-text) }
+.field-check label { display:flex; align-items:center; gap:.8rem; min-height:48px; padding:.65rem; background:var(--field); border-radius:.6rem; border:1px solid var(--strong-line); cursor:pointer }
+.field-check label:has(:checked) { background:var(--accent-surface); border-color:var(--accent) }
+.field-check input[type=checkbox] { width:1.2rem; height:1.2rem; flex:none; min-height:0; margin:0; accent-color:var(--accent) }
+.field-check .button { justify-self:start; min-height:44px }
+.field-check .muted { font-size:.87rem }
+.check-response:not(:empty) { padding:.8rem; background:var(--field); border-radius:8px; border-inline-start:3px solid var(--yellow) }
+.check-response[data-correct=true] { border-color:var(--mint) }
+#security-notes label { display:grid; gap:.45rem; margin-block:.8rem }
+#security-notes textarea { resize:vertical; min-height:8rem }
+.devops-evidence,.devops-evidence > * { min-width:0; overflow-wrap:anywhere }
+.devops-evidence pre,.lab-command { font: .91rem/1.65 var(--mono); padding:.85rem; background:var(--field); border-radius:.6rem; white-space:pre-wrap; overflow-wrap:anywhere; direction:ltr; text-align:left; user-select:all }
+@media (max-width:680px) {
+  .devops-flow :is(input,textarea,select), .devops-evidence textarea,.plan-selectors :is(input,select) { font-size:1rem }
+  .devops-flow .button,.devops-evidence .button { white-space:normal; min-height:44px; height:auto; text-align:center }
+  .course-card { padding:1rem }
+  .field-check { padding:.7rem }
+}
+.simulator .devops-controls { margin-block:.85rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr)) }
+.simulator .devops-controls input { min-width:0; width:100%; min-height:44px; font-size:1rem }
+.simulator .callout { font-weight:700; font-variant-numeric:tabular-nums }

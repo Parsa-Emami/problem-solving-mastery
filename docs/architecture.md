@@ -29,3 +29,9 @@ Release files use calendar dates as identities and are never overwritten by the 
 Update the curriculum source and run `npm test`, `npm run test:browser` and `python3 -m unittest discover -s tests -p 'test_*.py'`. Keep existing curriculum IDs stable so browser backups remain valid. Add independent automated checks when adding executable solutions. Use synthetic input for writeups, benchmarks or local simulations.
 
 The runtime is served with a same-origin Content Security Policy. The variable Manrope and Space Grotesk fonts are self-hosted. Their licenses are included alongside the font files.
+
+## Security and DevOps exercises
+
+The Security tab reuses the curriculum panel and loads its catalog when requested. A small course index in `site/field-state.mjs` validates course IDs before the content loads. `site/data/field/` has its own 48,000-byte compressed content budget. The same source data feeds the planner, lesson views, workbook and local calculator. The build includes the starter and its tests through the archive allowlist.
+
+The additive version 2 field stores a bounded answer history per known case. Each distinct selection keeps its earliest timestamp. A retry preserves the first selection, and the latest evidence note wins independently on backup merge. Never reorder rows or reuse an ID for an incompatible question without migrating masks. A correct selection plus a completed note of at least 30 characters marks a security week recorded. DevOps case checks are separate from day and gate evidence. Notes and scores are self-reported.

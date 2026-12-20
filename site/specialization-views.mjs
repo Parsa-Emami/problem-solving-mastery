@@ -3,6 +3,11 @@ import { button,el,field,link } from './dom.mjs';
 import { drawWorkspaceFrame,exerciseRow,pageHeading,panelCard,trackHref } from './curriculum-ui.mjs';
 import { validSpecializationWeek } from './specialization-state.mjs';
 
+const extensions = {
+  'social-90':['Account recovery','identity/7','Rehearse a lost phone and an unavailable backup device. Keep an accessible verification route and document how to dispute an unexpected binding.'],
+  'red-readiness-90':['Detection quality','detection/5','Recalculate precision and recall on held-out labels. Compare missed events with the cost of a false alarm.'],
+  'reverse-90':['Build provenance','supply/4','Attach source, compiler revision, flags and output identity to your own toy build. Identify which observations a provenance statement can support.'],
+};
 const format = new Intl.NumberFormat('en');
 const idFor = index => String(index+1).padStart(2,'0');
 const sourceRoot = 'https://github.com/Parsa-Emami/problem-solving-mastery';
@@ -116,6 +121,9 @@ export function createSpecializationViews(track,course,store,workbench,notify) {
           stage.append(el('span','Weeks '+(i*4+1)+'–'+(i*4+4),'mono'),el('strong',name),el('span',count+' of 4 recorded'));
           stages.append(stage);
         });
+        const [name,path,task] = extensions[track];
+        target.append(panelCard('2027 practice · '+name,el('p',task),
+          link('Open related case','#security/course/'+path,'button secondary')));
         target.prepend(stages);
         return;
       }

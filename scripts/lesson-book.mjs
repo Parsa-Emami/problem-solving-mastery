@@ -1,3 +1,6 @@
+import { courses,reviewed } from '../site/data/field/security.mjs';
+import { drills } from '../site/data/field/operations.mjs';
+import { selectedRows } from '../site/field-check.mjs';
 import { baseline } from '../site/data/baseline.mjs';
 import { days } from '../site/data/practice.mjs';
 import { devopsDays,devopsPhases } from '../site/data/devops/index.mjs';
@@ -36,10 +39,27 @@ export function lessonBook() {
     lines.push('### '+item.id+' · '+item.title,item.prompt);
     guide(guideFor('interview',item));
   }
-  lines.push('## DevOps 60');
+  function check(item) {
+    lines.push(item.question,...item.rows.map(text => '- [ ] '+text),
+      '<details><summary>Compare your selection</summary>',selectedRows(item,item.mask),item.why,'</details>');
+  }
+  lines.push('## DevOps 60','Start in labs/platform/README.md. Tool examples assume an isolated lab.');
   for (const phase of devopsPhases) {
     lines.push('### '+phase.title,phase.outcome,phase.gate,...phase.docs.map(d => cite([d.title,d.url])));
-    for (const d of devopsDays.filter(d => d.phase === phase.id)) lines.push('#### '+d.id+' · '+d.title,d.model,d.lab,d.evidence);
+    for (const d of devopsDays.filter(d => d.phase === phase.id)) {
+      const drill = drills.get(d.id);
+      lines.push('#### '+d.id+' · '+d.title,d.model,d.lab,drill.procedure,'~~~text\n'+drill.sample+'\n~~~',d.evidence,cite([d.reading.title,d.reading.url]));
+      check(drill);
+    }
+  }
+  lines.push('## Security 2027','Reviewed '+reviewed+'. Choose one 8-week course at a time. Use synthetic data only.');
+  for (const c of courses) {
+    lines.push('### '+c.title,c.needs,c.outcome);
+    for (const w of c.weeks) {
+      lines.push('#### Week '+w.number+' · '+w.title,w.concept);
+      check(w);
+      lines.push(w.build,w.transfer,w.deliver,cite(w.reading));
+    }
   }
   lines.push('## Networking');
   for (const l of networkLessons) lines.push('### '+l.id+' · '+l.title,l.model,...l.procedure,l.evidence,l.trap,l.question,

@@ -1,3 +1,7 @@
+import { models } from './data/field/models.mjs';
+import { drills } from './data/field/operations.mjs';
+import { fieldCheck,simulation } from './field-check.mjs';
+import { fieldResult } from './field-state.mjs';
 import { $,button,choice,el,field,link } from './dom.mjs';
 import { drawWorkspaceFrame,devopsTrack,exerciseRow,pageHeading,panelCard,trackHref } from './curriculum-ui.mjs';
 import { addDays } from './data/calendar.mjs';
@@ -5,6 +9,7 @@ import { createNetworkView,networkHref,networkCount,networkLessonsFor } from './
 import { devopsById,devopsDays,devopsPhases } from './data/devops/index.mjs';
 
 const guide = 'https://github.com/Parsa-Emami/problem-solving-mastery/blob/main/docs/devops-60.md';
+const starter = 'https://github.com/Parsa-Emami/problem-solving-mastery/tree/main/labs/platform';
 const dayHref = id => '#devops/exercise/'+id;
 const phasesById = new Map(devopsPhases.map(phase => [phase.id,phase]));
 const complete = (state,day) => Boolean(state.days[day.id]?.complete);
@@ -38,12 +43,25 @@ export function createDevopsViews(store,workbench,notify) {
     if (kind === 'days') {
       const day = devopsById.get(id);
       const phase = phasesById.get(day.phase);
+      const drill = drills.get(id);
+      const steps = el('details','','lesson-guide');
+      steps.open = store.value.plan.mode !== 'online';
+      steps.append(el('summary','Local walkthrough · example or command'),el('p',drill.procedure),
+        el('pre',drill.sample),el('p','Run kit commands from its root. Other snippets assume your own disposable project and the tools for this phase.'),
+        link('Starter and tooling guide',starter,'reference-link'));
+      const remote = el('details','','lesson-guide');
+      remote.open = store.value.plan.mode !== 'local';
+      remote.append(el('summary','Online and phone practice'),
+        el('p','Solve the selection above. Change a single row, justify the new answer using the reading below and save a draft.'),
+        el('p','For terminal work, open a private browser workspace with the required tools. Use the same inputs and compare the observed result. Keep ports private. Return to a VM for unsupported host or cluster work.'),
+        link('Browser terminal setup and cost limits',starter+'#online','reference-link'));
       const references = el('details','','principal-details');
       references.append(el('summary','Online reading · '+phase.title),sourceLinks(phase));
       const primary = link('Read · '+day.reading.title,day.reading.url,'reference-link');
       primary.target = '_blank';
       primary.rel = 'noopener noreferrer';
-      form.append(el('h3','How it works'),el('p',day.model),el('h3','Local experiment'),el('p',day.lab),
+      form.append(el('h3','How it works'),el('p',day.model),fieldCheck(drill,store),...simulation(id),
+        el('h3','Local experiment'),el('p',day.lab),steps,remote,
         el('p',store.value.devops.settings.pace === 'full'
           ? 'Change one condition in your sandbox. Predict the symptom, record the first signal and verify recovery from the client.'
           : 'Record a prediction, result and limit. Use only disposable environments you own.','callout'),
@@ -129,7 +147,12 @@ export function createDevopsViews(store,workbench,notify) {
         {label:'Track pace',value:state.settings.pace === 'full' ? '4–6 h' : '2–3 h',detail:'Suggested daily budget',destination:'workspace'},
       ],
     },devopsTrack,today);
-    root.append(settingsCard(state),panelCard('Networking deep dive',
+    root.append(settingsCard(state),panelCard('First run · no Docker required',
+      el('p','On a phone, open a day and try its case before reading the answer. Save a draft and return for terminal work. In Weekly planner, save this site offline or download the lab kit.'),
+      el('pre','python3 labs/platform/rehearse.py all'),
+      el('p','Run with Python 3.11+ locally or in a private browser terminal. Compare live and ready, retry a write, restore a snapshot and measure an error budget. The full platform requires additional tools.'),
+      link('Open starter lab',starter,'button secondary'),link('Security courses','#security/practice','button secondary')),
+      panelCard('Networking deep dive',
       el('p','14 lessons in troubleshooting with a local lab and an independent assessment.'),
       link('Networking Lab',networkHref(),'button primary')));
     if (next) {
@@ -166,7 +189,7 @@ export function createDevopsViews(store,workbench,notify) {
         (status.value === 'all' || complete(state,day) === (status.value === 'done')) &&
         [day.id,day.title,day.model,day.lab,day.evidence,phasesById.get(day.phase).title].some(value => value.toLocaleLowerCase().includes(pattern)));
       count.textContent = matched.length+' labs found.';
-      results.replaceChildren(...matched.map(day => exerciseRow('Day '+day.day+' · '+day.title,day.id+' · '+(complete(state,day) ? 'Evidence recorded' : 'Open'),
+      results.replaceChildren(...matched.map(day => exerciseRow('Day '+day.day+' · '+day.title+(models.has(day.id) ? ' · Simulator' : ''),day.id+' · '+(complete(state,day) ? 'Evidence recorded' : 'Open'),
         link('Open day '+day.day,dayHref(day.id),'button secondary'))));
     };
     controls.addEventListener('input',update);
@@ -199,8 +222,13 @@ export function createDevopsViews(store,workbench,notify) {
   function progress(root,state) {
     const days = devopsDays.filter(day => complete(state,day));
     const gates = devopsPhases.filter(phase => passed(state,phase));
+    const attempts = [...drills.values()].map(d => ({...fieldResult(d,store.value.field[d.id]),drill:d})).filter(r => r.first);
+    const solved = attempts.filter(r => r.solved).length;
+    const missed = attempts.filter(r => r.first.mask !== r.drill.mask);
     root.append(pageHeading('devops-progress-title',labels.progress,'These counts reflect your own evidence. Request an independent review before drawing conclusions.'),
       panelCard('Summary',el('p',days.length+' / 60 days · '+gates.length+' / 9 phases with evidence'),
+        el('p','Phone cases attempted · '+attempts.length+' · '+(attempts.length-missed.length)+' correct on first try · '+solved+' solved. Cases are separate from lab evidence.'),
+        ...missed.filter(r => !r.solved).map(r => link('Revisit '+r.drill.id,dayHref(r.drill.id),'reference-link case-revisit')),
         el('p','The shared backup includes your notes and settings.'),
         link(networkCount(state)+' / 14 networking lessons with evidence',networkHref(),'reference-link')),
       panelCard('Final submission',

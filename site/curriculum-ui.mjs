@@ -1,5 +1,6 @@
 import { $,el } from './dom.mjs';
 
+export const securityTrack = 'security';
 export const masteryTrack = 'mastery-24';
 export const principalTrack = 'principal-90';
 export const devopsTrack = 'devops-60';
@@ -8,7 +9,7 @@ export const reverseTrack = 'reverse-90';
 export const socialTrack = 'social-90';
 export const interviewTrack = 'interview-90';
 export const views = ['workspace','practice','roadmap','progress'];
-const paths = {[masteryTrack]:'mastery',[principalTrack]:'principal',[devopsTrack]:'devops',[interviewTrack]:'interview',[redReadinessTrack]:'red-readiness',[reverseTrack]:'reverse',[socialTrack]:'social'};
+const paths = {[securityTrack]:'security',[masteryTrack]:'mastery',[principalTrack]:'principal',[devopsTrack]:'devops',[interviewTrack]:'interview',[redReadinessTrack]:'red-readiness',[reverseTrack]:'reverse',[socialTrack]:'social'};
 const tracks = Object.fromEntries(Object.entries(paths).map(([id,path]) => [path,id]));
 const workspaceDate = new Intl.DateTimeFormat('en',{dateStyle:'medium',timeZone:'UTC'});
 

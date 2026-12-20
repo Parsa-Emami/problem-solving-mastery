@@ -619,10 +619,26 @@ const readings = [
 devopsPhases[1].docs.push({title:'Linux route selection',url:'https://man7.org/linux/man-pages/man8/ip-route.8.html'});
 devopsPhases[7].docs.push({title:'VPC route tables',url:'https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Route_Tables.html'});
 
+const currentSources = new Map([
+  [22,['GitHub Actions · Secure use','https://docs.github.com/en/actions/reference/security/secure-use']],
+  [24,['SLSA 1.2 · Provenance','https://slsa.dev/spec/v1.2/provenance']],
+  [31,['Kubernetes · Ingress NGINX retirement and migration','https://kubernetes.io/blog/2025/11/11/ingress-nginx-retirement/']],
+  [38,['Kubernetes · RBAC practices','https://kubernetes.io/docs/concepts/security/rbac-good-practices/']],
+  [39,['Kubernetes · Network policies','https://kubernetes.io/docs/concepts/services-networking/network-policies/']],
+  [42,['Sigstore · Verification','https://docs.sigstore.dev/cosign/verifying/verify/']],
+  [44,['Prometheus · Query functions','https://prometheus.io/docs/prometheus/latest/querying/functions/']],
+  [46,['Google SRE · Alerting on SLOs','https://sre.google/workbook/alerting-on-slos/']],
+  [47,['OpenTelemetry · Handling sensitive data','https://opentelemetry.io/docs/security/handling-sensitive-data/']],
+  [56,['DORA · AI-assisted development','https://dora.dev/research/2025/dora-report/']],
+]);
+for (const [day,[title,url]] of currentSources) {
+  devopsPhases.find(p => p.first <= day && day <= p.last).docs.push({title,url});
+}
+
 export const devopsDays = labs.map(([title,model,lab,evidence],index) => {
   const day = index+1;
   const phase = devopsPhases.find(p => p.first <= day && day <= p.last);
-  const reading = phase.docs[readings[devopsPhases.indexOf(phase)][day-phase.first]];
+  const reading = currentSources.has(day) ? {title:currentSources.get(day)[0],url:currentSources.get(day)[1]} : phase.docs[readings[devopsPhases.indexOf(phase)][day-phase.first]];
   return {reading,id:'DEVOPS-'+String(day).padStart(2,'0'),day,phase:phase.id,title,model,lab,evidence};
 });
 export const devopsById = new Map(devopsDays.map(day => [day.id,day]));
