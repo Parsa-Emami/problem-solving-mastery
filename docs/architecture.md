@@ -30,6 +30,12 @@ Update the curriculum source and run `npm test`, `npm run test:browser` and `pyt
 
 The runtime is served with a same-origin Content Security Policy. The variable Manrope and Space Grotesk fonts are self-hosted. Their licenses are included alongside the font files.
 
+## Order API practicum
+
+The shared fixtures and grading functions in `site/data/appsec/` run in the browser and Node 24. They have a separate 22,000-byte compressed budget. Only the small settings validator is needed during backup ingestion. Weeks store first and latest choices, with separate review marks in week eight. The report recomputes scores from current fixtures instead of trusting imported totals. Notes and recall history survive upgrades. The planner can surface missing labs without discarding either.
+
+The offline kit includes the CLI, an editable student file, and the isolated HTTP and SQLite rehearsal. The CLI imports learner code only in explicit `--mine` mode. The service only runs fixed scenarios against a temporary loopback listener using the reference policies. See the [lab guide](../labs/appsec/README.md) for scope and limitations.
+
 ## Security and DevOps exercises
 
 The Security tab reuses the curriculum panel and loads its catalog when requested. A small course index in `site/field-state.mjs` validates course IDs before the content loads. `site/data/field/` has its own 48,000-byte compressed content budget. The same source data feeds the planner, lesson views, workbook and local calculator. The build includes the starter and its tests through the archive allowlist.

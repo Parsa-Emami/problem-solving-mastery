@@ -21,6 +21,14 @@
 
 For a full-stack engineer, begin with the order API. Reuse its synthetic orders for identity and telemetry work. For a platform role, pair DevOps 60 with one of supply chain, cloud or Kubernetes. For operations, connect detection metrics to incident decisions. Each course stands alone.
 
+## Order API practicum
+
+[Open the dashboard](https://parsa-emami.github.io/problem-solving-mastery/#security/course/appsec) · [Lab setup and expected results](../labs/appsec/README.md)
+
+For Application & API Security use the six-hour schedule on the dashboard. Each week has four short lessons, a worked example, a policy lab, a coding assignment and a changed condition. Run the 50 contract checks in the browser, replay saved choices locally or implement the decisions in the student file. The HTTP rehearsal runs separately in Node 24.
+
+Alongside the recall question and evidence, each week requires a passing policy lab. Week 8 requires all prior weeks and a saved self-review of at least 80/100. Restoring an older backup keeps your existing notes and queues missing labs for practice. Use the full progress backup to change devices. The policy JSON contains only choices and the Markdown project record includes your notes.
+
 ## Run one week
 
 1. **30 minutes** on a phone. Read the model, select every matching row and check the first attempt. Explain an incorrect choice. Draft a prediction for the practical work.

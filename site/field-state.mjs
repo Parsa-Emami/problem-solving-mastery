@@ -1,3 +1,4 @@
+import { validSettings } from './data/appsec/settings.mjs';
 import { validDevopsDay } from './devops-state.mjs';
 
 // Small index for routing, plan validation and backups. Lessons load on demand.
@@ -19,6 +20,26 @@ const timestamp = n => Number.isSafeInteger(n) && n > 0 && n <= 8640000000000000
 const earlier = (a,b) => !a || b.at < a.at || (b.at === a.at && b.mask < a.mask) ? b : a;
 const latest = (a,b) => !a || b.at > a.at || (b.at === a.at && JSON.stringify(b) > JSON.stringify(a)) ? b : a;
 
+// First and latest settings merge separately so later corrections remain auditable.
+function mergePolicy(row,run) {
+  if (!timestamp(run?.at) || !validSettings(run.values)) return;
+  const value = {at:run.at,values:[...run.values]};
+  const first = row.firstRun;
+  if (!first || first.at > value.at || (first.at === value.at && first.values.join() > value.values.join())) {
+    row.firstRun = value;
+  }
+  row.lastRun = latest(row.lastRun,value);
+}
+
+export function recordRun(state,id,values,at=Date.now()) {
+  if (!/^appsec\/[1-8]$/.test(id) || !validSettings(values) || !timestamp(at)) throw Error('Invalid policy submission.');
+  const row = state.field[id] ??= {};
+  mergePolicy(row,{at,values});
+}
+
+export const validMarks = marks => Array.isArray(marks) && marks.length === 4 &&
+  [0,1,2,3].every(i => [0,15,25].includes(marks[i]));
+
 // A solved retry cannot erase a missed first prediction. Notes merge independently.
 export function readField(...snapshots) {
   const result = {};
@@ -37,7 +58,14 @@ export function readField(...snapshots) {
         const text = note.text.trim().slice(0,2000);
         row.note = latest(row.note,{text,at:note.at,complete:note.complete === true && text.length >= 30});
       }
-      if (row.answers || row.note) result[id] = row;
+      if (id.startsWith('appsec/')) {
+        mergePolicy(row,item?.firstRun);
+        mergePolicy(row,item?.lastRun);
+        if (id === 'appsec/8' && timestamp(item?.review?.at) && validMarks(item.review.marks)) {
+          row.review = latest(row.review,{at:item.review.at,marks:[...item.review.marks]});
+        }
+      }
+      if (row.answers || row.note || row.lastRun || row.review) result[id] = row;
     }
   }
   return result;

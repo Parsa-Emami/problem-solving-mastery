@@ -48,6 +48,8 @@ node labs/platform/simulate.mjs DEVOPS-49 10000 11 999
 
 Choose one 8-week course at 6 hours a week. Study application and API security, identity, cloud, Kubernetes, supply chains, detection, incident response, patching, privacy or AI agents. Each project includes eight practical decisions, changed conditions, evidence, a midpoint review and a capstone. The 19 adjustable models across Security and DevOps run on a phone and in the offline CLI. Your first selection remains separate from retries. Save a draft while working, then record evidence to update the planner.
 
+**Application & API Security** includes a [hands-on Order API project](labs/appsec/README.md). Work through 32 short lessons and eight policy labs. Replay all 50 checks on a phone or in Node 24. Use the local HTTP and SQLite rehearsal to verify actual writes, concurrent retries, scoped reads and release evidence. Start with [week 1](https://parsa-emami.github.io/problem-solving-mastery/#security/course/appsec/1).
+
 ## Security and reverse engineering
 
 Next to DevOps 60, open [Red Team Readiness](https://parsa-emami.github.io/problem-solving-mastery/#red-readiness/workspace) (rose) for defensive security assessment with synthetic evidence and tabletop exercises, or [Reverse Engineering 90](https://parsa-emami.github.io/problem-solving-mastery/#reverse/workspace) (mint) for offline analysis of learner-owned binaries. Each has 12 English weekly modules, three evidence gates, official sources, a capstone, and local progress with shared export/import. Start with the [guide and offline lab](docs/specializations-90.md).

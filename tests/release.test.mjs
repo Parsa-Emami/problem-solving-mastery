@@ -63,10 +63,20 @@ with zipfile.ZipFile(sys.argv[1]) as archive:
     assert archive.testzip() is None
     for path in ('tests/test_interview_sql.py','site/data/interview/orders.sql','labs/devops-network/lab.py','labs/specializations/toy.c','labs/platform/rehearse.py','labs/platform/simulate.mjs','site/data/field/models.mjs','tests/test_platform.py','docs/security-2027.md'):
         assert archive.read(path)
+    for path in ('labs/appsec/README.md','labs/appsec/student.mjs','labs/appsec/check.mjs',
+                 'labs/appsec/rehearse.mjs','labs/appsec/orders.mjs','site/data/appsec/policies.mjs',
+                 'site/data/appsec/settings.mjs','site/data/appsec/suites.mjs','tests/order-service.test.mjs'):
+        assert archive.read(path)
+        archive.extract(path, sys.argv[2])
     guide = archive.read('LESSONS.md').decode()
+    assert 'Read a contract before code' in guide and 'node labs/appsec/check.mjs 8 --mine' in guide
     for text in ('PSM-00-Q01','Principal 90','Interview 90','DevOps 60','NET-06','Permission, trust and human factors','Validate a measurement','Memory model','Security 2027','Evaluate before release','python3 labs/platform/rehearse.py'):
         assert text in guide, text
-`,kit]);
+`,kit,join(scratch,'offline')]);
+    const replay = execFileSync(process.execPath,['labs/appsec/check.mjs','all','--reference'],{
+      cwd:join(scratch,'offline'),encoding:'utf8',
+    });
+    assert.match(replay,/50\/50 contract checks passed/);
     const refs = await import(pathToFileURL(join(output,first.assets,'data/curriculum-refs.mjs')).href);
     assert.equal(refs.capstoneGate,capstoneGate);
     assert.deepEqual(refs.principalExerciseRefs,principalExerciseRefs);

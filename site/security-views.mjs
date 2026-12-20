@@ -1,3 +1,6 @@
+import { orderLesson,projectPanel } from './appsec-views.mjs';
+import { lastScore,submissionIssue,report } from './appsec-model.mjs';
+import { units } from './data/appsec/lessons.mjs';
 import { models } from './data/field/models.mjs';
 import { button,el,field,link } from './dom.mjs';
 import { drawWorkspaceFrame,exerciseRow,pageHeading,panelCard,securityTrack,trackHref } from './curriculum-ui.mjs';
@@ -6,8 +9,13 @@ import { fieldResult,securityHref } from './field-state.mjs';
 import { fieldCheck,simulation } from './field-check.mjs';
 
 const allWeeks = courses.flatMap(course => course.weeks);
-const recent = (w,state) => Math.max(state[w.id]?.note?.at ?? 0,...Object.values(state[w.id]?.answers ?? {}));
-const done = (w,state) => fieldResult(w,state[w.id]).complete;
+const recent = (w,state) => Math.max(state[w.id]?.note?.at ?? 0,state[w.id]?.lastRun?.at ?? 0,...Object.values(state[w.id]?.answers ?? {}));
+function done(w,state) {
+  if (!fieldResult(w,state[w.id]).complete) return false;
+  if (!w.id.startsWith('appsec/')) return true;
+  if (w.number === 8) return report(byCourse.get('appsec'),state).complete;
+  return Boolean(lastScore(w.number-1,state[w.id])?.complete);
+}
 const next = (course,state) => course.weeks.find(w => !done(w,state));
 const summary = (course,state) => course.weeks.filter(w => done(w,state)).length;
 const heading = (view,...args) => pageHeading('specialization-'+view+'-title',...args);
@@ -47,7 +55,8 @@ function outline(c,state) {
   const list = el('ul','','devops-list');
   for (const w of c.weeks) {
     const record = state[w.id];
-    const label = done(w,state) ? 'Recorded' : record?.note ? 'Draft' : record?.answers ? 'In progress' : 'Open';
+    const label = done(w,state) ? 'Recorded' : record?.note?.complete ? 'Lab review due'
+      : record?.note ? 'Draft' : record?.answers || record?.lastRun ? 'In progress' : 'Open';
     list.append(exerciseRow(w.title+(models.has(w.id) ? ' · Simulator' : ''),'Week '+w.number+' · '+label+' · '+w.deliver,
       link('Week '+w.number,securityHref(c.key,w.number),'button secondary')));
   }
@@ -55,8 +64,11 @@ function outline(c,state) {
 }
 
 function notebook(w,store,notify) {
+  const appsec = w.id.startsWith('appsec/');
   const existing = store.value.field[w.id]?.note;
   const root = panelCard('Evidence',el('p',w.deliver),el('p','Solve the selection and include an artifact ID, observed outcome and limitation. Use 30–2,000 characters. This is a self-assessment.','muted'));
+  if (appsec) root.append(el('p',units[w.number-1].evidence),
+    el('p','Save drafts as you work. Recording requires a solved recall question and a passing policy lab. Identify phone, terminal or independent review evidence.','muted'));
   const note = field(root,'My evidence','textarea',{rows:6,dir:'auto',value:existing?.text ?? '',maxLength:2000});
   const message = el('p',existing ? (existing.complete ? 'Evidence recorded.' : 'Draft saved.') : '');
   message.setAttribute('role','status');
@@ -71,6 +83,15 @@ function notebook(w,store,notify) {
       message.textContent = 'Describe your results in at least 30 characters.';
       note.focus();
       return;
+    }
+    if (complete && appsec) {
+      const pending = root.parentElement.querySelector('[data-pending=true]');
+      const issue = pending ? 'Submit your changed policy or self-review first.'
+        : submissionIssue(byCourse.get('appsec'),w.number-1,store.value.field);
+      if (issue) {
+        message.textContent = issue;
+        return;
+      }
     }
     const saved = await store.commit(state => {
       const item = state.field[w.id] ??= {};
@@ -95,15 +116,20 @@ function lesson(root,c,w,store,notify) {
   navigation.append(link('All weeks',securityHref(c.key),'button secondary'));
   navigation.append(w.number < 8 ? link('Next week',securityHref(c.key,w.number+1),'button primary')
     : link('Review progress',trackHref(securityTrack,'progress'),'button primary'));
-  root.append(heading('practice',w.title,c.title+' · Week '+w.number+' of 8 · 6 h',catalog()),
-    panelCard('On your phone',el('p',w.concept),fieldCheck(w,store),...simulation(w.id)),
+  const recall = panelCard('On your phone',el('p',w.concept),fieldCheck(w,store),...simulation(w.id));
+  root.append(heading('practice',w.title,c.title+' · Week '+w.number+' of 8 · 6 h',catalog()));
+  if (c.key === 'appsec') {
+    root.append(...orderLesson(c,w,store,recall),notebook(w,store,notify),navigation);
+    return;
+  }
+  root.append(recall,
     panelCard('Build and test',el('p',w.build),el('h3','Change one condition'),el('p',w.transfer),el('p',scope,'muted')),
     panelCard('Check your reasoning',el('p','Online · Compare your decision to the source. Cite one section and explain where the exercise simplifies it.'),ref,
       el('p','Offline · Recreate the four rows from memory in a table or local script. Change one value, predict the result and test it. After seven days repeat without notes.')),
     notebook(w,store,notify),navigation);
 }
 
-function progress(root,state) {
+function progress(root,state,store) {
   const attempted = allWeeks.filter(w => state[w.id]?.answers);
   const first = attempted.filter(w => fieldResult(w,state[w.id]).first.mask === w.mask);
   root.append(heading('progress','Security progress','First selections measure recall. Recorded weeks require both a solved case and your own evidence.',catalog()),
@@ -115,6 +141,7 @@ function progress(root,state) {
     const middle = c.weeks.slice(0,4).every(w => done(w,state));
     block.append(el('summary',c.title+' · '+count+'/8'),el('p','Week 4 review '+(middle ? 'recorded' : 'open')+
       ' · Capstone '+(count === 8 ? 'recorded' : 'open')),outline(c,state));
+    if (c.key === 'appsec') block.querySelector('summary').after(projectPanel(c,store));
     root.append(block);
   }
 }
@@ -140,7 +167,7 @@ export function createSecurityViews(store,notify) {
       },securityTrack,today);
       return library(root,state);
     }
-    if (view === 'progress') return progress(root,state);
+    if (view === 'progress') return progress(root,state,store);
     if (view === 'roadmap') {
       root.append(heading(view,'Security roadmap','Reviewed '+reviewed+' · Priorities for 2027. Choose one course at a time.',catalog()),
         panelCard('A sustainable week',el('p',rhythm),el('p',scope)),
@@ -160,7 +187,7 @@ export function createSecurityViews(store,notify) {
       root.append(heading(view,c.title,c.outcome,catalog()),
         panelCard('Before you start',el('p','Prerequisites · '+c.needs),el('p',rhythm),
           w ? link('Continue with week '+w.number,securityHref(c.key,w.number),'button primary') : link('Review progress',trackHref(securityTrack,'progress'),'button secondary')),
-        outline(c,state));
+        ...(c.key === 'appsec' ? [projectPanel(c,store)] : []),outline(c,state));
       return;
     }
     root.append(heading('practice','Security courses','Choose one eight-week project. Use Weekly planner to split sessions or save a copy offline.'));
