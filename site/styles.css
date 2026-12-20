@@ -558,3 +558,35 @@ dialog::backdrop { background:#08080cbd; backdrop-filter:blur(6px) }
 .simulator .devops-controls { margin-block:.85rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr)) }
 .simulator .devops-controls input { min-width:0; width:100%; min-height:44px; font-size:1rem }
 .simulator .callout { font-weight:700; font-variant-numeric:tabular-nums }
+
+/* Order API course */
+.order-panel { background:linear-gradient(130deg,var(--accent-surface),var(--panel) 60%); border-color:var(--accent-line) }
+.order-metrics,.order-weeks,.order-settings { display:grid; gap:.6rem; margin-block:1rem }
+.order-metrics { grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr)) }
+.order-metrics > div,.order-weeks a { display:grid; gap:.2rem; padding:.85rem; border-radius:10px; background:var(--field); border:1px solid var(--line) }
+.order-metrics strong { color:var(--accent-text); font:650 1.45rem/1.2 var(--display) }
+.order-metrics span,.order-weeks span { color:var(--muted); font-size:.8rem }
+.order-weeks { grid-template-columns:repeat(8,minmax(0,1fr)) }
+.order-weeks a { text-align:center; padding:.6rem .2rem; font-variant-numeric:tabular-nums }
+.order-weeks a[data-done=true] { color:var(--mint); border-color:var(--mint) }
+.order-weeks a:hover { border-color:var(--accent) }
+.order-fold { margin-block:.65rem; padding:.2rem 1rem .45rem; border:1px solid var(--line); border-radius:10px; background:var(--field) }
+.order-fold > summary { cursor:pointer; padding-block:.68rem; font-weight:700; min-height:46px; color:var(--accent-text) }
+.order-fold > p { max-width:74ch; line-height:1.75; margin-block:.45rem .7rem }
+.order-fold[open] { border-color:var(--accent-line) }
+.order-settings { grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr)); align-items:start }
+.order-settings label { display:grid; gap:.35rem; color:var(--muted); font-weight:650; font-size:.92rem }
+.order-settings select { width:100%; font-size:1rem; min-height:48px }
+.order-settings > * { min-width:0 }
+.order-sources { display:flex; gap:.5rem 1rem; flex-wrap:wrap }
+.order-sources a { display:inline-flex; align-items:center; min-height:44px; overflow-wrap:anywhere }
+.order-code { padding:.8rem; background:var(--bg); border-radius:8px; font:.89rem/1.65 var(--mono); white-space:pre-wrap; overflow-wrap:anywhere }
+.order-score:not(:empty) { padding:.85rem; border-left:3px solid var(--yellow); background:var(--field); border-radius:.4rem }
+.order-score[data-pass=true] { border-color:var(--mint) }
+@media(max-width:680px) {
+  .order-weeks { grid-template-columns:repeat(4,minmax(0,1fr)) }
+  .order-fold { padding-inline:.7rem }
+  .order-metrics > div { display:flex; justify-content:space-between; align-items:center }
+  .order-metrics strong { font-size:1.15rem }
+  .order-code { font-size:.81rem }
+}

@@ -69,6 +69,8 @@ export function mountProgressBackup(store,workbench) {
         const fresh = ids.filter(id => !Object.hasOwn(current,id)).length;
         differences.append(el('li',label+' · '+fresh+' new · '+(ids.length-fresh)+' existing'));
       }
+      const labRuns = Object.values(incoming.field).filter(item => item.lastRun).length;
+      if (labRuns) differences.append(el('li','Order API · '+labRuns+' weekly policies · first and latest runs merge independently'));
       if (incoming.plan.updatedAt) {
         const plan = incoming.plan;
         differences.append(el('li','Weekly plan · '+plan.days.length+' days × '+plan.minutes+' min · '+plan.mode));

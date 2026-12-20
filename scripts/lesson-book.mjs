@@ -1,3 +1,5 @@
+import { units,reading,rubric,studyPlan } from '../site/data/appsec/lessons.mjs';
+import { suites } from '../site/data/appsec/suites.mjs';
 import { courses,reviewed } from '../site/data/field/security.mjs';
 import { drills } from '../site/data/field/operations.mjs';
 import { selectedRows } from '../site/field-check.mjs';
@@ -57,6 +59,21 @@ export function lessonBook() {
     lines.push('### '+c.title,c.needs,c.outcome);
     for (const w of c.weeks) {
       lines.push('#### Week '+w.number+' · '+w.title,w.concept);
+      if (c.key === 'appsec') {
+        const unit = units[w.number-1];
+        const suite = suites[w.number-1];
+        if (w.number === 1) lines.push('Start with labs/appsec/README.md.',...studyPlan.map(([name,time,task]) => name+' · '+time+' min. '+task));
+        lines.push(unit.risk,unit.aim);
+        for (const [name,text] of unit.lessons) lines.push('##### '+name,text);
+        lines.push('##### Worked case',unit.example[0],'<details><summary>Compare your reasoning</summary>',unit.example[1],'</details>');
+        lines.push('##### '+suite.name,suite.goal,...suite.options.map(o => o.label+' · '+o.choices.join(' / ')),
+          '~~~sh\nnode labs/appsec/check.mjs '+w.number+' --show\nnode labs/appsec/check.mjs '+w.number+' --mine\n~~~');
+        for (const row of suite.cases) lines.push(row.label,'~~~json\n'+JSON.stringify(row.input)+'\n~~~',
+          '<details><summary>Expected contract</summary>','~~~json\n'+JSON.stringify(row.expected)+'\n~~~',row.why,'</details>');
+        lines.push('##### Independent work',...unit.build,unit.evidence,unit.recall[0],'<details><summary>Recall check</summary>',
+          unit.recall[1],'</details>',...unit.sources.map(k => cite(reading[k])));
+        if (w.number === 8) lines.push('##### Self-review · 0, 15 or 25 points each',...rubric.map(([name,description]) => name+' · '+description));
+      }
       check(w);
       lines.push(w.build,w.transfer,w.deliver,cite(w.reading));
     }

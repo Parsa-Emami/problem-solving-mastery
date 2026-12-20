@@ -14,8 +14,20 @@ const courses = {
 export async function queueFor(area,state,today) {
   if (isCourse(area)) {
     const {byCourse} = await import('./data/field/security.mjs');
-    return byCourse.get(area).weeks.filter(w => !fieldResult(w,state.field[w.id]).complete)
+    const course = byCourse.get(area);
+    const queue = course.weeks.filter(w => !fieldResult(w,state.field[w.id]).complete)
       .map(w => ({title:w.title,minutes:w.minutes,reading:w.reading,href:securityHref(area,w.number)}));
+    if (area === 'appsec') {
+      const { report } = await import('./appsec-model.mjs');
+      const status = report(course,state.field);
+      // Keep existing evidence and append outstanding lab work for older backups.
+      for (const item of status.weeks) {
+        if (!item.evidence || (item.passed && (item.week !== 8 || status.score >= 80))) continue;
+        const week = course.weeks[item.week-1];
+        queue.push({title:'Lab review · '+week.title,minutes:45,reading:week.reading,href:securityHref(area,item.week)});
+      }
+    }
+    return queue;
   }
   const {library,guideFor} = await import('./data/studio/lessons.mjs');
   function reading(item) {
