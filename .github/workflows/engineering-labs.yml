@@ -1,0 +1,28 @@
+name: Backend delivery lab
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  delivery:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Check lab prerequisites
+        run: |
+          php -v
+          php -r 'foreach (["pdo_mysql", "pdo_pgsql", "mbstring"] as $ext) if (!extension_loaded($ext)) throw new RuntimeException($ext);'
+          docker compose version
+          composer --version
+      - name: Verify the counter and rehearse a reservation outage
+        run: bash labs/delivery/rehearse.sh
