@@ -1,3 +1,4 @@
+import { workbook } from '../site/data/engineering/index.mjs';
 import { units,reading,rubric,studyPlan } from '../site/data/appsec/lessons.mjs';
 import { suites } from '../site/data/appsec/suites.mjs';
 import { courses,reviewed } from '../site/data/field/security.mjs';
@@ -22,6 +23,7 @@ export function lessonBook() {
     'Exercise ID · date · elapsed time · prediction · independent or assisted · observed result · counterexample · artifact path · peer feedback · next retest'];
   const cite = ([name,url]) => '['+name+']('+url+')';
   const guide = ([reading,example,variant]) => lines.push('<details><summary>Study guide</summary>',example,variant,cite(library[reading]),'</details>');
+  lines.push(...workbook());
   lines.push('## Problem Solving');
   for (const item of [...baseline,...days]) {
     lines.push('### '+item.id+' · '+item.title,item.prompt,item.evidence);

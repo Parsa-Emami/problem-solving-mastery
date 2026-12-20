@@ -1,3 +1,4 @@
+import { engineeringTrack,practiceReport } from './engineering-state.mjs';
 import { isCourse,securityHref,fieldResult } from './field-state.mjs';
 import { addDays,daysBetween } from './data/calendar.mjs';
 import { baseline } from './data/baseline.mjs';
@@ -12,6 +13,13 @@ const courses = {
 };
 
 export async function queueFor(area,state,today) {
+  if (engineeringTrack(area)) {
+    const { courses } = await import('./data/engineering/index.mjs');
+    const c = courses[area];
+    return practiceReport(c,state.engineering).pending.map(i=>({
+      title:c.unit+' '+i.n+' · '+i.title,minutes:i.minutes,href:i.href,reading:i.reading,
+    }));
+  }
   if (isCourse(area)) {
     const {byCourse} = await import('./data/field/security.mjs');
     const course = byCourse.get(area);
