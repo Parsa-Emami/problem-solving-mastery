@@ -1,5 +1,7 @@
 # The 24-week roadmap
 
+[DevOps 60 and the runnable starter](labs/platform/README.md) · [Ten security courses for 2027](docs/security-2027.md) · [Interactive catalog](https://parsa-emami.github.io/problem-solving-mastery/#security/practice)
+
 The program develops independent transfer across reasoning, algorithms, debugging, reliability, design and defensive security. The weekly allocation is 90 minutes a day over six days, or 216 planned hours. The seventh day is recovery, with an optional short recall prompt. [Dashboard curriculum](https://parsa-emami.github.io/problem-solving-mastery/#roadmap) · [Source schedule](site/data/practice.mjs)
 
 | Phase | Weeks | Practical gate |

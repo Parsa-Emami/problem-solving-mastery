@@ -6,6 +6,14 @@ Create a small inventory API with FastAPI, PostgreSQL as the authoritative store
 
 Use a disposable VM with snapshots. Bind test endpoints to loopback. Keep all fixtures synthetic. Confirm the workspace, namespace and resource owner before changing state. Keep local environment files, secrets, private keys, infrastructure state and raw logs out of the portfolio. Use an isolated Git remote for offline reconciliation.
 
+## Begin on a phone or terminal
+
+Each day includes an interactive case, explanation and a local walkthrough. **Weekly planner** can save all lessons for offline use. Practice in a local checkout or use the [browser terminal instructions and first service](../labs/platform/README.md). The starter uses a disposable Python and SQLite rehearsal. Build the full service below as the continuing project.
+
+Run the phone models on days 2, 8, 19, 22, 34, 41, 49, 53 and 58. Change an input until the rule flips and explain the boundary. Save actual runtime evidence separately. Pair CI with [supply chain](security-2027.md), Kubernetes with the controller migration review, and SRE with detection and response.
+
+The December 2026 review adds [workflow isolation](https://docs.github.com/en/actions/reference/security/secure-use), [build provenance](https://slsa.dev/spec/v1.2/provenance), [Ingress NGINX migration](https://kubernetes.io/blog/2025/11/11/ingress-nginx-retirement/), [telemetry minimization](https://opentelemetry.io/docs/security/handling-sensitive-data/) and [AI-assisted delivery measurement](https://dora.dev/research/2025/dora-report/) to the practice path.
+
 ## Start with a contract
 
 Implement the following endpoints. Limit delay and failure handlers to a local test build. A health check should tell you whether the process is alive. A readiness check answers whether it can serve its current contract. Test the distinction by making the database temporarily unavailable in the sandbox.

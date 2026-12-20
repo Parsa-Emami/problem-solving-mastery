@@ -56,6 +56,7 @@ export function mountProgressBackup(store,workbench) {
         ['DevOps gate evidence',primary.devops.gates,incoming.devops.gates],
         ['Networking lab evidence',primary.devops.network,incoming.devops.network],
         ['Red Team Readiness',primary.specializations['red-readiness-90'],incoming.specializations['red-readiness-90']],
+        ['Security and DevOps field checks',primary.field,incoming.field],
         ['First case decisions',primary.caseDecisions,incoming.caseDecisions],
         ['Social Engineering Defense',primary.specializations['social-90'],incoming.specializations['social-90']],
         ['Reverse Engineering 90',primary.specializations['reverse-90'],incoming.specializations['reverse-90']],

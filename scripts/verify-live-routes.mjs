@@ -36,6 +36,8 @@ try {
   await page.getByRole('dialog',{name:'Reverse words'}).waitFor();
   await page.keyboard.press('Escape');
   for (const [hash,title] of [
+    ['#security/course/appsec/1','Trace trust boundaries'],
+    ['#security/course/agents/8','Evaluate before release'],
     ['#social/week/01','Permission, trust and human factors'],
     ['#devops/network/NET-06','DNS, DHCP'],
     ['#red-readiness/week/08','Validate a measurement'],
@@ -45,10 +47,13 @@ try {
     await page.getByRole('heading',{level:1,name:new RegExp(title)}).waitFor();
     if (hash.startsWith('#social/')) await page.getByLabel('Confidence before deciding').waitFor();
   }
-  await page.locator('#study-plan summary').click();
+  await page.goto(new URL('#devops/exercise/DEVOPS-49',base).href);
+  await page.getByRole('dialog').getByRole('button',{name:'Check selection'}).waitFor();
+  await page.keyboard.press('Escape');
+  await page.locator('#study-plan > summary').click();
   await page.getByRole('button',{name:'Save weekly plan'}).waitFor();
   if (errors.length) throw Error(errors.join('\n'));
-  console.log('Verified all seven curricula, the networking lab, calibration, exercise deep links and planner at '+base.pathname);
+  console.log('Verified all eight curricula, the networking lab, calibration, exercise deep links and planner at '+base.pathname);
 } finally {
   await browser.close();
 }

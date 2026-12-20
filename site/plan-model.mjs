@@ -1,3 +1,4 @@
+import { isCourse,securityHref,fieldResult } from './field-state.mjs';
 import { addDays,daysBetween } from './data/calendar.mjs';
 import { baseline } from './data/baseline.mjs';
 import { coreDays,dueReviews,exerciseComplete } from './model.mjs';
@@ -11,6 +12,11 @@ const courses = {
 };
 
 export async function queueFor(area,state,today) {
+  if (isCourse(area)) {
+    const {byCourse} = await import('./data/field/security.mjs');
+    return byCourse.get(area).weeks.filter(w => !fieldResult(w,state.field[w.id]).complete)
+      .map(w => ({title:w.title,minutes:w.minutes,reading:w.reading,href:securityHref(area,w.number)}));
+  }
   const {library,guideFor} = await import('./data/studio/lessons.mjs');
   function reading(item) {
     if (item.reading?.url) return [item.reading.title,item.reading.url];

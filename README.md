@@ -7,7 +7,7 @@ A training lab for independent problem solving, engineering judgment and technic
 
 ## Plan your week
 
-The English curriculum spans seven tracks and a networking lab. Open **Weekly planner**, choose one or two areas, select study days and allocate 15–360 minutes per day. A rolling seven-day plan links directly to unfinished work. It alternates tracks, splits longer labs and flags timed assessments that need a longer sitting. The planner respects available benchmarks and Principal prerequisites. Recording an attempt does not automatically satisfy a gate.
+The English curriculum spans eight tracks and a networking lab. Open **Weekly planner**, choose one or two areas, select study days and allocate 15–360 minutes per day. A rolling seven-day plan links directly to unfinished work. It alternates tracks, splits longer labs and flags timed assessments that need a longer sitting. The planner respects available benchmarks and Principal prerequisites. Recording an attempt does not automatically satisfy a gate.
 
 - **Local only** keeps the schedule focused on practice. Choose **Save for offline use** while connected on HTTPS or localhost. Wait for confirmation, then reopen the same address in the same browser. A browser may evict saved site data. Keep a JSON backup.
 - **Online** adds a reading list for the current week. Attempt the task before consulting references and arrange review with a consenting partner when useful.
@@ -34,6 +34,19 @@ Open the [Interview Mastery workspace](https://parsa-emami.github.io/problem-sol
 Open the yellow [DevOps 60 track](https://parsa-emami.github.io/problem-solving-mastery/#devops/workspace), next to Principal 90. Its English roadmap covers 60 labs and nine evidence gates from Linux through GitOps, observability, recovery and a capstone. Choose an essential or full daily pace, keep evidence in your browser, and use the shared Progress backup to move it. The [complete field guide](docs/devops-60.md) includes architecture, daily outcomes, reference links, incident drills and portfolio acceptance criteria. This is a hands-on local training path, not a production experience credential.
 
 The [Networking Lab](https://parsa-emami.github.io/problem-solving-mastery/#devops/network) adds 14 English lessons, an [owned local lab](labs/devops-network/), and a [networking field guide](docs/devops-networking.md) with topology exercises and an independent capstone. Networking evidence is stored separately and comes with the shared backup.
+
+The [platform starter](labs/platform/README.md) runs local HTTP probes, duplicate writes, a database restore and an error-budget exercise. Every day includes a phone case with feedback and a practical example. Open **Weekly planner** to save the site offline or download the kit. Run these from the extracted kit or a clone.
+
+~~~sh
+python3 labs/platform/rehearse.py all
+node labs/platform/simulate.mjs DEVOPS-49 10000 11 999
+~~~
+
+## Security 2027
+
+[Browse ten independent courses](https://parsa-emami.github.io/problem-solving-mastery/#security/practice) · [Read the selection and assessment guide](docs/security-2027.md) · [Try the first API case](https://parsa-emami.github.io/problem-solving-mastery/#security/course/appsec/1)
+
+Choose one 8-week course at 6 hours a week. Study application and API security, identity, cloud, Kubernetes, supply chains, detection, incident response, patching, privacy or AI agents. Each project includes eight practical decisions, changed conditions, evidence, a midpoint review and a capstone. The 19 adjustable models across Security and DevOps run on a phone and in the offline CLI. Your first selection remains separate from retries. Save a draft while working, then record evidence to update the planner.
 
 ## Security and reverse engineering
 
