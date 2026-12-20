@@ -43,6 +43,22 @@ class ReservationTest extends TestCase
         $this->assertDatabaseCount('local_receipts', 1);
     }
 
+    public function test_last_seat_replay_order_and_isolated_capacity(): void
+    {
+        $body = ['operation'=>'b7405d3a-49cf-4c32-b356-b6bfc5568861','units'=>5];
+        $url = '/reservations';
+        $this->withSession(['member'=>'a']);
+        $first = $this->postJson($url, $body)->assertCreated()->json();
+        $this->postJson($url, $body)->assertOk()->assertExactJson($first);
+        $this->postJson($url, ['units'=>4] + $body)->assertConflict()->assertJsonPath('code','CHANGED_INTENT');
+        $this->withSession(['member'=>'c'])->postJson($url, $body)->assertConflict()->assertJsonPath('code','NO_CAPACITY');
+        $this->assertDatabaseCount('reservations', 1);
+        $this->assertDatabaseCount('reservation_outbox', 1);
+        $this->assertDatabaseHas('seat_pools', ['tenant'=>'red', 'remaining'=>0]);
+        $this->assertDatabaseHas('seat_pools', ['tenant'=>'blue', 'remaining'=>5]);
+        $this->withSession(['member'=>'b'])->postJson($url, $body)->assertCreated();
+    }
+
     public function test_input_fails_before_mutation(): void
     {
         $this->withSession(['member'=>'a']);

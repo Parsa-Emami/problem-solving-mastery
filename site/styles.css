@@ -613,3 +613,25 @@ dialog::backdrop { background:#08080cbd; backdrop-filter:blur(6px) }
 .eng-quiz input[type=radio] { width:1.3rem; height:1.3rem; flex:none; min-height:0; margin:0; accent-color:var(--accent) }
 .eng-quiz { min-width:0 }
 .eng-quiz legend { max-width:100% }
+
+/* Q1 curriculum */
+:root[data-curriculum="q1"] { --accent:#ffc897; --hero-hue:125deg }
+#tab-q1 { grid-column:span 2; --tab-color:#ffc897; background-image:linear-gradient(110deg,#ffbf8514,#ffbf8506) }
+@media(min-width:681px) { .curriculum-tabs { grid-template-columns:repeat(6,minmax(0,1fr)) } }
+.q-cards { display:grid; gap:1rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr)) }
+.q-course { padding:1.35rem; display:grid; gap:.9rem; grid-template-rows:auto auto 1fr auto auto; --course:#ffc897;
+  border-top:3px solid var(--course); background:linear-gradient(140deg,color-mix(in srgb,var(--course) 9%,var(--panel)),var(--panel) 72%) }
+.q-course:nth-child(2) { --course:#94dbff }
+.q-course:nth-child(3) { --course:#92e4bd }
+.q-course h2 { font:700 1.44rem/1.22 var(--display) }
+.q-course strong,.q-course span { color:var(--course); font-size:.87rem }
+.q-course span { font:600 .84rem var(--mono); letter-spacing:.06em }
+.q-course p,.q-agenda small { color:var(--muted) }
+.q-course:hover { border-color:var(--course) }
+.q-agenda a { grid-template-columns:2rem minmax(0,1fr) 1rem; padding:.85rem }
+.q-agenda small,.q-agenda strong { display:block; overflow-wrap:anywhere }
+.q-agenda small { margin-bottom:.3rem }
+[data-curriculum="q1"] .devops-flow .reference-link { display:inline-block; padding-block:.55rem; overflow-wrap:anywhere }
+[data-curriculum="q1"] .devops-flow .order-fold { min-width:0; overflow-wrap:anywhere }
+[data-curriculum="q1"] .devops-flow .check-row { display:flex; align-items:center; gap:.65rem; min-height:48px }
+[data-curriculum="q1"] .devops-flow .check-row input { min-width:0; width:1.25rem; height:1.25rem }

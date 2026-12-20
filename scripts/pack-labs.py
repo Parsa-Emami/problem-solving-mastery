@@ -5,12 +5,14 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 root = Path(__file__).resolve().parent.parent
 paths = [
+    "labs/quarter/README.md", "labs/quarter/check.mjs", "labs/quarter/student.mjs",
+    "site/data/quarter/labs.mjs", "docs/catalog-audit.md",
     "labs/engineering/README.md", "labs/engineering/reference.mts", "labs/engineering/student.mts",
     "labs/engineering/run.mjs", "labs/engineering/client.tsx", "labs/engineering/smoke.mjs",
     "labs/engineering/tsconfig.json", "labs/engineering/evaluate.mts", "labs/engineering/package.json", "labs/engineering/package-lock.json",
     "labs/delivery/compose.yml", "labs/delivery/rehearse.sh", "labs/delivery/lost-update.php",
     "labs/delivery/ReservationTest.php", "labs/delivery/web.php", "labs/delivery/reserve.blade.php",
-    "labs/delivery/migration.php", "labs/delivery/DeliverReservation.php", "labs/delivery/practice.sql",
+    "labs/delivery/migration.php", "labs/delivery/DeliverReservation.php", "labs/delivery/ReserveSeats.php", "labs/delivery/contend.php", "labs/delivery/practice.sql",
     "labs/appsec/README.md", "labs/appsec/check.mjs", "labs/appsec/student.mjs",
     "labs/appsec/orders.mjs", "labs/appsec/rehearse.mjs",
     "site/data/appsec/lessons.mjs", "site/data/appsec/suites.mjs",

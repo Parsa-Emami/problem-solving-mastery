@@ -70,10 +70,13 @@ with zipfile.ZipFile(sys.argv[1]) as archive:
         archive.extract(path, sys.argv[2])
     for path in ('labs/engineering/student.mts','labs/engineering/reference.mts','labs/engineering/evaluate.mts',
                  'labs/engineering/run.mjs','labs/delivery/practice.sql','labs/delivery/DeliverReservation.php',
-                 'labs/delivery/rehearse.sh','labs/engineering/package-lock.json'):
+                 'labs/delivery/rehearse.sh','labs/delivery/ReserveSeats.php','labs/delivery/contend.php',
+                 'labs/quarter/check.mjs','labs/quarter/student.mjs','labs/quarter/README.md',
+                 'site/data/quarter/labs.mjs','docs/catalog-audit.md','labs/engineering/package-lock.json'):
         assert archive.read(path)
         archive.extract(path, sys.argv[2])
     guide = archive.read('LESSONS.md').decode()
+    assert '2027-03-31 · Full Stack Software Engineer 30 · Day 90' in guide
     assert 'Day 90 · Make the readiness decision' in guide and 'Session 12 · Ship and shut down' in guide
     assert 'Read a contract before code' in guide and 'node labs/appsec/check.mjs 8 --mine' in guide
     for text in ('PSM-00-Q01','Principal 90','Interview 90','DevOps 60','NET-06','Permission, trust and human factors','Validate a measurement','Memory model','Security 2027','Evaluate before release','python3 labs/platform/rehearse.py'):
@@ -84,6 +87,7 @@ with zipfile.ZipFile(sys.argv[1]) as archive:
     });
     assert.match(replay,/50\/50 contract checks passed/);
     const offline = {cwd:join(scratch,'offline'),encoding:'utf8'};
+    assert.match(execFileSync(process.execPath,['labs/quarter/check.mjs','--reference'],offline),/18\/18 checks/);
     assert.match(execFileSync(process.execPath,['labs/engineering/run.mjs','all'],offline),/PASS 12 service/);
     const evaluation = JSON.parse(execFileSync(process.execPath,['labs/engineering/evaluate.mts'],offline));
     assert.equal(evaluation.full.wrong,1);

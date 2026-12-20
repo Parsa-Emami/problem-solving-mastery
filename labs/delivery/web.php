@@ -3,7 +3,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Database\UniqueConstraintViolationException;
+use App\Actions\ReserveSeats;
 
 // Local fixture membership. No login provider or client-selected identity.
 $labScope = static function (Request $request): array
@@ -34,19 +34,11 @@ Route::post('/reservations', function (Request $request) use ($labScope) {
         Log::warning('lab.reserve.hold', ['status'=>503]);
         return response()->json(['code'=>'HELD'],503);
     }
-    $key = $scope + ['operation'=>strtolower($input['operation'])];
-    try {
-        $id = DB::transaction(function () use ($scope, $key, $input) {
-            $reservation = DB::table('reservations')->insertGetId($key + ['units'=>$input['units']]);
-            DB::table('reservation_outbox')->insert($scope + ['reservation_id'=>$reservation]);
-            return $reservation;
-        });
-        return response()->json(['id'=>$id,'units'=>$input['units']],201);
-    } catch (UniqueConstraintViolationException $error) {
-        // The failed transaction has ended before we read the winner.
-        $row = DB::table('reservations')->where($key)->first(['id','units']);
-        if (!$row) throw $error;
-        abort_if((int) $row->units !== $input['units'],409);
-        return response()->json($row);
-    }
+    $decision = (new ReserveSeats())->handle($scope, $input['operation'], $input['units']);
+    return match ($decision['state']) {
+        'created' => response()->json($decision['receipt'], 201),
+        'replay' => response()->json($decision['receipt']),
+        'capacity' => response()->json(['code'=>'NO_CAPACITY'], 409),
+        'conflict' => response()->json(['code'=>'CHANGED_INTENT'], 409),
+    };
 });
