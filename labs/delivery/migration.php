@@ -6,6 +6,13 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration {
     public function up(): void
     {
+        Schema::create('seat_pools', function (Blueprint $table) {
+            $table->string('tenant', 16)->primary();
+            $table->unsignedInteger('remaining');
+        });
+        \Illuminate\Support\Facades\DB::table('seat_pools')->insert([
+            ['tenant'=>'red','remaining'=>5], ['tenant'=>'blue','remaining'=>5],
+        ]);
         Schema::create('reservations', function (Blueprint $table) {
             $table->id();
             $table->string('tenant', 16);
@@ -29,6 +36,6 @@ return new class extends Migration {
     }
     public function down(): void
     {
-        foreach (['local_receipts', 'reservation_outbox', 'reservations'] as $name) Schema::dropIfExists($name);
+        foreach (['local_receipts', 'reservation_outbox', 'reservations', 'seat_pools'] as $name) Schema::dropIfExists($name);
     }
 };

@@ -28,7 +28,7 @@ cp .env.example .env
 cp "$lab/migration.php" database/migrations/2026_01_01_000100_create_reservations.php
 cp "$lab/ReservationTest.php" tests/Feature/
 mkdir -p app/Actions
-cp "$lab/DeliverReservation.php" app/Actions/
+cp "$lab/ReserveSeats.php" "$lab/DeliverReservation.php" app/Actions/
 cp "$lab/web.php" routes/web.php
 cp "$lab/reserve.blade.php" resources/views/
 cp "$ui/build/app.js" public/
@@ -42,6 +42,15 @@ for driver in mysql pgsql; do
   if [[ "$driver" == mysql ]]; then export DB_PORT=33941; else export DB_PORT=54941; fi
   php artisan migrate --force
   vendor/bin/phpunit --no-configuration --bootstrap vendor/autoload.php tests/Feature/ReservationTest.php
+  mkdir "$work/$driver"
+  php "$lab/contend.php" "$work/$driver" setup
+  php "$lab/contend.php" "$work/$driver" a &
+  a=$!
+  php "$lab/contend.php" "$work/$driver" b &
+  b=$!
+  wait "$a"
+  wait "$b"
+  php "$lab/contend.php" "$work/$driver" verify
 done
 export APP_ENV=local
 php -S 127.0.0.1:8196 -t public > "$work/server.log" 2>&1 &

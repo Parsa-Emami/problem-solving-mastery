@@ -3,7 +3,7 @@ import type {FormEvent} from 'react';
 import {createRoot} from 'react-dom/client';
 
 function Reserve() {
-  const [quantity,setQuantity] = useState('2');
+  const [quantity,setQuantity] = useState('1');
   const [status,setStatus] = useState('Choose 1 to 5 seats.');
   const [phase,setPhase] = useState<'edit'|'sending'|'retry'|'done'>('edit');
   const operation = useRef<string | null>(null);
@@ -20,7 +20,17 @@ function Reserve() {
         headers:{'Content-Type':'application/json','Accept':'application/json',
           'X-CSRF-TOKEN':document.querySelector<HTMLMetaElement>('meta[name=csrf-token]')!.content},
         body:JSON.stringify({units,operation:operation.current})});
-      if (result.status === 409 || result.status === 403 || result.status === 419) {
+      if (result.status === 409) {
+        const problem:unknown = await result.json();
+        if (problem && typeof problem === 'object' && 'code' in problem && problem.code === 'NO_CAPACITY') {
+          operation.current = null;
+          setPhase('edit');
+          return setStatus('Insufficient seats. Choose fewer seats for a new request.');
+        }
+        setPhase('done');
+        return setStatus('Conflicting request. Verify the original receipt.');
+      }
+      if (result.status === 403 || result.status === 419 || result.status === 422) {
         setPhase('done');
         return setStatus('Stop and verify the session or prior receipt before another operation.');
       }
@@ -28,7 +38,7 @@ function Reserve() {
       const receipt:unknown = await result.json();
       if (!receipt || typeof receipt !== 'object' || !('id' in receipt) || !Number.isSafeInteger(receipt.id)
         || !('units' in receipt) || receipt.units !== units) throw Error('Invalid receipt');
-      setStatus('Reserved '+units+' seats · receipt '+receipt.id);
+      setStatus('Reserved '+units+(units===1?' seat':' seats')+' · receipt '+receipt.id);
       setPhase('done');
     } catch {
       setStatus('No confirmation. Retry the same request.');

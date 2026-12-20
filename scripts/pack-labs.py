@@ -10,7 +10,7 @@ paths = [
     "labs/engineering/tsconfig.json", "labs/engineering/evaluate.mts", "labs/engineering/package.json", "labs/engineering/package-lock.json",
     "labs/delivery/compose.yml", "labs/delivery/rehearse.sh", "labs/delivery/lost-update.php",
     "labs/delivery/ReservationTest.php", "labs/delivery/web.php", "labs/delivery/reserve.blade.php",
-    "labs/delivery/migration.php", "labs/delivery/DeliverReservation.php", "labs/delivery/practice.sql",
+    "labs/delivery/migration.php", "labs/delivery/DeliverReservation.php", "labs/delivery/ReserveSeats.php", "labs/delivery/contend.php", "labs/delivery/practice.sql",
     "labs/appsec/README.md", "labs/appsec/check.mjs", "labs/appsec/student.mjs",
     "labs/appsec/orders.mjs", "labs/appsec/rehearse.mjs",
     "site/data/appsec/lessons.mjs", "site/data/appsec/suites.mjs",

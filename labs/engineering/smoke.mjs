@@ -25,5 +25,16 @@ try {
   assert.equal(operations.length,2);
   assert.ok(operations[0] && operations[0] === operations[1]);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth),true);
+  await page.reload();
+  await page.getByLabel('Seats').fill('4');
+  await page.getByRole('button',{name:'Reserve'}).click();
+  await page.getByRole('status').filter({hasText:'Insufficient seats'}).waitFor({timeout:10000});
+  assert.equal(await page.getByLabel('Seats').isEnabled(),true);
+  assert.notEqual(operations[1],operations[2]);
+  await page.getByLabel('Seats').fill('1');
+  await page.getByRole('button',{name:'Reserve'}).click();
+  await page.getByRole('status').filter({hasText:'Reserved 1 seat'}).waitFor({timeout:10000});
+  assert.notEqual(operations[2],operations[3]);
+  console.log('PASS · Capacity refusal, editable quantity and new operation after correction');
   console.log('PASS · Laravel + React · 503, log, rollback, same operation and receipt');
 } finally { await browser.close(); }
