@@ -130,11 +130,18 @@ const loopCases = [
   ['Rotating credentials', 'Code an expiry-aware in-memory index, design a key-rotation rollout and defend a decision from KeyHelix.'],
   ['Tenant policy', 'Code a deny-by-default decision table for a fictional product, design policy propagation across services and defend a revocation assumption from PolicyHelix.'],
 ];
+const pairingChanges=[
+  'Have your partner cancel during backoff. Swap roles and prove the next operation never starts.',
+  'Split a multibyte character across chunks. Swap roles to test decoding, memory use and a final incomplete row.',
+  'Ask your partner to unsubscribe during dispatch. Swap roles to define stable iteration and test exactly which callbacks ran.',
+  'Let the fake clock expire a waiter as a connection returns. Swap roles and assert exactly one owner and no lost capacity.',
+];
 const mocks = mockDefinitions.flatMap(([topic,minutes,count,bank],group) => Array.from({length:count},(_,index) => {
   const exercise = bank[index];
   const [title,loop] = loopCases[index] ?? [];
   const prompt = group === 16
     ? loop+' Run 45 minutes coding, 50 design, 35 defensive review, 30 portfolio/behavioral and 20 debrief. Ask an engineer to introduce a changed requirement.'
+    : topic==='Pair programming' ? exercise.prompt+' '+pairingChanges[index]+' Record the question that changed your design. Label a solo rehearsal explicitly.'
     : exercise.prompt+' Capture time, questions asked, tests or supporting evidence, and one follow-up that changes an assumption.';
   return {id:'mock-'+(group+1)+'-'+(index+1),kind:'mock',minutes,topic,prompt,exercise,
     title:topic+' · '+(group === 16 ? title : exercise.title), fullLoop:group === 16};

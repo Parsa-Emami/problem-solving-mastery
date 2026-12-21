@@ -5,31 +5,37 @@ A training lab for independent problem solving, engineering judgment and technic
 [**Open Mastery Lab**](https://parsa-emami.github.io/problem-solving-mastery/) · [Practice library](https://parsa-emami.github.io/problem-solving-mastery/#practice) · [Roadmap](ROADMAP.md) · [Daily exercises](daily/) · [Progress and scoring](PROGRESS.md) · [Skill matrix](SKILL-MATRIX.md)
 
 
+## Test your skills after a course
+
+[40 transfer labs](https://parsa-emami.github.io/problem-solving-mastery/#academy/transfer) · [First challenge](https://parsa-emami.github.io/problem-solving-mastery/#academy/transfer/craft) · [Local instructions](labs/transfer/README.md) · [Course-by-course audit](docs/catalog-audit.md)
+
+Predict an output without multiple choice. Implement the contract, test a boundary and save a counterexample. A different case opens seven calendar days after your first correct result. Each study area includes four local test cases, two separate browser inputs and a project for a reviewer to challenge. The workbook and starter files are in **Weekly planner → Download lab kit**. Existing lesson IDs and first answers are preserved.
+
 ## Engineering and security Academy
 
-[Choose a course](https://parsa-emami.github.io/problem-solving-mastery/#academy/practice) · [Start with a lost acknowledgement](https://parsa-emami.github.io/problem-solving-mastery/#academy/course/craft/1) · [Five study routes](https://parsa-emami.github.io/problem-solving-mastery/#academy/roadmap) · [24-week guide](docs/academy.md) · [Run the labs](labs/academy/README.md)
+[Choose a course](https://parsa-emami.github.io/problem-solving-mastery/#academy/practice) · [Start with a lost acknowledgement](https://parsa-emami.github.io/problem-solving-mastery/#academy/course/craft/1) · [Five study routes](https://parsa-emami.github.io/problem-solving-mastery/#academy/roadmap) · [46-week guide](docs/academy.md) · [Run the labs](labs/academy/README.md)
 
-Build a reliable booking flow, diagnose a missing receipt, decide whether to promote a release and defend your recovery plan. The Academy adds **17 English courses, 108 two-hour lessons, 66 primary sources and 24 self-reviews**. Each lesson combines a worked idea, an assignment, a changed assumption, a reasoning check and a private evidence record. Choose any course in Weekly planner. The offline kit includes all 102 model checks and two integrated drills.
+Build a reliable booking flow, diagnose a missing receipt, decide whether to promote a release and defend your recovery plan. The Academy adds **17 English courses, 204 two-hour lessons, 78 primary sources and 48 self-reviews**. Each lesson combines a worked idea, an assignment, a changed assumption, a reasoning check and a private evidence record. Choose any course in Weekly planner. The offline kit includes all 102 model checks and two integrated drills.
 
 | Course | Path | Lessons | Project outcome |
 | --- | --- | ---: | --- |
-| [Software Engineer 1% · Engineering judgment](https://parsa-emami.github.io/problem-solving-mastery/#academy/course/craft) | Engineering | 8 | Find a causal explanation, test it and defend a reversible decision. |
-| [Software Architecture · Evolution](https://parsa-emami.github.io/problem-solving-mastery/#academy/course/archlab) | Engineering | 8 | Migrate a booking boundary while preserving writer authority and old readers. |
-| [Full Stack · Reliable delivery](https://parsa-emami.github.io/problem-solving-mastery/#academy/course/stacklab) | Engineering | 8 | Deliver an accessible receipt flow that survives stale replies and duplicate submissions. |
-| [DevOps · Platform operations](https://parsa-emami.github.io/problem-solving-mastery/#academy/course/ops) | Engineering | 8 | Keep a workload available during a change and reverse a failed canary. |
-| [Cloud Engineering · AWS, Azure and Google Cloud](https://parsa-emami.github.io/problem-solving-mastery/#academy/course/cloudlab) | Engineering | 8 | Size a multi-zone service, compare three providers and rehearse data recovery. |
-| [DevSecOps · Release assurance](https://parsa-emami.github.io/problem-solving-mastery/#academy/course/devsecops) | Engineering | 8 | Bind promotion to tested bytes and verified origin, then rehearse a hold. |
-| [CEH · Defensive companion](https://parsa-emami.github.io/problem-solving-mastery/#academy/course/ceh) | CEH | 20 | Build a twenty-control assurance report with a midpoint and final defense. |
-| [PEN-200 · Assessment governance](https://parsa-emami.github.io/problem-solving-mastery/#academy/course/pen200) | OffSec 200 | 4 | Document an authorized assessment and close findings on the tested revision. |
-| [PEN-210 · Wireless assurance](https://parsa-emami.github.io/problem-solving-mastery/#academy/course/pen210) | OffSec 200 | 4 | Model segmentation and restore managed access during a policy change. |
-| [WEB-200 · Web controls](https://parsa-emami.github.io/problem-solving-mastery/#academy/course/web200) | OffSec 200 | 4 | Verify scoped responses, cache separation and side effects in the Order API. |
-| [SOC-200 · Defensive analysis](https://parsa-emami.github.io/problem-solving-mastery/#academy/course/soc200) | OffSec 200 | 4 | Reconcile synthetic telemetry and brief the next shift on missing evidence. |
-| [TH-200 · Detection evaluation](https://parsa-emami.github.io/problem-solving-mastery/#academy/course/th200) | OffSec 200 | 4 | Test a hypothesis on labeled batches and estimate analyst workload. |
-| [IR-200 · Incident response](https://parsa-emami.github.io/problem-solving-mastery/#academy/course/ir200) | OffSec 200 | 4 | Plan containment and verify recovery time and missing history separately. |
-| [PEN-300 · Control resilience](https://parsa-emami.github.io/problem-solving-mastery/#academy/course/pen300) | OffSec 300 | 4 | Identify correlated dependencies and rehearse degraded access with a safe stop. |
-| [WEB-300 · Secure code review](https://parsa-emami.github.io/problem-solving-mastery/#academy/course/web300) | OffSec 300 | 4 | Review authority across queues, concurrent approvals and rollback boundaries. |
-| [EXP-301 · Memory safety](https://parsa-emami.github.io/problem-solving-mastery/#academy/course/exp301) | OffSec 300 | 4 | Specify safe length and lifetime contracts and test bounded state transitions. |
-| [AI-300 · AI assurance](https://parsa-emami.github.io/problem-solving-mastery/#academy/course/ai300) | OffSec 300 | 4 | Bind authority to a proposal and test suspension with pending work. |
+| [Software Engineer 1% · Engineering judgment](https://parsa-emami.github.io/problem-solving-mastery/#academy/course/craft) | Engineering | 16 | Find a causal explanation, test it and defend a reversible decision. |
+| [Software Architecture · Evolution](https://parsa-emami.github.io/problem-solving-mastery/#academy/course/archlab) | Engineering | 16 | Migrate a booking boundary while preserving writer authority and old readers. |
+| [Full Stack · Reliable delivery](https://parsa-emami.github.io/problem-solving-mastery/#academy/course/stacklab) | Engineering | 16 | Deliver an accessible receipt flow that survives stale replies and duplicate submissions. |
+| [DevOps · Platform operations](https://parsa-emami.github.io/problem-solving-mastery/#academy/course/ops) | Engineering | 16 | Keep a workload available during a change and reverse a failed canary. |
+| [Cloud Engineering · AWS, Azure and Google Cloud](https://parsa-emami.github.io/problem-solving-mastery/#academy/course/cloudlab) | Engineering | 16 | Size a multi-zone service, compare three providers and rehearse data recovery. |
+| [DevSecOps · Release assurance](https://parsa-emami.github.io/problem-solving-mastery/#academy/course/devsecops) | Engineering | 16 | Bind promotion to tested bytes and verified origin, then rehearse a hold. |
+| [CEH · Defensive companion](https://parsa-emami.github.io/problem-solving-mastery/#academy/course/ceh) | CEH | 28 | Build a twenty-control assurance report with a midpoint and final defense. |
+| [PEN-200 · Assessment governance](https://parsa-emami.github.io/problem-solving-mastery/#academy/course/pen200) | OffSec 200 | 8 | Document an authorized assessment and close findings on the tested revision. |
+| [PEN-210 · Wireless assurance](https://parsa-emami.github.io/problem-solving-mastery/#academy/course/pen210) | OffSec 200 | 8 | Model segmentation and restore managed access during a policy change. |
+| [WEB-200 · Web controls](https://parsa-emami.github.io/problem-solving-mastery/#academy/course/web200) | OffSec 200 | 8 | Verify scoped responses, cache separation and side effects in the Order API. |
+| [SOC-200 · Defensive analysis](https://parsa-emami.github.io/problem-solving-mastery/#academy/course/soc200) | OffSec 200 | 8 | Reconcile synthetic telemetry and brief the next shift on missing evidence. |
+| [TH-200 · Detection evaluation](https://parsa-emami.github.io/problem-solving-mastery/#academy/course/th200) | OffSec 200 | 8 | Test a hypothesis on labeled batches and estimate analyst workload. |
+| [IR-200 · Incident response](https://parsa-emami.github.io/problem-solving-mastery/#academy/course/ir200) | OffSec 200 | 8 | Plan containment and verify recovery time and missing history separately. |
+| [PEN-300 · Control resilience](https://parsa-emami.github.io/problem-solving-mastery/#academy/course/pen300) | OffSec 300 | 8 | Identify correlated dependencies and rehearse degraded access with a safe stop. |
+| [WEB-300 · Secure code review](https://parsa-emami.github.io/problem-solving-mastery/#academy/course/web300) | OffSec 300 | 8 | Review authority across queues, concurrent approvals and rollback boundaries. |
+| [EXP-301 · Memory safety](https://parsa-emami.github.io/problem-solving-mastery/#academy/course/exp301) | OffSec 300 | 8 | Specify safe length and lifetime contracts and test bounded state transitions. |
+| [AI-300 · AI assurance](https://parsa-emami.github.io/problem-solving-mastery/#academy/course/ai300) | OffSec 300 | 8 | Bind authority to a proposal and test suspension with pending work. |
 
 The security courses are independent defensive companions to public CEH and OffSec topic lists. They use fictional cases and local models. They exclude commercial courseware, offensive procedures and exam content. The [mapping and maintenance guide](docs/academy.md) explains coverage, prerequisites, limits and the weekly source review. The 1% title is a learning goal.
 
@@ -39,6 +45,7 @@ From a clone or an extracted lab kit, try Node 24 without installing packages.
 node labs/academy/recover.mjs
 node labs/academy/check.mjs all --reference
 node labs/academy/release.mjs
+node labs/transfer/check.mjs all --reference
 ~~~
 
 ## Q1 2027 engineering

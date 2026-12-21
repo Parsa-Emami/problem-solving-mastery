@@ -1,5 +1,6 @@
 import { isAcademy } from './academy-state.mjs';
-import { isQuarter } from './quarter-state.mjs';
+import { resultFor,transferHref } from './transfer-state.mjs';
+import { isQuarter,titles } from './quarter-state.mjs';
 import { engineeringTrack,practiceReport } from './engineering-state.mjs';
 import { isCourse,securityHref,fieldResult } from './field-state.mjs';
 import { addDays,daysBetween } from './data/calendar.mjs';
@@ -107,6 +108,8 @@ export async function planWeek(input,state,today) {
   const start = plan.start > today ? plan.start : today;
   const areas = [plan.main,plan.secondary].filter(Boolean);
   const queues = await Promise.all(areas.map(area => queueFor(area,state,today)));
+  // Delayed predictions enter the selected lane on or after their due day, once per preview.
+  const reviews=areas.map(area=>(area==='q1'?Object.keys(titles):[area]).filter(key=>state.transfer?.[key]?.initial));
   // Preserve the alternating cadence as the seven-day window moves forward.
   const daysSinceStart = plan.start ? daysBetween(plan.start,start) : 0;
   const skipped = Math.floor(daysSinceStart/7)*plan.days.length
@@ -123,6 +126,12 @@ export async function planWeek(input,state,today) {
     for (let j=0; j<areas.length && remaining; j++) {
       const lane = (first+j)%areas.length;
       const queue = queues[lane];
+      const ready=reviews[lane].filter(key=>{
+        const r=resultFor(key,state.transfer[key],date);
+        return r.available&&!r.retained;
+      });
+      reviews[lane]=reviews[lane].filter(key=>!ready.includes(key));
+      queue.unshift(...ready.map(key=>({title:'Delayed retest · '+key,minutes:15,href:transferHref(key),timed:true})));
       while (queue.length && remaining) {
         const next = queue[0];
         if (next.timed && next.minutes > remaining) {
