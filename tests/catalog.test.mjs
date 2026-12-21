@@ -12,6 +12,7 @@ import reverse from '../site/data/specializations/reverse.mjs';
 import readiness from '../site/data/specializations/security.mjs';
 import social from '../site/data/social/course.mjs';
 import {courses as engineering} from '../site/data/engineering/index.mjs';
+import {lessons} from '../site/data/academy/index.mjs';
 import {calendar} from '../site/data/quarter/index.mjs';
 
 test('workbook includes each teaching unit, keeps benchmark prompts private and attaches primary readings locally',()=>{
@@ -46,6 +47,7 @@ test('workbook includes each teaching unit, keeps benchmark prompts private and 
     const label=[...headings.keys()].find(h=>h.startsWith(i.date+' · ') && h.endsWith('Day '+i.day+' · '+i.title));
     present(label,i.task,i.output,i.reading[1],i.quiz.why);
   }
-  assert.equal(included,1300);
+  for(const i of lessons) present(i.id+' · '+i.title,i.concept,i.task,i.transfer,i.output,i.reading[1],i.quiz.why);
+  assert.equal(included,1408);
   assert.equal(interviews.filter(i=>i.kind==='benchmark').length,32);
 });

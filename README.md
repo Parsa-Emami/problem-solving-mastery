@@ -5,9 +5,45 @@ A training lab for independent problem solving, engineering judgment and technic
 [**Open Mastery Lab**](https://parsa-emami.github.io/problem-solving-mastery/) · [Practice library](https://parsa-emami.github.io/problem-solving-mastery/#practice) · [Roadmap](ROADMAP.md) · [Daily exercises](daily/) · [Progress and scoring](PROGRESS.md) · [Skill matrix](SKILL-MATRIX.md)
 
 
+## Engineering and security Academy
+
+[Choose a course](https://parsa-emami.github.io/problem-solving-mastery/#academy/practice) · [Start with a lost acknowledgement](https://parsa-emami.github.io/problem-solving-mastery/#academy/course/craft/1) · [Five study routes](https://parsa-emami.github.io/problem-solving-mastery/#academy/roadmap) · [24-week guide](docs/academy.md) · [Run the labs](labs/academy/README.md)
+
+Build a reliable booking flow, diagnose a missing receipt, decide whether to promote a release and defend your recovery plan. The Academy adds **17 English courses, 108 two-hour lessons, 66 primary sources and 24 self-reviews**. Each lesson combines a worked idea, an assignment, a changed assumption, a reasoning check and a private evidence record. Choose any course in Weekly planner. The offline kit includes all 102 model checks and two integrated drills.
+
+| Course | Path | Lessons | Project outcome |
+| --- | --- | ---: | --- |
+| [Software Engineer 1% · Engineering judgment](https://parsa-emami.github.io/problem-solving-mastery/#academy/course/craft) | Engineering | 8 | Find a causal explanation, test it and defend a reversible decision. |
+| [Software Architecture · Evolution](https://parsa-emami.github.io/problem-solving-mastery/#academy/course/archlab) | Engineering | 8 | Migrate a booking boundary while preserving writer authority and old readers. |
+| [Full Stack · Reliable delivery](https://parsa-emami.github.io/problem-solving-mastery/#academy/course/stacklab) | Engineering | 8 | Deliver an accessible receipt flow that survives stale replies and duplicate submissions. |
+| [DevOps · Platform operations](https://parsa-emami.github.io/problem-solving-mastery/#academy/course/ops) | Engineering | 8 | Keep a workload available during a change and reverse a failed canary. |
+| [Cloud Engineering · AWS, Azure and Google Cloud](https://parsa-emami.github.io/problem-solving-mastery/#academy/course/cloudlab) | Engineering | 8 | Size a multi-zone service, compare three providers and rehearse data recovery. |
+| [DevSecOps · Release assurance](https://parsa-emami.github.io/problem-solving-mastery/#academy/course/devsecops) | Engineering | 8 | Bind promotion to tested bytes and verified origin, then rehearse a hold. |
+| [CEH · Defensive companion](https://parsa-emami.github.io/problem-solving-mastery/#academy/course/ceh) | CEH | 20 | Build a twenty-control assurance report with a midpoint and final defense. |
+| [PEN-200 · Assessment governance](https://parsa-emami.github.io/problem-solving-mastery/#academy/course/pen200) | OffSec 200 | 4 | Document an authorized assessment and close findings on the tested revision. |
+| [PEN-210 · Wireless assurance](https://parsa-emami.github.io/problem-solving-mastery/#academy/course/pen210) | OffSec 200 | 4 | Model segmentation and restore managed access during a policy change. |
+| [WEB-200 · Web controls](https://parsa-emami.github.io/problem-solving-mastery/#academy/course/web200) | OffSec 200 | 4 | Verify scoped responses, cache separation and side effects in the Order API. |
+| [SOC-200 · Defensive analysis](https://parsa-emami.github.io/problem-solving-mastery/#academy/course/soc200) | OffSec 200 | 4 | Reconcile synthetic telemetry and brief the next shift on missing evidence. |
+| [TH-200 · Detection evaluation](https://parsa-emami.github.io/problem-solving-mastery/#academy/course/th200) | OffSec 200 | 4 | Test a hypothesis on labeled batches and estimate analyst workload. |
+| [IR-200 · Incident response](https://parsa-emami.github.io/problem-solving-mastery/#academy/course/ir200) | OffSec 200 | 4 | Plan containment and verify recovery time and missing history separately. |
+| [PEN-300 · Control resilience](https://parsa-emami.github.io/problem-solving-mastery/#academy/course/pen300) | OffSec 300 | 4 | Identify correlated dependencies and rehearse degraded access with a safe stop. |
+| [WEB-300 · Secure code review](https://parsa-emami.github.io/problem-solving-mastery/#academy/course/web300) | OffSec 300 | 4 | Review authority across queues, concurrent approvals and rollback boundaries. |
+| [EXP-301 · Memory safety](https://parsa-emami.github.io/problem-solving-mastery/#academy/course/exp301) | OffSec 300 | 4 | Specify safe length and lifetime contracts and test bounded state transitions. |
+| [AI-300 · AI assurance](https://parsa-emami.github.io/problem-solving-mastery/#academy/course/ai300) | OffSec 300 | 4 | Bind authority to a proposal and test suspension with pending work. |
+
+The security courses are independent defensive companions to public CEH and OffSec topic lists. They use fictional cases and local models. They exclude commercial courseware, offensive procedures and exam content. The [mapping and maintenance guide](docs/academy.md) explains coverage, prerequisites, limits and the weekly source review. The 1% title is a learning goal.
+
+From a clone or an extracted lab kit, try Node 24 without installing packages.
+
+~~~sh
+node labs/academy/recover.mjs
+node labs/academy/check.mjs all --reference
+node labs/academy/release.mjs
+~~~
+
 ## Q1 2027 engineering
 
-[Start day 1](https://parsa-emami.github.io/problem-solving-mastery/#q1/day/1) · [Open the calendar](https://parsa-emami.github.io/problem-solving-mastery/#q1/roadmap) · [Set up the project](labs/quarter/README.md) · [Review all 23 study areas](docs/catalog-audit.md)
+[Start day 1](https://parsa-emami.github.io/problem-solving-mastery/#q1/day/1) · [Open the calendar](https://parsa-emami.github.io/problem-solving-mastery/#q1/roadmap) · [Set up the project](labs/quarter/README.md) · [Review all 40 study areas](docs/catalog-audit.md)
 
 Follow one reservation through a design decision, a capacity model and a working product. The schedule rotates across three courses from 1 January through 31 March. Allow two hours every day, 180 hours in all, plus initial setup. Activate it in the [Q1 workspace](https://parsa-emami.github.io/problem-solving-mastery/#q1/workspace) to replace a saved weekly plan. Each course also works on its own and shares progress with the calendar.
 
@@ -26,7 +62,7 @@ Each course contains 30 English lessons. Complete one reasoning check and save e
 
 ## Plan your week
 
-The English curriculum spans eleven tracks and a networking lab. Open **Weekly planner**, choose one or two areas, select study days and allocate 15–360 minutes per day. A rolling seven-day plan links directly to unfinished work. It alternates tracks, splits longer labs and flags timed assessments that need a longer sitting. The planner respects available benchmarks and Principal prerequisites. Recording an attempt does not automatically satisfy a gate.
+The English curriculum spans twelve tracks and a networking lab. Open **Weekly planner**, choose one or two areas, select study days and allocate 15–360 minutes per day. A rolling seven-day plan links directly to unfinished work. It alternates tracks, splits longer labs and flags timed assessments that need a longer sitting. The planner respects available benchmarks and Principal prerequisites. Recording an attempt does not automatically satisfy a gate.
 
 - **Local only** keeps the schedule focused on practice. Choose **Save for offline use** while connected on HTTPS or localhost. Wait for confirmation, then reopen the same address in the same browser. A browser may evict saved site data. Keep a JSON backup.
 - **Online** adds a reading list for the current week. Attempt the task before consulting references and arrange review with a consenting partner when useful.

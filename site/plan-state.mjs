@@ -1,10 +1,11 @@
+import { areas } from './academy-state.mjs';
 import { quarterAreas,overlap } from './quarter-state.mjs';
 import { engineeringTracks } from './engineering-state.mjs';
 import { courseNames } from './field-state.mjs';
 import { isDate } from './data/calendar.mjs';
 
 export const focusAreas = {
-  ...courseNames,...engineeringTracks,...quarterAreas,
+  ...courseNames,...engineeringTracks,...quarterAreas,...areas,
   'mastery-24':'Problem Solving','principal-90':'Principal 90','devops-60':'DevOps 60',
   network:'Networking Lab','red-readiness-90':'Red Team Readiness','reverse-90':'Reverse Engineering',
   'social-90':'Social Engineering','interview-90':'Interview 90',

@@ -36,6 +36,9 @@ try {
   await page.getByRole('dialog',{name:'Reverse words'}).waitFor();
   await page.keyboard.press('Escape');
   for (const [hash,title] of [
+    ['#academy/course/ceh/1','Set an assessment boundary'],
+    ['#academy/course/ai300/4','Rehearse a controlled shutdown'],
+    ['#academy/course/cloudlab/4','Survive the loss of a zone'],
     ['#q1/course/architecture','Software Architecture'],
     ['#q1/course/design','System Design'],
     ['#q1/course/fullstack','Full Stack Software Engineer'],
@@ -63,7 +66,7 @@ try {
   await page.locator('#study-plan > summary').click();
   await page.getByRole('button',{name:'Save weekly plan'}).waitFor();
   if (errors.length) throw Error(errors.join('\n'));
-  console.log('Verified all eleven curriculum tabs, the networking lab, calibration, exercise deep links and planner at '+base.pathname);
+  console.log('Verified all twelve curriculum tabs, the networking lab, calibration, exercise deep links and planner at '+base.pathname);
 } finally {
   await browser.close();
 }

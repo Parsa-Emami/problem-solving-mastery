@@ -1,10 +1,11 @@
+import {validAcademyId} from './academy-state.mjs';
 export const engineeringTracks = {node:'Node.js Crash Course',backend:'Backend 90'};
-export const engineeringTrack = key => key==='q1' || Object.hasOwn(engineeringTracks,key);
+export const engineeringTrack = key => key==='q1' || key==='academy' || Object.hasOwn(engineeringTracks,key);
 export const sessionHref = (track,n) => '#'+track+'/'+(track === 'node' ? 'session' : 'day')+'/'+n;
 export const modes = ['Phone walkthrough','Assisted implementation','Independent implementation'];
 const time = at => Number.isSafeInteger(at) && at>0 && at<=8640000000000000;
 const newer = (a,b) => !a || b.at>a.at || b.at===a.at && JSON.stringify(b)>JSON.stringify(a) ? b : a;
-const validId = key => /^(?:(?:architecture|design|fullstack)\/(?:[1-9]|[12]\d|30)|node\/(?:[1-9]|1[0-2])|backend\/(?:[1-9]|[1-8]\d|90))$/.test(key);
+const validId = key => validAcademyId(key) || /^(?:(?:architecture|design|fullstack)\/(?:[1-9]|[12]\d|30)|node\/(?:[1-9]|1[0-2])|backend\/(?:[1-9]|[1-8]\d|90))$/.test(key);
 export function readEngineering(...snapshots) {
   const result = {};
   for (const snapshot of snapshots) {
