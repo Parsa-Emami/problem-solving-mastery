@@ -1,0 +1,26 @@
+// Reading, title, principle, build, changed condition, evidence, problem, expected output, reasoning.
+export default [
+  ["Retain provenance across an emergency rebuild", [
+    ["slsa","Match the deployed artifact to its evidence",
+      "A build label can be reused. Use immutable subject identity and a trusted verifier result when comparing evidence.",
+      "Join fictional build, test and deployment tables. Reject evidence for a different subject even when the release label matches.",
+      "An emergency rebuild changes one input and retains the label.",
+      "Release comparison and unsupported subjects.",
+      "Tested IDs [3,5,6,9] and deployed IDs [3,4,6,8] differ. Which deployed IDs lack tests?",[4,8],
+      "Neither four nor eight appears in the tested set."],
+    ["patch","Trace a component notice to running cohorts",
+      "A package can be present in a build tool, a distributed artifact or the active runtime. Each calls for different action.",
+      "Map a synthetic component notice through two builds to running instances. Record unknown versions separately.",
+      "One consumer adds a runtime extension outside the build inventory.",
+      "Component lineage and fresh observation request.",
+      "Five deployed images each run four instances. Two images contain a reviewed component. How many instances use those images?",8,
+      "Each of the two images contributes four instances."],
+    ["ssdf","Validate recovery after a release hold",
+      "Stopping publication prevents further distribution but does not account for already installed copies. Verify corrective deployment and residual exposure.",
+      "Rehearse a local release hold, replacement approval and installed-artifact reconciliation.",
+      "A mirror retains an older copy past the withdrawal deadline.",
+      "Containment ledger, replacement evidence and open exceptions.",
+      "Installations 1–6 must report replacement 12 or verified retirement. Reports [ID,release] are [1,12],[2,11],[3,12],[2,12],[4,11]. Installation 5 retired. A mirror still reports 11. Return [current IDs,stale IDs,unknown IDs,hold may close bit] based on the last report for each ID.",[[1,2,3],[4],[6],0],
+      "Two supersedes its old report. Retirement accounts for 5. Four is stale, six lacks evidence and the mirror could distribute the withdrawn release. Report these separately."],
+  ]],
+];

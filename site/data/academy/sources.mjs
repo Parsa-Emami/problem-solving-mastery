@@ -1,6 +1,8 @@
+import {readings} from '../studies/readings.mjs';
 // Keep the review date scoped to this collection. See docs/academy.md for the review procedure.
 export const reviewed='2026-12-21';
 export const sources={
+  ...readings,
   ceh:['EC-Council · CEH AI module outline','https://www.eccouncil.org/train-certify/certified-ethical-hacker-ceh/'],
   handbook:['EC-Council · CEH candidate handbook, Appendix A','https://cert.eccouncil.org/images/doc/CEH-Handbook-v7.3.pdf'],
   catalog:['OffSec · Course inventory','https://help.offsec.com/hc/en-us/articles/4480828395156-What-s-included-in-your-library'],

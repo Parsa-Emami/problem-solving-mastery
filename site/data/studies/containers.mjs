@@ -1,0 +1,26 @@
+// Reading, title, principle, build, changed condition, evidence, problem, expected output, reasoning.
+export default [
+  ["Follow one workload through replacement", [
+    ["rbac","Reconcile a workload service account",
+      "A service account can receive permissions from several bindings. List every contributor to each effective operation.",
+      "Compute local permission unions for two namespaces and test the effect of removing a binding.",
+      "One permission is inherited twice. Preserve provenance for both paths.",
+      "Grant graph and before/after assertion.",
+      "Bindings grant [1,2,5] and [2,4,5]. How many distinct actions are available?",4,
+      "The union is one, two, four and five."],
+    ["quota","Test the sidecar resource budget",
+      "A sidecar changes the resource request per pod. Account for rollout overlap before approving the manifest.",
+      "Compute total requested CPU and memory with and without a sidecar in a local manifest fixture.",
+      "A replacement overlaps two old pods. Identify the first quota violation.",
+      "Resource table and rejected configuration.",
+      "Five pods each request 350 millicores plus a 90 millicore sidecar. Return total requested millicores.",2200,
+      "Each pod requires 440 millicores."],
+    ["pod","Compare admitted and observed security contexts",
+      "Admission checks describe the submitted workload. Existing replicas may still run a different configuration.",
+      "Compare desired and observed service account, revision and policy status per replica. Keep absent observations unknown.",
+      "A replacement is ready before the observation pipeline catches up.",
+      "Fleet evidence and safe completion rule.",
+      "Four replicas must run revision 8, account 2 and policy flag 1. Observations [ID,revision,account,flag] are [1,8,2,1],[2,8,3,1],[3,7,2,1]. A later observation replaces 3 with [3,8,2,1]. Return [verified IDs,contradicted IDs,unknown IDs,rollout complete bit].",[[1,3],[2],[4],0],
+      "Use only the latest observation per replica. Replica 2 uses another account and 4 has no evidence. Readiness alone cannot close either gap."],
+  ]],
+];

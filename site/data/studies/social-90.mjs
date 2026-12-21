@@ -1,0 +1,26 @@
+// Reading, title, principle, build, changed condition, evidence, problem, expected output, reasoning.
+export default [
+  ["Design a humane verification service", [
+    ["identity","Offer an accessible recovery alternative",
+      "A person may be unable to use a primary recovery channel. Preserve the same verification objective through an approved alternative.",
+      "Write a fictional service-desk decision tree for standard recovery, accessibility support and unresolved identity. Use no real contacts.",
+      "A fallback channel is temporarily unavailable. Preserve the request and offer a timed review.",
+      "Decision tree, accessibility check and refusal wording.",
+      "Of 30 recovery cases, 19 use the primary method and 8 use an approved alternative. How many still need review?",3,
+      "Twenty-seven cases have an established route."],
+    ["privacyProfile","Minimize verification notes",
+      "A desk can record method, result and next action without retaining sensitive answers. Separate restricted lookup data from ordinary notes.",
+      "Create a structured synthetic ticket and verify its exported view contains only approved fields. Check cancellation and error cases.",
+      "A free-text note contains a fictional private marker. Remove it from shared output.",
+      "Two audience views and retention criteria.",
+      "An internal ticket has 13 fields. Five are restricted and two additional fields serve no ongoing purpose. How many remain in the shared record?",6,
+      "Seven distinct fields are excluded."],
+    ["controls","Measure safe resolution and user burden",
+      "Verification outcomes include incorrect approvals, mistaken holds and legitimate completion time. Optimizing only one can burden users.",
+      "Run a paper exercise over fictional tickets. Score correct routing and missed service deadlines separately. Add reviewer feedback on respectful language.",
+      "An approved accessibility route takes longer. Investigate the delay without relaxing authorization.",
+      "Outcome table, improvement plan and rerun condition.",
+      "Fictional tickets [legitimate,approved,minutes] are [1,1,6],[1,1,11],[0,0,5],[1,0,7],[0,1,4],[1,1,10]. A timely completion is an approved legitimate request in at most 10 minutes. Return [incorrect approvals,legitimate holds,timely completion percentage among legitimate requests,late legitimate approvals].",[1,1,50,1],
+      "There are four legitimate requests including the hold. Only two complete by the deadline. Review the mistaken approval separately from the delayed accessibility path and avoid changing verification on the basis of speed alone."],
+  ]],
+];

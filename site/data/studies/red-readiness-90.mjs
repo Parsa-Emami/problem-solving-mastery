@@ -1,0 +1,26 @@
+// Reading, title, principle, build, changed condition, evidence, problem, expected output, reasoning.
+export default [
+  ["Deliver a defensible scoped assurance review", [
+    ["controls","Bind a claim to written permission",
+      "A broad project name cannot establish permission for every asset and period. Keep scope changes distinct from observed outcomes.",
+      "Build a fictional approval register with owners, active dates and permitted evidence types. Refuse out-of-scope rows without interacting with any system.",
+      "The owner narrows the approved dates after planning.",
+      "Authorization ledger with an explicit stop rule.",
+      "An approved interval is [4,12). Observations occurred on days 3,4,7,12. How many fall inside?",2,
+      "Only days four and seven are eligible."],
+    ["risk","Estimate exposure without overstating coverage",
+      "A missing observation is uncertainty. Estimate the range of supported compliance claims before ranking next checks.",
+      "Score a synthetic evidence packet, label gaps by consequence and prepare a prioritized request for additional records.",
+      "All missing observations belong to the highest-impact group.",
+      "Coverage limits and a revised recommendation.",
+      "A register has 25 controls, 17 supported, 3 contradicted and 5 unknown. Maximum possible supported count?",22,
+      "Unknowns can increase support by at most five."],
+    ["controls","Defend a limited retest conclusion",
+      "A retest on one revision only closes the matching scope. Document the remaining fleet separately.",
+      "Prepare a redacted assessment appendix and executive summary using fictional changes. Ask a reviewer to challenge one inference.",
+      "A second owner reports a different revision after closure.",
+      "Versioned conclusion, evidence references and retest assignment.",
+      "Authorized observations cover [4,12) and revision 6. Passing evidence [asset,day,revision] is [1,5,6],[2,7,5],[3,12,6],[4,9,6],[5,4,6]. Asset 4 now runs revision 7. Return [currently supported IDs,out-of-window IDs,revision mismatch IDs] sorted for the five fictional assets.",[[1,5],[3],[2,4]],
+      "Day 4 is included and 12 is excluded. The approved observation for 4 describes a different current version, while 2 never matched the intended revision. Limit the conclusion to 1 and 5."],
+  ]],
+];

@@ -80,7 +80,8 @@ with zipfile.ZipFile(sys.argv[1]) as archive:
         assert archive.read(path)
         archive.extract(path, sys.argv[2])
     for path in ('labs/transfer/check.mjs','labs/transfer/reference.mjs','labs/transfer/student.mjs',
-                 'labs/transfer/README.md','site/data/transfer/cases.mjs'):
+                 'labs/transfer/README.md','site/data/transfer/cases.mjs','labs/transfer/practice.mjs',
+                 'labs/transfer/finals.mjs','site/data/drills/generate.mjs','site/data/drills/oracles.mjs'):
         assert archive.read(path)
         archive.extract(path, sys.argv[2])
     assert 'site/data/transfer/exams.mjs' not in archive.namelist()
@@ -102,6 +103,8 @@ with zipfile.ZipFile(sys.argv[1]) as archive:
     assert.match(execFileSync(process.execPath,['labs/engineering/run.mjs','all'],offline),/PASS 12 service/);
     assert.match(execFileSync(process.execPath,['labs/academy/check.mjs','all','--reference'],offline),/102\/102 checks passed/);
     assert.match(execFileSync(process.execPath,['labs/academy/release.mjs'],offline),/canary-rollback/);
+    assert.equal(Object.keys(JSON.parse(execFileSync(process.execPath,['labs/transfer/finals.mjs','all'],offline))).length,40);
+    assert.match(execFileSync(process.execPath,['labs/transfer/practice.mjs','all','0','--reference','5'],offline),/200\/200 reference replays passed/);
     assert.match(execFileSync(process.execPath,['labs/transfer/check.mjs','all','--reference'],offline),/160\/160 public cases passed/);
     const evaluation = JSON.parse(execFileSync(process.execPath,['labs/engineering/evaluate.mts'],offline));
     assert.equal(evaluation.full.wrong,1);

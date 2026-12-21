@@ -1,11 +1,12 @@
-import {validAcademyId} from './academy-state.mjs';
+import {normalizeAnswer} from './transfer-state.mjs';
+import {validAcademyId,writtenId} from './academy-state.mjs';
 export const engineeringTracks = {node:'Node.js Crash Course',backend:'Backend 90'};
 export const engineeringTrack = key => key==='q1' || key==='academy' || Object.hasOwn(engineeringTracks,key);
 export const sessionHref = (track,n) => '#'+track+'/'+(track === 'node' ? 'session' : 'day')+'/'+n;
 export const modes = ['Phone walkthrough','Assisted implementation','Independent implementation'];
 const time = at => Number.isSafeInteger(at) && at>0 && at<=8640000000000000;
 const newer = (a,b) => !a || b.at>a.at || b.at===a.at && JSON.stringify(b)>JSON.stringify(a) ? b : a;
-const validId = key => validAcademyId(key) || /^(?:(?:architecture|design|fullstack)\/(?:[1-9]|[12]\d|30)|node\/(?:[1-9]|1[0-2])|backend\/(?:[1-9]|[1-8]\d|90))$/.test(key);
+const validId = key => validAcademyId(key) || writtenId(key) || /^(?:(?:architecture|design|fullstack)\/(?:[1-9]|[12]\d|30)|node\/(?:[1-9]|1[0-2])|backend\/(?:[1-9]|[1-8]\d|90))$/.test(key);
 export function readEngineering(...snapshots) {
   const result = {};
   for (const snapshot of snapshots) {
@@ -13,8 +14,10 @@ export function readEngineering(...snapshots) {
       if (!validId(key)) continue;
       const row = result[key] ?? {};
       for (const pick of [value?.first,value?.latest]) {
-        if (!time(pick?.at) || ![0,1,2].includes(pick.answer)) continue;
-        const next = {at:pick.at,answer:pick.answer};
+        if (!time(pick?.at)) continue;
+        const answer=writtenId(key)?normalizeAnswer(pick.answer):[0,1,2].includes(pick.answer)?pick.answer:null;
+        if(answer===null) continue;
+        const next = {at:pick.at,answer};
         if (!row.first || next.at < row.first.at || next.at===row.first.at && next.answer<row.first.answer) row.first=next;
         row.latest=newer(row.latest,next);
       }

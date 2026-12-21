@@ -23,7 +23,7 @@ const due=Date.parse('2026-12-28T20:30:00Z');
 test('40 areas have distinct assignments and non-repeated primary instructions, with 32 reserved benchmarks',()=>{
   const rows=audit();
   assert.equal(rows.length,40);
-  assert.equal(rows.reduce((n,r)=>n+r.units,0),1536);
+  assert.equal(rows.reduce((n,r)=>n+r.units,0),1852);
   assert.equal(rows.reduce((n,r)=>n+r.reserved,0),32);
   for(const row of rows){
     assert.ok(row.units>0);
@@ -35,7 +35,7 @@ test('40 areas have distinct assignments and non-repeated primary instructions, 
   for(const field of ['title','contract','project','why']) assert.equal(new Set(Object.values(assignments).map(t=>t[field])).size,40);
   for(const c of courses){
     const groups=c.group===0?[4,8,12,16]:c.group===1?[10,20,24,28]:[4,8];
-    assert.deepEqual(c.items.filter(i=>i.gate).map(i=>i.n),groups,c.key);
+    assert.deepEqual(c.items.filter(i=>!i.module&&i.gate).map(i=>i.n),groups,c.key);
   }
   const book=lessonBook();
   const guide=readFileSync('docs/catalog-audit.md','utf8');

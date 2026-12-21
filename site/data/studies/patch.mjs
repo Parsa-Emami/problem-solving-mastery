@@ -1,0 +1,26 @@
+// Reading, title, principle, build, changed condition, evidence, problem, expected output, reasoning.
+export default [
+  ["Close a patch cycle with runtime proof", [
+    ["patch","Split an advisory by actual applicability",
+      "A version match can still lack evidence about the installed component or active configuration. Separate applicable, excluded and unknown rows.",
+      "Classify a fictional fleet with explicit reasons for each decision. Require a dated owner for every unknown.",
+      "A previous observation ages out during maintenance.",
+      "Applicability ledger and recheck plan.",
+      "A fleet of 75 has 49 applicable assets and 18 confirmed exclusions. How many are unknown?",8,
+      "Sixty-seven have an established classification."],
+    ["canary","Order repair rings under a capacity floor",
+      "A maintenance wave can temporarily reduce available workers. Size the wave against the service minimum and current incidents.",
+      "Generate a local rollout schedule for a synthetic service. Add pause conditions and a verified rollback point per wave.",
+      "One worker is already unavailable before maintenance starts.",
+      "Wave timeline and capacity assertion.",
+      "There are 19 total replicas, two are unavailable and 14 must remain ready. How many additional replicas may stop at once?",3,
+      "Seventeen are ready and fourteen must remain."],
+    ["config","Distinguish downloaded from active updates",
+      "An installed release may still coexist with a running older process. Closure requires current observed state or an explicit exception.",
+      "Join local required, installed and active version fixtures. Categorize repair, restart, verified and unknown outcomes.",
+      "A previous version returns after reboot. Reopen the affected item.",
+      "Runtime proof, restart regression and expiry record.",
+      "Minimum active version is 5. Rows [ID,installed,active] are [1,5,4],[2,6,5],[3,4,4],[4,5,5]. After restart 4 reports active 4 again. No report for 5. Return [verified IDs,restart or activation review IDs,installation needed IDs,unknown IDs] sorted.",[[2],[1,4],[3],[5]],
+      "Only 2 still meets the active minimum. Reopen 4 after regression. Confirm the actual running version for 1 and 4 after remediation. Unknown inventory cannot be classified as repaired."],
+  ]],
+];

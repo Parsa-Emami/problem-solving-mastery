@@ -1,9 +1,10 @@
+import {practiceBox} from './drill-view.mjs';
 import {el,link,button,field,choice} from './dom.mjs';
-import {pageHeading,panelCard,trackHref} from './curriculum-ui.mjs';
+import {pageHeading,panelCard} from './curriculum-ui.mjs';
 import {actions,code,download,fold,status} from './session-view.mjs';
-import {isAcademy} from './academy-state.mjs';
-import {isCourse} from './field-state.mjs';
-import {titles} from './quarter-state.mjs';
+import {studyHref} from './academy-state.mjs';
+import {origin} from './study-links.mjs';
+export {origin};
 import {focusAreas} from './plan-state.mjs';
 import {localDate} from './data/calendar.mjs';
 import {assignments} from './data/transfer/cases.mjs';
@@ -17,14 +18,6 @@ const catalog=()=>jump('All transfer labs',transferHref());
 const json=JSON.stringify;
 const stageLabel=['First prediction','Delayed retest'];
 const guide='https://github.com/Parsa-Emami/problem-solving-mastery/tree/main/labs/transfer';
-export function origin(key){
-  if(isAcademy(key)) return '#academy/course/'+key;
-  if(isCourse(key)) return '#security/course/'+key;
-  if(Object.hasOwn(titles,key)) return '#q1/course/'+key;
-  if(key==='network') return '#devops/network';
-  return trackHref(key,'practice');
-}
-
 function verdict(result){
   if(result.clean) return 'Both first tries correct · marked unaided';
   if(result.retained) return 'Both solved · review first attempts';
@@ -186,10 +179,10 @@ export function drawTransfer(root,route,store,today){
   const key=route.split('/')[1];
   if(!Object.hasOwn(assignments,key)||route!=='transfer/'+key) return directory(root,store,today);
   const task=assignments[key];
-  root.append(heading(task.title,focusAreas[key]+' · Transfer lab',catalog(),jump('Return to course',origin(key))),
+  root.append(heading(task.title,focusAreas[key]+' · Transfer lab',catalog(),jump('Return to course',origin(key)),jump('Project lessons',studyHref(key))),
     panelCard('Contract',el('p',task.contract),el('p','Use fictional records only. Start without examples if you want to mark your prediction unaided.'),
       fold('Four practice examples · input → output',...task.examples.map(([x,y])=>code(json(x)+' → '+json(y))))),
-    checkPanel(key,store),
+    checkPanel(key,store),practiceBox(key),
     panelCard('Implement and defend',el('p',task.project),
       el('p','Download the lab kit from Weekly planner. Edit your function in labs/transfer/student.mjs. Use Node 24 from the extracted folder.'),
       code('node labs/transfer/check.mjs '+key+' --show\nnode labs/transfer/check.mjs '+key+' --mine'),

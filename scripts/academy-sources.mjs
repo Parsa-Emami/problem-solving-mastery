@@ -1,5 +1,7 @@
-import {lessons,vendorSources,version} from '../site/data/academy/index.mjs';
+import {catalog,vendorSources,version} from '../site/data/academy/index.mjs';
 import {sources} from '../site/data/academy/sources.mjs';
+
+const lessons=catalog.flatMap(c=>c.items);
 
 // Print a local review queue. Never follow URLs supplied by a pull request.
 const inventory=Object.entries(sources).map(([key,source])=>{

@@ -1,0 +1,26 @@
+// Reading, title, principle, build, changed condition, evidence, problem, expected output, reasoning.
+export default [
+  ["Propagate a correction through derived data", [
+    ["privacyProfile","Build a purpose-aware lineage map",
+      "A field may appear in a source, a projection and a report for different purposes. Document each copy and deletion owner.",
+      "Model synthetic profile updates and draw a directed graph of direct and derived copies. Mark retention state per node.",
+      "A temporary export becomes a scheduled artifact. Assign an explicit lifecycle.",
+      "Copy graph and purpose register.",
+      "One source feeds two projections. Both feed the same report, which feeds a cache. How many distinct nodes including the source?",5,
+      "The shared report counts once between the two projections and one cache."],
+    ["redact","Check redaction on unsuccessful paths",
+      "An exception can carry a raw object even when normal logs are minimized. Verify the entire output schema under failure.",
+      "Test a local formatter with synthetic success, refusal and unexpected failure records. Assert absence of a private marker in nested fields.",
+      "A second transport includes metadata by default. Inspect that path separately.",
+      "Output contracts and a failing redaction mutation.",
+      "Three outcomes each flow to two sinks in two encodings. How many output cases are necessary?",12,
+      "Every outcome has four sink and encoding pairs."],
+    ["dr","Prevent old data returning after restore",
+      "A restored snapshot may precede a deletion or correction. Replay current obligations before exposing restored material.",
+      "Restore a fictional ledger to an empty directory and reapply a deletion register. Compare the result with the expected current view.",
+      "One object has a documented retention exception. Keep it segregated from normal reads.",
+      "Restore transcript, exclusion tests and unresolved retention items.",
+      "A restored snapshot holds 1–7. Deletion of 2 propagates via 2→3, 3→5, 5→3. Record 3 has a retention hold, which excludes it from ordinary reads but does not stop propagation. Record 7 is separately restricted. Return [ordinary IDs,deleted IDs,retained but hidden IDs] in ascending order.",[[1,4,6],[2,5],[3,7]],
+      "Visit each derived record once so the cycle terminates. Propagate through the hold, preserve 3 separately, then apply the independent restriction. Verify both the ordinary view and retained store."],
+  ]],
+];

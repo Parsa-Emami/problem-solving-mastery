@@ -1,3 +1,4 @@
+import {studyHref} from './academy-state.mjs';
 import { $,el,field,link,choice } from './dom.mjs';
 import { quarterDefaults,overlap } from './quarter-state.mjs';
 import { transferHref } from './transfer-state.mjs';
@@ -80,10 +81,11 @@ export function mountWeeklyPlan(store,activeTrack,notify) {
       for (const option of secondary.options) option.disabled = overlap(main.value,option.value);
       if (overlap(main.value,secondary.value)) secondary.value = '';
       const settings = values();
-      labs.replaceChildren(...[settings.main,settings.secondary].filter(Boolean).map(key=>{
+      labs.replaceChildren(...[settings.main,settings.secondary].filter(Boolean).flatMap(key=>{
         const a=link(key==='q1'?'All transfer labs':'Transfer lab · '+focusAreas[key],transferHref(key),'button secondary');
-        a.addEventListener('click',()=>{panel.open=false;});
-        return a;
+        const b=link(key==='q1'?'All project workshops':'Project lessons · '+focusAreas[key],studyHref(key),'button secondary');
+        for(const action of [a,b]) action.addEventListener('click',()=>{panel.open=false;});
+        return [a,b];
       }));
       submit.disabled = !settings.days.length || !form.checkValidity();
       timeline.replaceChildren();

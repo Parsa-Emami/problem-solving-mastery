@@ -76,7 +76,7 @@ The expected digest is created locally for the exercise. Builder trust, cohort o
 
 Record revision, environment, prediction, command, observation, changed case, failure, limitation and retest date. Paste only redacted notes in the notebook. A quiz retry preserves the first answer. A reference pass is a walkthrough. A personal implementation requires a fresh run of your work.
 
-At engineering lessons 4, 8, 12 and 16, CEH lessons 10, 20, 24 and 28 and OffSec companion lessons 4 and 8, finish all earlier sessions in that course, pass the reasoning check and select independent implementation. Score each dimension 0 for absent, 15 for partial or 25 for demonstrated. The self-review threshold is 80/100.
+The original reviews are at engineering lessons 4, 8, 12 and 16, CEH lessons 10, 20, 24 and 28 and defensive OffSec lessons 4 and 8. Each of the [84 project modules](../../docs/academy.md#project-module-index) adds a review at its last lesson. Additional practice uses the [area contracts](../transfer/README.md#repeatable-practice) and their own starter file. At every review, finish all earlier sessions in that course, pass the reasoning check and select independent implementation. Score each dimension 0 for absent, 15 for partial or 25 for demonstrated. The self-review threshold is 80/100.
 
 | Dimension | Demonstration |
 | --- | --- |

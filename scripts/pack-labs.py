@@ -5,6 +5,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 root = Path(__file__).resolve().parent.parent
 paths = [
+    "labs/transfer/finals.mjs", "labs/transfer/practice.mjs", "site/data/drills/oracles.mjs", "site/data/drills/generate.mjs",
     "labs/transfer/README.md", "labs/transfer/check.mjs", "labs/transfer/reference.mjs",
     "labs/transfer/student.mjs", "site/data/transfer/cases.mjs",
     "labs/academy/README.md", "labs/academy/recover.mjs", "labs/academy/release.mjs", "labs/academy/student.mjs",

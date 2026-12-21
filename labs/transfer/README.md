@@ -25,6 +25,33 @@ node labs/transfer/check.mjs all --reference
 
 The second command checks 160 public cases. A reference pass only checks setup. Compare your code with [reference.mjs](reference.mjs) after trying independently. Public cases exclude both browser predictions per area. The printed workbook includes examples, projects and reasoning guides. The ZIP works without the website. To use delayed checks without connectivity, use **Save for offline use** on the website first.
 
+## Repeatable practice
+
+Choose an area and an unsigned 32-bit seed. The same area, revision and seed produce the same input in **Extra practice** and on the command line. For example, implement `backend` in `labs/transfer/student.mjs`. First trace the rows at a tied timestamp and predict which IDs follow the cursor. Then run your code and shrink the first failing case.
+
+~~~sh
+node labs/transfer/practice.mjs backend 42 --show
+node labs/transfer/practice.mjs backend 42 --mine
+node labs/transfer/practice.mjs backend 42 --mine 100
+node labs/transfer/practice.mjs backend 42 --reference
+node labs/transfer/practice.mjs all 0 --reference 100
+~~~
+
+- `--show` prints inputs without a solution. `--mine` compares two calls on fresh copies with the shared reference and checks for mutation. Use the reported seed to replay a failure.
+- `--reference` shows the model output for one case or checks deterministic replay for a batch. The model itself is tested separately against the fixed examples. Confirm disputed results by hand.
+- A batch runs 1–1000 consecutive seeds per area and wraps after 4294967295. Cases may repeat. Save the area, seed, code revision and a counterexample. A model can cover one narrow contract in a much larger subject.
+- This practice is unscored. Lesson progress and scheduled retests do not change. For the independent check, close the reference and report assistance honestly.
+
+## Final project checks
+
+Each of the 40 areas ends with a calculation that combines several constraints. Use the [module index](../../docs/academy.md#project-module-index) to locate the final lesson in your outline. Work through the question before opening [the executable solutions](finals.mjs). To reproduce the cloud example after your attempt, run the following command.
+
+~~~sh
+node labs/transfer/finals.mjs cloudlab
+~~~
+
+Change one zone's network limit in a local copy and predict which pair becomes the bottleneck. Rerun and explain any discrepancy. For the scheduler, use `node` as the area and change the dependencies. For the incident example use `ir200` and shift the planned maintenance interval. Run `node labs/transfer/finals.mjs all` only when reviewing the entire answer key. Each function recomputes its example without importing the course data. The project, changed case and independent defense require your own work.
+
 ## Worked review protocol
 
 Budget 15 minutes for the first prediction, 60–120 minutes for the implementation, a separate project session and 15 minutes for the delayed check. Larger projects can span several days.

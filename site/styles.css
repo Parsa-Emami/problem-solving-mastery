@@ -612,6 +612,7 @@ dialog::backdrop { background:#08080cbd; backdrop-filter:blur(6px) }
 .eng-trace strong { display:block; font-variant-numeric:tabular-nums; font-size:1.2rem }
 .eng-quiz input[type=radio] { width:1.3rem; height:1.3rem; flex:none; min-height:0; margin:0; accent-color:var(--accent) }
 .eng-quiz { min-width:0 }
+.written-check .check-response,.seed-practice .check-response { overflow-wrap:anywhere }
 .eng-quiz legend { max-width:100% }
 
 /* Q1 curriculum */

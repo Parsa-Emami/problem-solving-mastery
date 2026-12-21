@@ -1,0 +1,26 @@
+// Reading, title, principle, build, changed condition, evidence, problem, expected output, reasoning.
+export default [
+  ["Restore an application with external effects", [
+    ["continuity","Define a business recovery gate",
+      "The infrastructure process may run before a customer can confirm a transaction. End recovery timing at the agreed business check.",
+      "Define a fictional restore timeline including configuration, data, service and user evidence. Take timestamps for each stage.",
+      "The first user check fails while process health passes.",
+      "Route-to-recovery timeline and revised claim.",
+      "Impact begins at 9, processes recover at 25 and the business check passes at 41. Return business recovery duration.",32,
+      "Subtract initial impact from verified recovery."],
+    ["outbox","Identify a receiver-only commitment",
+      "A previous downstream effect may survive restoration of a sender snapshot. Compare both ledgers before issuing new work.",
+      "Use the local ledger drill to enumerate sender-only and receiver-only identities. Write a decision for each mismatch.",
+      "Receiver retention does not cover the entire incident.",
+      "Unmatched ID table and safe hold condition.",
+      "A restored sender holds 1,4,6 while receiver holds 1,2,4,7. Return receiver-only IDs.",[2,7],
+      "Both two and seven lack a matching source row."],
+    ["incident","Verify closure after a second interruption",
+      "A successful exercise without a failed recovery step can miss gaps in the playbook. Repeat after changing one dependency.",
+      "Interrupt the rehearsal during a restore. Time an independent restart and compare final counts with a clean recovery.",
+      "The designated reviewer is unavailable. Record a solo rerun and preserve the external review gap.",
+      "Two transcripts, measured variance and correction ticket.",
+      "A clean restore took 24 minutes. The repeated run starts at 5, stops at 18, restarts at 26 and passes business checks at 40. Planned maintenance [20,23) is the only exclusion. Source IDs are [1,2,3,4], restored IDs [1,2,4,4]. Return [counted minutes,extra minutes versus clean,missing IDs,duplicate rows,close bit].",[32,8,[3],1,0],
+      "Count all 35 elapsed minutes except three planned minutes, including the unplanned pause. Equal row counts hide one gap and a repeated effect. Both timeliness and correctness need a separate check."],
+  ]],
+];
