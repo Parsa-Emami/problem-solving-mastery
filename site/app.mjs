@@ -1,3 +1,4 @@
+import { isAcademy } from './academy-state.mjs';
 import { mountWeeklyPlan } from './weekly-plan.mjs';
 import { createCalibrationView } from './calibration-view.mjs';
 import { baseline } from './data/baseline.mjs';
@@ -65,6 +66,10 @@ const calibration = createCalibrationView(store,workbench);
 const activeTrack = () => trackOverride ?? store.value.principal.settings.track;
 
 function planArea() {
+  if (activeTrack()==='academy') {
+    const key=location.hash.split('/')[2];
+    return isAcademy(key)?key:'craft';
+  }
   if (activeTrack() !== securityTrack) return activeTrack();
   const [,key] = /^#security\/course\/([a-z]+)/.exec(location.hash) ?? [];
   return key || 'appsec';

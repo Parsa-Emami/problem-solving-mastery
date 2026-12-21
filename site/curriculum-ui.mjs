@@ -9,7 +9,7 @@ export const reverseTrack = 'reverse-90';
 export const socialTrack = 'social-90';
 export const interviewTrack = 'interview-90';
 export const views = ['workspace','practice','roadmap','progress'];
-const paths = {q1:'q1',node:'node',backend:'backend',[securityTrack]:'security',[masteryTrack]:'mastery',[principalTrack]:'principal',[devopsTrack]:'devops',[interviewTrack]:'interview',[redReadinessTrack]:'red-readiness',[reverseTrack]:'reverse',[socialTrack]:'social'};
+const paths = {academy:'academy',q1:'q1',node:'node',backend:'backend',[securityTrack]:'security',[masteryTrack]:'mastery',[principalTrack]:'principal',[devopsTrack]:'devops',[interviewTrack]:'interview',[redReadinessTrack]:'red-readiness',[reverseTrack]:'reverse',[socialTrack]:'social'};
 const tracks = Object.fromEntries(Object.entries(paths).map(([id,path]) => [path,id]));
 const workspaceDate = new Intl.DateTimeFormat('en',{dateStyle:'medium',timeZone:'UTC'});
 
@@ -32,7 +32,7 @@ export function mountCurriculumTabs(activate) {
   list.addEventListener('keydown',event => {
     const index = tabs.indexOf(event.target);
     if (index < 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    // Use visual rows, including the double-width quarter tab, at any zoom level.
+    // Use visual rows, at any zoom level.
     const rows = [...new Set(tabs.map(t=>t.offsetTop))];
     const row = rows.indexOf(event.target.offsetTop);
     const adjacent = step => {

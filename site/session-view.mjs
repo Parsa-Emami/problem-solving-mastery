@@ -89,7 +89,8 @@ function evidence(c,i,store,quiz) {
   const text=field(box,'Evidence and limits','textarea',{rows:5,dir:'auto',maxLength:3000,
     value:row?.note?.text ?? '',placeholder:'Artifact ID · expected and observed result · change · limitation'});
   const result=status();
-  if (row?.note) result.textContent=completed(i,row)?'Recorded'+(i.gate?' · '+score(row.note)+'/100':''):'Draft or review due';
+  const priorOpen=i.gate && c.items.some(p=>p.n<i.n&&!completed(p,store.value.engineering[p.id]));
+  if (row?.note) result.textContent=completed(i,row)&&!priorOpen?'Recorded'+(i.gate?' · '+score(row.note)+'/100':''):'Draft or review due';
   async function save(saved) {
     const note={mode:mode.value,text:text.value.trim(),saved,marks:marks.map(x=>Number(x.value)),at:Date.now()};
     if (saved) {
@@ -113,12 +114,12 @@ function evidence(c,i,store,quiz) {
   return box;
 }
 
-function journal(c,state) {
+function journal(c,state,pending) {
   const lines=['# '+c.title,'Private practice record. Verify evidence before sharing.'];
   for (const i of c.items) {
     const row=state[i.id];
     if(!row) continue;
-    lines.push('## '+c.unit+' '+i.n+' · '+i.title,completed(i,row)?'Recorded':'Open');
+    lines.push('## '+c.unit+' '+i.n+' · '+i.title,(pending?!pending.includes(i):completed(i,row))?'Recorded':'Open');
     if(row.first && i.quiz) lines.push('First choice · '+i.quiz.choices[row.first.answer],'Latest choice · '+i.quiz.choices[row.latest.answer]);
     if(row.note) {
       lines.push(row.note.mode+' · '+new Date(row.note.at).toISOString());

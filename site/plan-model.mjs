@@ -1,3 +1,4 @@
+import { isAcademy } from './academy-state.mjs';
 import { isQuarter } from './quarter-state.mjs';
 import { engineeringTrack,practiceReport } from './engineering-state.mjs';
 import { isCourse,securityHref,fieldResult } from './field-state.mjs';
@@ -14,6 +15,12 @@ const courses = {
 };
 
 export async function queueFor(area,state,today) {
+  if (isAcademy(area)) {
+    const {byKey,report}=await import('./data/academy/index.mjs');
+    return report(byKey.get(area),state.engineering).pending.map(i=>({
+      title:i.id+' · '+i.title,minutes:i.minutes,href:i.href,reading:i.reading,
+    }));
+  }
   if (isQuarter(area)) {
     const {calendar,byKey}=await import('./data/quarter/index.mjs');
     const items=area==='q1'?calendar:byKey[area].items;

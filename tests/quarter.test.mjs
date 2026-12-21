@@ -107,7 +107,7 @@ test('phone models reject invalid parameters and run the 18 terminal cases',()=>
 
 test('every planner area offers reachable work with a duration and a source in the offline guide',async()=>{
   const state=emptyState(),book=lessonBook();
-  assert.equal(Object.keys(focusAreas).length,24);
+  assert.equal(Object.keys(focusAreas).length,41);
   for (const key in focusAreas) {
     const queue=await queueFor(key,state,'2027-01-01');
     assert.ok(queue.length,key);

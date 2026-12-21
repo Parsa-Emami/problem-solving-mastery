@@ -616,7 +616,7 @@ dialog::backdrop { background:#08080cbd; backdrop-filter:blur(6px) }
 
 /* Q1 curriculum */
 :root[data-curriculum="q1"] { --accent:#ffc897; --hero-hue:125deg }
-#tab-q1 { grid-column:span 2; --tab-color:#ffc897; background-image:linear-gradient(110deg,#ffbf8514,#ffbf8506) }
+#tab-q1 { --tab-color:#ffc897; background-image:linear-gradient(110deg,#ffbf8514,#ffbf8506) }
 @media(min-width:681px) { .curriculum-tabs { grid-template-columns:repeat(6,minmax(0,1fr)) } }
 .q-cards { display:grid; gap:1rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr)) }
 .q-course { padding:1.35rem; display:grid; gap:.9rem; grid-template-rows:auto auto 1fr auto auto; --course:#ffc897;
@@ -635,3 +635,20 @@ dialog::backdrop { background:#08080cbd; backdrop-filter:blur(6px) }
 [data-curriculum="q1"] .devops-flow .order-fold { min-width:0; overflow-wrap:anywhere }
 [data-curriculum="q1"] .devops-flow .check-row { display:flex; align-items:center; gap:.65rem; min-height:48px }
 [data-curriculum="q1"] .devops-flow .check-row input { min-width:0; width:1.25rem; height:1.25rem }
+
+/* Academy */
+:root[data-curriculum="academy"] { --accent:#7ce8d4; --hero-hue:224deg }
+#tab-academy { --tab-color:#7ce8d4; background-image:linear-gradient(110deg,#7ce8d418,#7ce8d405) }
+.academy-section { display:grid; gap:.9rem; min-width:0 }
+.academy-section > h2 { font:700 1.15rem/1.4 var(--display); margin-top:.7rem }
+.academy-section .q-course { --course:#7ce8d4; min-width:0; overflow-wrap:anywhere }
+.academy-section .q-course[data-group="1"] { --course:#ffc897 }
+.academy-section .q-course[data-group="2"] { --course:#94dbff }
+.academy-section .q-course[data-group="3"] { --course:#d5b2ff }
+.academy-section h3 { font:700 1.34rem/1.25 var(--display) }
+[data-curriculum="academy"] .devops-flow .reference-link { display:block; width:fit-content; padding-block:.65rem; overflow-wrap:anywhere }
+[data-curriculum="academy"] .devops-flow .order-fold { min-width:0; overflow-wrap:anywhere }
+.academy-model textarea { font:1rem/1.45 var(--mono); resize:vertical }
+.academy-model { margin-block:1rem }
+.academy-search .check-response:empty,.academy-search .eng-list:empty { display:none }
+.academy-search .check-response:not(:empty) { border-color:var(--accent) }
