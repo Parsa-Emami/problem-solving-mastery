@@ -1,3 +1,4 @@
+import {reviewHref} from './review-state.mjs';
 import {practiceBox} from './drill-view.mjs';
 import {el,link,button,field,choice} from './dom.mjs';
 import {pageHeading,panelCard} from './curriculum-ui.mjs';
@@ -179,7 +180,7 @@ export function drawTransfer(root,route,store,today){
   const key=route.split('/')[1];
   if(!Object.hasOwn(assignments,key)||route!=='transfer/'+key) return directory(root,store,today);
   const task=assignments[key];
-  root.append(heading(task.title,focusAreas[key]+' · Transfer lab',catalog(),jump('Return to course',origin(key)),jump('Project lessons',studyHref(key))),
+  root.append(heading(task.title,focusAreas[key]+' · Transfer lab',catalog(),jump('Return to course',origin(key)),jump('Project lessons',studyHref(key)),jump('Professional review',reviewHref(key))),
     panelCard('Contract',el('p',task.contract),el('p','Use fictional records only. Start without examples if you want to mark your prediction unaided.'),
       fold('Four practice examples · input → output',...task.examples.map(([x,y])=>code(json(x)+' → '+json(y))))),
     checkPanel(key,store),practiceBox(key),

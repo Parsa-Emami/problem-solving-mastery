@@ -1,6 +1,6 @@
 export const readings={
-  streams:["Node.js · Backpressure in streams","https://nodejs.org/en/learn/modules/backpressuring-in-streams"],
-  eventloop:["Node.js · Event loop and worker pool","https://nodejs.org/en/learn/asynchronous-work/dont-block-the-event-loop"],
+  streams:["Node.js · Backpressure in streams","https://nodejs.org/learn/modules/backpressuring-in-streams"],
+  eventloop:["Node.js · Event loop and worker pool","https://nodejs.org/learn/asynchronous-work/dont-block-the-event-loop"],
   pgvac:["PostgreSQL · Routine vacuuming","https://www.postgresql.org/docs/current/routine-vacuuming.html"],
   ddl:["PostgreSQL · ALTER TABLE","https://www.postgresql.org/docs/current/sql-altertable.html"],
   war:["PostgreSQL · Continuous archiving and point-in-time recovery","https://www.postgresql.org/docs/current/continuous-archiving.html"],
@@ -9,7 +9,7 @@ export const readings={
   abort:["MDN · AbortController","https://developer.mozilla.org/en-US/docs/Web/API/AbortController"],
   queue:["AWS · SQS visibility timeout","https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html"],
   reliable:["Google SRE · Testing for reliability","https://sre.google/sre-book/testing-reliability/"],
-  dataflow:["Azure · Data partitioning","https://learn.microsoft.com/en-us/azure/architecture/best-practices/data-partitioning"],
+  dataflow:["Azure · Data partitioning","https://learn.microsoft.com/en-us/azure/well-architected/design-guides/partition-data"],
   drain:["Kubernetes · Safely drain a node","https://kubernetes.io/docs/tasks/administer-cluster/safely-drain-node/"],
   dns:["Kubernetes · DNS for services and pods","https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/"],
   rbac:["Kubernetes · RBAC good practices","https://kubernetes.io/docs/concepts/security/rbac-good-practices/"],

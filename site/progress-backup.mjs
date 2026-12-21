@@ -42,6 +42,7 @@ export function mountProgressBackup(store,workbench) {
       const primary = store.value;
       const collections = [
         ['Engineering · Node.js, Backend 90 and Q1 2027 plus Academy',primary.engineering,incoming.engineering],
+        ['Professional reviews and follow-ups',primary.professional,incoming.professional],
         ['Transfer labs and retests',primary.transfer,incoming.transfer],
         ['Private role screens',primary.roles,incoming.roles],
         ['24-week attempts',primary.attempts,incoming.attempts],
@@ -78,7 +79,7 @@ export function mountProgressBackup(store,workbench) {
         const plan = incoming.plan;
         differences.append(el('li','Weekly plan · '+plan.days.length+' days × '+plan.minutes+' min · '+plan.mode));
       }
-      preview.append(differences,el('p','First case decisions keep the earliest entry. Weekly evidence and the study plan keep the latest version. Settings, notes and drafts can also be updated.','muted'));
+      preview.append(differences,el('p','First case decisions keep the earliest entry. Weekly evidence and the study plan keep the latest version. Professional reviews keep the newest baseline and its related notes. Settings, notes and drafts can also be updated.','muted'));
       preview.append(button('Merge backup',async event => {
         event.currentTarget.disabled = true;
         const saved = await store.commit(state => mergeState(state,incoming));

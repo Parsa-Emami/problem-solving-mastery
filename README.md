@@ -5,6 +5,12 @@ A training lab for independent problem solving, engineering judgment and technic
 [**Open Mastery Lab**](https://parsa-emami.github.io/problem-solving-mastery/) · [Practice library](https://parsa-emami.github.io/problem-solving-mastery/#practice) · [Roadmap](ROADMAP.md) · [Daily exercises](daily/) · [Progress and scoring](PROGRESS.md) · [Skill matrix](SKILL-MATRIX.md)
 
 
+## Put your work through a professional review
+
+[Choose from 40 reviews](https://parsa-emami.github.io/problem-solving-mastery/#academy/review) · [Try a migration](https://parsa-emami.github.io/problem-solving-mastery/#academy/project/migration) · [Evaluate an AI pilot](https://parsa-emami.github.io/problem-solving-mastery/#academy/project/evaluation) · [Field guide and books](docs/professional-reviews.md) · [Run the projects](labs/reviews/README.md)
+
+Choose one of eight projects that combine five disciplines each. Predict a result, implement the decision, ask someone to change the constraints and check the outcome after 30 days. Each area includes a worked example, an independent challenge and an annotated reading assignment. Use the private journal to distinguish local practice, peer reproduction and evidence of use. After the 32 public project cases, try new inputs from a seed supplied by a peer. The delayed assessments stay separate. The evidence can support a specific engineering claim. The lab has no population rankings.
+
 ## Test your skills after a course
 
 [40 transfer labs](https://parsa-emami.github.io/problem-solving-mastery/#academy/transfer) · [First challenge](https://parsa-emami.github.io/problem-solving-mastery/#academy/transfer/craft) · [Local instructions](labs/transfer/README.md) · [Course-by-course audit](docs/catalog-audit.md)
@@ -21,7 +27,7 @@ Each of the 40 study areas has project lessons with written output checks. The 3
 
 [Choose a course](https://parsa-emami.github.io/problem-solving-mastery/#academy/practice) · [Start with a lost acknowledgement](https://parsa-emami.github.io/problem-solving-mastery/#academy/course/craft/1) · [Five study routes](https://parsa-emami.github.io/problem-solving-mastery/#academy/roadmap) · [Study guide and time estimates](docs/academy.md) · [Run the labs](labs/academy/README.md)
 
-Build a reliable booking flow, diagnose a missing receipt, decide whether to promote a release and defend your recovery plan. The Academy adds **17 English courses, 439 lessons, 110 primary readings in the shared library and 109 independent self-reviews**. Each lesson combines a worked idea, an assignment, a changed assumption, a reasoning check and a private evidence record. Choose any course in Weekly planner. The offline kit includes all 102 model checks and two integrated drills.
+Build a reliable booking flow, diagnose a missing receipt, decide whether to promote a release and defend your recovery plan. The Academy adds **17 English courses, 439 lessons, 142 sources and books in the shared library and 109 independent self-reviews**. Each lesson combines a worked idea, an assignment, a changed assumption, a reasoning check and a private evidence record. Choose any course in Weekly planner. The offline kit includes all 102 model checks and two integrated drills.
 
 | Course | Path | Lessons | Project outcome |
 | --- | --- | ---: | --- |

@@ -75,6 +75,9 @@ with zipfile.ZipFile(sys.argv[1]) as archive:
                  'site/data/quarter/labs.mjs','docs/catalog-audit.md','labs/engineering/package-lock.json'):
         assert archive.read(path)
         archive.extract(path, sys.argv[2])
+    for path in ('labs/reviews/practice.mjs','labs/reviews/README.md','labs/reviews/check.mjs','labs/reviews/reference.mjs',
+                 'labs/reviews/student.mjs','site/data/reviews/projects.mjs','docs/professional-reviews.md'):
+        archive.extract(path, sys.argv[2])
     for path in ('labs/academy/README.md','labs/academy/check.mjs','labs/academy/recover.mjs',
                  'labs/academy/release.mjs','labs/academy/student.mjs','site/data/academy/models.mjs','docs/academy.md'):
         assert archive.read(path)
@@ -86,6 +89,7 @@ with zipfile.ZipFile(sys.argv[1]) as archive:
         archive.extract(path, sys.argv[2])
     assert 'site/data/transfer/exams.mjs' not in archive.namelist()
     guide = archive.read('LESSONS.md').decode()
+    assert 'Measure a change without rewarding busywork' in guide and 'node labs/reviews/check.mjs strategy --mine' in guide
     assert 'craft/16 · Lead a handoff you can leave' in guide and 'node labs/transfer/check.mjs backend --mine' in guide
     assert 'ceh/20 · Verify a trust lifecycle' in guide and 'node labs/academy/check.mjs ai300 --mine' in guide
     assert '2027-03-31 · Full Stack Software Engineer 30 · Day 90' in guide
@@ -101,6 +105,8 @@ with zipfile.ZipFile(sys.argv[1]) as archive:
     const offline = {cwd:join(scratch,'offline'),encoding:'utf8'};
     assert.match(execFileSync(process.execPath,['labs/quarter/check.mjs','--reference'],offline),/18\/18 checks/);
     assert.match(execFileSync(process.execPath,['labs/engineering/run.mjs','all'],offline),/PASS 12 service/);
+    assert.match(execFileSync(process.execPath,['labs/reviews/check.mjs','all','--reference'],offline),/32\/32 project cases passed/);
+    assert.match(execFileSync(process.execPath,['labs/reviews/practice.mjs','all','42','--reference','5'],offline),/40\/40 generated cases passed/);
     assert.match(execFileSync(process.execPath,['labs/academy/check.mjs','all','--reference'],offline),/102\/102 checks passed/);
     assert.match(execFileSync(process.execPath,['labs/academy/release.mjs'],offline),/canary-rollback/);
     assert.equal(Object.keys(JSON.parse(execFileSync(process.execPath,['labs/transfer/finals.mjs','all'],offline))).length,40);
