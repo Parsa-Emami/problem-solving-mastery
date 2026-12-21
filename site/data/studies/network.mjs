@@ -1,0 +1,26 @@
+// Reading, title, principle, build, changed condition, evidence, problem, expected output, reasoning.
+export default [
+  ["Explain an end-to-end request", [
+    ["dns","Separate resolution from connection reuse",
+      "A client can keep using an established socket after a DNS entry expires. Resolve and connect are distinct events.",
+      "Extend the loopback networking lab with a local connection pool. Record resolution times and connection identity under reuse.",
+      "Force pool replacement while retaining the cached name. Compare both observations.",
+      "Socket timeline and cache explanation.",
+      "A client makes ten requests across two persistent sockets, each established after one lookup. How many requests reuse a socket?",8,
+      "Only two requests require a new connection in this model."],
+    ["http","Compare sequential and overlapped requests",
+      "Observed duration depends on dependencies, connection setup and overlap. Summing all response times can double count concurrent waits.",
+      "Record a local sequence of one setup and three controlled responses. Compare a sequential loop with bounded parallel execution.",
+      "One resource now depends on an earlier response. Draw the new critical path.",
+      "Timing trace and model prediction error.",
+      "Setup takes 25 ms then two concurrent requests take 60 and 95 ms. A final 15 ms request depends on both. Total elapsed ms?",135,
+      "The longer branch contributes ninety-five after setup and before the final step."],
+    ["tls","Review endpoint identity as an operational dependency",
+      "A valid identity, a correct service name and current time are separate prerequisites. An expired identity is different from a connection refusal.",
+      "Use fictional endpoint metadata to classify trust, routing and service failures. Preserve strict verification in the lab.",
+      "One replica still advertises an old identity after renewal. Hold fleet acceptance.",
+      "Per-replica verification report and rollback criteria.",
+      "At day 30 a replica needs routing, a matching service identity and a validity end strictly after today. Rows [replica,routeOK,nameOK,end] are [1,1,1,35],[2,1,1,30],[3,0,1,42],[4,1,0,50],[5,1,1,31]. Only 2 is renewed to day 45. Return [accepted IDs before,accepted IDs after,remaining rejected IDs] in order.",[[1,5],[1,2,5],[3,4]],
+      "An exclusive deadline excludes 2 initially. The renewal fixes that deadline alone. Route failure for 3 and an identity mismatch for 4 have separate causes and require separate evidence."],
+  ]],
+];

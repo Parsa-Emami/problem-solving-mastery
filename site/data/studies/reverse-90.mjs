@@ -1,0 +1,26 @@
+// Reading, title, principle, build, changed condition, evidence, problem, expected output, reasoning.
+export default [
+  ["Reconstruct an owned C teaching fixture", [
+    ["memory","Recover a piecewise function from a table",
+      "The supplied toy program changes its bucket result at a threshold. Nearby inputs help identify the boundary without assuming an unrestricted domain.",
+      "Compile the repository teaching fixture. In a local copy print the bucket result for integers zero through sixteen. Record predictions before each run.",
+      "Change the boundary in the teaching source and repeat the table comparison.",
+      "Input table and smallest changed observation.",
+      "For a bucket returning 3 below 8 and 7 otherwise, how many integers from 0 through 12 return 7?",5,
+      "The inclusive range eight through twelve contains five values."],
+    ["test","Confirm a loop bound with a second model",
+      "A loop summing smaller integers contributes a triangular number until its bound stops growing. A formula provides an independent oracle.",
+      "Compare the local sum_steps fixture with a direct mathematical expression for inputs zero through 32. Test the transition around twelve.",
+      "Change only the cap and recompute the first divergence.",
+      "Oracle code and comparison transcript.",
+      "The toy loop sums integers from zero through min(x,12) minus one. What is its result at x=16?",66,
+      "The capped sum is zero through eleven."],
+    ["review","State the limits of a reconstruction",
+      "A finite set of matching observations supports a bounded equivalence claim. It cannot establish behavior outside tested inputs.",
+      "Reconstruct the supplied toy record_value from high and low bytes in a second language. Compare all one-byte pairs locally and retain any mismatch.",
+      "Add a second interpretation with reversed field order. Find a minimal distinguishing pair.",
+      "Exhaustive comparison count and explicit domain boundary.",
+      "In the supplied teaching fixture, record_value(hi,lo)=256×hi+lo. Compare that with 256×lo+hi for every pair of bytes 0 through 255. Return [pair count,equal results count,mismatches,first mismatching pair in ascending lexicographic order].",[65536,256,65280,[0,1]],
+      "Equality requires 255 times the difference of the two byte values to be zero. Only the 256 diagonal pairs agree. The first disagreement is [0,1]. This covers exactly the two-byte fixture domain."],
+  ]],
+];

@@ -1,3 +1,4 @@
+import {studyIndex} from '../site/study-index.mjs';
 import { execFileSync } from 'node:child_process';
 import { lessonBook } from './lesson-book.mjs';
 import { createHash } from 'node:crypto';
@@ -21,7 +22,8 @@ const validationIndex = Buffer.from([
   'export const interviewExerciseRefs = new Map('+JSON.stringify([...interviewExerciseRefs])+');',
 ].join('\n')+'\n');
 const bundle = await Promise.all(staticFiles.map(async name =>
-  [name,name === 'data/curriculum-refs.mjs' ? validationIndex : await readFile(join(source,name))]));
+  [name,name==='study-index.mjs' ? Buffer.from('export const studyIndex='+JSON.stringify(studyIndex)+';\n')
+    : name === 'data/curriculum-refs.mjs' ? validationIndex : await readFile(join(source,name))]));
 const archive = execFileSync('python3',[fileURLToPath(new URL('./pack-labs.py',import.meta.url))],{input:lessonBook()});
 bundle.push(['lab-kit.zip',archive]);
 const javascript = bundle.filter(([name]) => name.endsWith('.mjs'));
@@ -31,6 +33,8 @@ const devops = javascript.filter(([name]) => name.startsWith('data/devops/'));
 const specializations = javascript.filter(([name]) => name.startsWith('data/specializations/'));
 const academy = javascript.filter(([name]) => name.startsWith('data/academy/'));
 const transfer = javascript.filter(([name]) => name.startsWith('data/transfer/'));
+const studies = javascript.filter(([name]) => name.startsWith('data/studies/'));
+const drills = javascript.filter(([name]) => name.startsWith('data/drills/'));
 const depth = javascript.filter(([name]) => name.startsWith('data/depth/'));
 const quarter = javascript.filter(([name]) => name.startsWith('data/quarter/'));
 const engineering = javascript.filter(([name]) => name.startsWith('data/engineering/'));
@@ -38,8 +42,11 @@ const appsec = javascript.filter(([name]) => name.startsWith('data/appsec/'));
 const field = javascript.filter(([name]) => name.startsWith('data/field/'));
 const studio = javascript.filter(([name]) => name.startsWith('data/studio/'));
 const social = javascript.filter(([name]) => name.startsWith('data/social/'));
-const content = javascript.filter(([name]) => name.startsWith('data/') && !['interview','devops','specializations','studio','social','field','appsec','engineering','quarter','academy','depth','transfer'].some(dir => name.startsWith('data/'+dir+'/')));
+const content = javascript.filter(([name]) => name.startsWith('data/') && !['interview','devops','specializations','studio','social','field','appsec','engineering','quarter','academy','depth','transfer','studies','drills'].some(dir => name.startsWith('data/'+dir+'/')));
 const compressed = files => files.reduce((bytes,[,source]) => bytes+gzipSync(source).length,0);
+const studyBytes=compressed(studies),drillBytes=compressed(drills);
+if(studyBytes>135000||drillBytes>16000) throw Error('Project lessons or practice generators exceed budget.');
+console.log('Project lessons '+studyBytes+' / 135000 · practice generators '+drillBytes+' / 16000 bytes');
 const transferBytes = compressed(transfer);
 if (transferBytes > 20000) throw Error('Transfer labs exceed the gzip budget.');
 console.log('Transfer labs '+transferBytes+' / 20000 bytes');

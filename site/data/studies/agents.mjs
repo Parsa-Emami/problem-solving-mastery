@@ -1,0 +1,26 @@
+// Reading, title, principle, build, changed condition, evidence, problem, expected output, reasoning.
+export default [
+  ["Verify a delegated task from request to result", [
+    ["agents","Bind a proposal to an approved resource",
+      "An approved summary may describe several possible effects. Check the structured action against one approved resource and scope.",
+      "Build a local mock dispatcher that accepts only known action IDs, recipients and resource IDs. Refuse incomplete records with no effects.",
+      "A request changes one field after approval.",
+      "Approval comparison table and denied-effect assertion.",
+      "Approved fields [1,4,3,8] become [1,4,9,2]. Return the number of changed fields.",2,
+      "The final two positions differ."],
+    ["airisk","Bound a review queue under abstention",
+      "A low automatic error count may come from sending every difficult task to a person. Account for delayed decisions and capacity.",
+      "Simulate three shifts of held requests and human completions. Record queue age and a stop-admission threshold.",
+      "A new task class doubles the hold rate.",
+      "Staffing forecast and capacity stop rule.",
+      "A queue starts at 12, receives 18 and resolves 14 per shift. After three shifts how many are pending?",24,
+      "The queue grows by four per shift."],
+    ["ir","Stop pending work when a permission expires",
+      "A job may remain queued after the original consent or role ends. Revalidate at execution and preserve a cancellation receipt.",
+      "Replay fictional queued jobs after revocation. Require no outstanding unauthorized effects and a safe restart generation.",
+      "A worker completes after a stop notice. Reconcile its actual effect before any repeated submission.",
+      "Shutdown record and independent recovery criterion.",
+      "Jobs [ID,approvalGeneration,expires] are [1,2,18],[2,3,15],[3,3,20],[4,3,21],[5,3,25]. Restart at minute 15 in generation 3. A prior receipt proves job 4 already completed. Job 5 is cancelled. Expiry is exclusive. Return [runnable IDs,stale or expired IDs,already completed IDs,cancelled IDs].",[[3],[1,2],[4],[5]],
+      "Generation invalidates 1 and the exact deadline excludes 2. Three alone is still authorized. Settle the recorded effect for 4 and retain the cancellation receipt for 5."],
+  ]],
+];

@@ -1,23 +1,16 @@
-import {areas,lengthFor} from '../../academy-state.mjs';
+import {areas,lengthFor,isAcademy,studyHref} from '../../academy-state.mjs';
 import {practiceReport,completed} from '../../engineering-state.mjs';
 import {models} from './models.mjs';
 import {sources,reviewed} from './sources.mjs';
-import * as depth from '../depth/index.mjs';
-import craft from './craft.mjs';
-import archlab from './archlab.mjs';
-import stacklab from './stacklab.mjs';
-import ops from './ops.mjs';
-import cloudlab from './cloudlab.mjs';
-import devsecops from './devsecops.mjs';
-import ceh from './ceh.mjs';
-import * as foundations from './foundations.mjs';
-import * as advanced from './advanced.mjs';
+import {baseRows,groupFor} from './base.mjs';
+import {studies} from '../studies/index.mjs';
+import {focusAreas} from '../../plan-state.mjs';
+import {origin} from '../../study-links.mjs';
 
-const rows={craft,archlab,stacklab,ops,cloudlab,devsecops,ceh,...foundations,...advanced};
 export const groups=['Engineering','CEH','OffSec 200','OffSec 300'];
 export const scope='Original defensive companions to public topic lists. Use only the supplied fictional records. Official training, paid labs, exam questions and certification are separate. The 1% name describes a practice goal. Scores are self-reported and do not establish a percentile.';
-export const rhythm='Plan 120 minutes per lesson. Recall for 10 minutes, read and trace the example for 20, build for 55, change one assumption for 20 and defend the result for 15. Repeat without notes after seven days.';
-export const vendorNotes='OffSec calls the 200 series foundational and the 300 series advanced. These companions assume intermediate programming and networking skills. EXP-312 was removed in January 2026. The 400 series is a separate expert tier. CEH lessons 1–20 follow the training modules, not exam weights. Lessons 21–28 integrate multiple controls.';
+export const rhythm='Plan 120 minutes for each core lesson. Recall for 10 minutes, read and trace the example for 20, build for 55, change one assumption for 20 and defend the result for 15. Repeat without notes after seven days.';
+export const vendorNotes='OffSec calls the 200 series foundational and the 300 series advanced. These companions assume intermediate programming and networking skills. EXP-312 was removed in January 2026. The 400 series is a separate expert tier. CEH lessons 1–20 follow the training modules, not exam weights. Lessons 21–28 integrate multiple controls. Subsequent workshops extend these decisions to new scenarios.';
 export const vendorSources=['ceh','handbook','catalog','levels','retired'].map(k=>sources[k]);
 export const routes=[
   ['Build a reliable product',['craft','archlab','stacklab'],'Deliver a receipt once under retry. Explain the business invariant, show the browser journey and defend a migration.'],
@@ -56,11 +49,30 @@ const descriptions={
   ai300:['Policy decisions, risk and evaluation metrics','Bind authority to a proposal and test suspension with pending work.','AI agent security','#security/course/agents'],
 };
 
+// Module ends carry an independent review. Workshop IDs never alias dated material.
+function projectLessons(key){
+  const items=[];
+  const prior=baseRows[key]?.length??0;
+  for(const [module,entries] of studies[key]){
+    for(const [k,row] of entries.entries()){
+      const [source,title,concept,task,transfer,output,question,answer,why]=row;
+      const n=prior+items.length+1,gate=k===entries.length-1;
+      const id=(isAcademy(key)?'':'work/')+key+'/'+n;
+      if(row.length!==9||!sources[source]||!module||!row.every((v,i)=>i===7||v?.trim()))
+        throw Error('Invalid project lesson '+id);
+      items.push({id,n,key,module,title,concept,task,transfer,output,reading:sources[source],gate,final:n===lengthFor(key),
+        related:'#academy/transfer/'+key,href:studyHref(key)+'/'+n,minutes:gate?120:75,
+        quiz:{question,correct:JSON.stringify(answer),why,written:true}});
+    }
+  }
+  if(items.length+prior!==lengthFor(key)) throw Error('Project index mismatch '+key);
+  return items;
+}
 export const courses=Object.entries(areas).map(([key,title])=>{
   const [needs,outcome,bridge,destination]=descriptions[key];
-  const group=Object.hasOwn(foundations,key)?2:Object.hasOwn(advanced,key)?3:key==='ceh'?1:0;
+  const group=groupFor(key);
   const href='#academy/course/'+key;
-  const items=[...rows[key],...depth[key]].map((row,index)=>{
+  const items=baseRows[key].map((row,index)=>{
     if(row.length!==11 || row.some(s=>!s?.trim()) || !sources[row[1]]) throw Error('Invalid lesson '+key+' '+index);
     const [name,source,concept,task,transfer,output,question,answer,b,c,why]=row;
     const n=index+1, id=key+'/'+n;
@@ -72,11 +84,23 @@ export const courses=Object.entries(areas).map(([key,title])=>{
     return {id,n,key,title:name,related:key==='ceh'&&index<20?cehPractice[index]:destination,concept,task,transfer,output,reading:sources[source],
       minutes:120,href:href+'/'+n,gate:n%(key==='ceh'&&n<=20?10:4)===0,quiz:{question,choices,correct,why}};
   });
+  items.push(...projectLessons(key));
   if(items.length!==lengthFor(key) || !models[key]) throw Error('Incomplete course '+key);
   return {key,title,group,needs,outcome,bridge,destination,href,items,unit:'Lesson',model:models[key]};
 });
 export const byKey=new Map(courses.map(c=>[c.key,c]));
 export const lessons=courses.flatMap(c=>c.items);
+export const extensions=Object.keys(studies).filter(key=>!isAcademy(key)).map(key=>({
+  key,title:focusAreas[key]+' · Project workshop',unit:'Lesson',href:studyHref(key),
+  bridge:'Original course',destination:origin(key),items:projectLessons(key),extension:true,
+  needs:'Finish the corresponding course or reproduce the starting artifact independently.',
+  outcome:studies[key].map(([name])=>name).join(' · '),
+}));
+export const catalog=[...courses,...extensions];
+export const byArea=new Map(catalog.map(c=>[c.key,c]));
+export const studyLessons=catalog.flatMap(c=>c.items.filter(i=>i.module));
+export const courseMinutes=c=>c.items.reduce((n,i)=>n+i.minutes,0);
+export const projectRhythm='For a 75-minute workshop, predict for 10 minutes, implement for 35, change one assumption for 15 and record evidence for 15. For a 120-minute review, spend the extra 45 minutes on a clean rerun, another case and a defense. Use integers or arrays in the output check. The project itself needs separate evidence.';
 export const sourceList=Object.values(sources);
 export const version=reviewed;
 
@@ -97,17 +121,24 @@ export function academyBook() {
   const lines=['## Academy · Engineering and security',scope,rhythm,vendorNotes,'Sources reviewed '+reviewed,
     ...vendorSources.map(cite),'Start in labs/academy/README.md. Review the integrated project and role paths in docs/academy.md.',
     ...routes.map(([title,keys,goal])=>title+' · '+keys.map(k=>areas[k]).join(' → ')+' · '+goal)];
-  for(const c of courses) {
-    lines.push('### '+c.title,c.needs,c.outcome,'Bridge · '+c.bridge,
-      c.model.title,c.model.contract,'~~~sh\n'+commands(c.key).join('\n')+'\n~~~');
-    for(const t of c.model.cases) lines.push(t.label+' · `'+JSON.stringify(t.input)+'`',
-      '<details><summary>Expected</summary>\n\n`'+JSON.stringify(t.expected)+'`\n\n</details>');
+  lines.push(projectRhythm,'For additional inputs use labs/transfer/README.md and the seeded practice command for your area.');
+  for(const c of catalog) {
+    lines.push('### '+c.title,c.needs,c.outcome,'Bridge · '+c.bridge);
+    if(c.model){
+      lines.push(c.model.title,c.model.contract,'~~~sh\n'+commands(c.key).join('\n')+'\n~~~');
+      for(const t of c.model.cases) lines.push(t.label+' · `'+JSON.stringify(t.input)+'`',
+        '<details><summary>Expected</summary>\n\n`'+JSON.stringify(t.expected)+'`\n\n</details>');
+    }
+    lines.push('~~~sh\nnode labs/transfer/practice.mjs '+c.key+' 42 --show\n~~~');
     for(const i of c.items) {
       const q=i.quiz;
-      lines.push('#### '+i.id+' · '+i.title,i.concept,cite(i.reading),i.task,'Change · '+i.transfer,'Keep · '+i.output,
+      const choices=q.written?[]:q.choices.map(text=>'- '+text);
+      const answer=q.written?q.correct:q.choices[q.correct];
+      lines.push('#### '+i.id+' · '+i.title,...(i.module?[i.module+' · '+i.minutes+' minutes']:[]),i.concept,cite(i.reading),i.task,'Change · '+i.transfer,'Keep · '+i.output,
         '[Related practice](https://parsa-emami.github.io/problem-solving-mastery/'+i.related+')',
-        q.question,...q.choices.map(text=>'- '+text),
-        '<details><summary>Check after answering</summary>\n\n'+q.choices[q.correct]+' · '+q.why+'\n\n</details>');
+        q.question,...choices,
+        '<details><summary>Check after answering</summary>\n\n'+answer+' · '+q.why+'\n\n</details>');
+      if(i===c.items.at(-1)) lines.push('After your attempt, run the worked calculation with `node labs/transfer/finals.mjs '+c.key+'`. Try a different input in a local copy.');
       if(i.gate) lines.push('Independent review · Finish prior lessons, pass this check and score at least 80/100 against the four criteria in the lab guide.');
     }
   }

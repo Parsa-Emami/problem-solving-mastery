@@ -13,20 +13,21 @@ import readiness from '../site/data/specializations/security.mjs';
 import reverse from '../site/data/specializations/reverse.mjs';
 import social from '../site/data/social/course.mjs';
 import {courses as engineering} from '../site/data/engineering/index.mjs';
-import {courses as academy} from '../site/data/academy/index.mjs';
+import {courses as academy,extensions} from '../site/data/academy/index.mjs';
 import {calendar} from '../site/data/quarter/index.mjs';
 import {assignments} from '../site/data/transfer/cases.mjs';
 import {exams} from '../site/data/transfer/exams.mjs';
 
 export function audit(){
   const rows=new Map();
+  const workshops=new Map(extensions.map(c=>[c.key,c.items]));
   function add(key,units,task){
     if(rows.has(key)||!Object.hasOwn(focusAreas,key)) throw Error('Unexpected inventory key '+key);
-    const tasks=units.map(task).map(s=>s?.trim().replace(/\s+/g,' ').toLowerCase());
+    const tasks=[...units.map(task),...(workshops.get(key)??[]).map(i=>i.task)].map(s=>s?.trim().replace(/\s+/g,' ').toLowerCase());
     const reserved=units.filter(i=>i.kind==='benchmark').length;
     const lab=assignments[key];
     const samples=[...(lab?.examples??[]),...(exams[key]??[])];
-    rows.set(key,{area:key,units:units.length,reserved,missing:tasks.filter(t=>!t).length,
+    rows.set(key,{area:key,units:tasks.length,reserved,missing:tasks.filter(t=>!t).length,
       repeated:tasks.length-new Set(tasks).size,publicCases:lab?.examples.length??0,
       differentInputs:new Set(samples.map(([input])=>JSON.stringify(input))).size});
   }

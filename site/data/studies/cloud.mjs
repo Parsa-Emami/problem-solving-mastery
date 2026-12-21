@@ -1,0 +1,26 @@
+// Reading, title, principle, build, changed condition, evidence, problem, expected output, reasoning.
+export default [
+  ["Verify a recovery environment", [
+    ["iam","Review grants after a restore",
+      "A restored resource can inherit different defaults from its source. Compare effective actions by principal before reopening.",
+      "Generate fictional source and recovery permission sets. Flag any extra action and identify ownership.",
+      "The recovery operator also appears as a runtime identity. Split the responsibilities.",
+      "Permission-set comparison and retest.",
+      "Source actions are 1,2,4 and restored actions are 1,2,3,4,7. Which IDs exceed the source grant?",[3,7],
+      "Only the additional actions need this overgrant review."],
+    ["vpc","Trace an authorized private route",
+      "A route, endpoint and authorization decision are required together in this model. A reachable destination alone is insufficient.",
+      "Build a local path matrix joining synthetic route and access records. Return unknown when observations are missing.",
+      "A recovery route selects a different endpoint. Rerun the policy decision.",
+      "Reachability table with explicit missing evidence.",
+      "Four destinations have routes, three of those have endpoints, two of those have current grants. How many meet all requirements?",2,
+      "Only the last intersection satisfies every prerequisite."],
+    ["logs","Prove recovery audit continuity",
+      "A restored service may serve requests before its logging path is operational. Check that every consequential change has a durable record.",
+      "Reconcile synthetic recovery writes against collected records and a separate spool. Review evidence windows before accepting recovery.",
+      "A collector replays old IDs. Ignore duplicates for coverage.",
+      "Restore audit and a hold on unsupported claims.",
+      "Restored writes have IDs 1 through 7. Collector rows are [1,2,2,5,8] and the durable spool contains [2,3,6,6]. Return [confirmed unique count including spool,spool-only IDs,uncovered write IDs,collector IDs outside the window] with sorted lists.",[5,[3,6],[4,7],[8]],
+      "Intersect both evidence sets with the recovery window first. Replays do not add coverage. The spool adds only 3 and 6. Verify the future or unrelated row independently."],
+  ]],
+];

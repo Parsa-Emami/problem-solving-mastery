@@ -1,3 +1,4 @@
+import {studyIndex} from './study-index.mjs';
 // Only the small planner index belongs in the application shell.
 export const areas = {
   craft:'Software Engineer 1% · Engineering judgment',
@@ -19,8 +20,22 @@ export const areas = {
   ai300:'AI-300 · AI assurance',
 };
 export const isAcademy=key=>Object.hasOwn(areas,key);
-export const lengthFor=key=>key==='ceh'?28:/\d$/.test(key)?8:16;
+export const isStudyArea=key=>Object.hasOwn(studyIndex,key);
+export const lengthFor=key=>isStudyArea(key)?studyIndex[key].prior+studyIndex[key].count:0;
+export const studyHref=key=>isStudyArea(key)?'#academy/course/'+key:'#academy/studies';
+
 export function validAcademyId(id) {
+  if(typeof id!=='string') return false;
   const [key,n]=id.split('/');
-  return isAcademy(key) && /^[1-9]\d?$/.test(n) && +n<=lengthFor(key) && id===key+'/'+n;
+  return isAcademy(key) && /^[1-9]\d*$/.test(n) && +n<=lengthFor(key) && id===key+'/'+n;
+}
+
+export function writtenId(id){
+  if(typeof id!=='string') return false;
+  if(validAcademyId(id)){
+    const [key,n]=id.split('/');
+    return +n>studyIndex[key].prior;
+  }
+  const [,key,n]=id.split('/');
+  return isStudyArea(key)&&!isAcademy(key)&&/^[1-9]\d*$/.test(n)&&+n<=lengthFor(key)&&id==='work/'+key+'/'+n;
 }

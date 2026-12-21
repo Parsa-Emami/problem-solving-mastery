@@ -31,7 +31,7 @@ test('Academy phone catalog, project routes, editable models and every course ou
   await page.getByRole('link',{name:'Roadmap',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Academy study routes'})).toBeVisible();
   await page.locator('#specialization-roadmap summary').last().click();
-  await expect(page.locator('#specialization-roadmap details').last().locator('a')).toHaveCount(78);
+  await expect(page.locator('#specialization-roadmap details').last().locator('a')).toHaveCount(110);
   await audit(page);
   for(const c of courses){
     await page.goto('/'+c.href);
@@ -76,7 +76,8 @@ test('offline Academy retakes, planner, independent review, export and restore',
   async function answer(i,wrong=false){
     await page.goto('/'+i.href);
     await expect(page.getByRole('heading',{name:i.title,level:1})).toBeVisible();
-    await page.getByRole('radio').nth((i.quiz.correct+Number(wrong))%3).check();
+    if(i.quiz.written) await page.getByLabel('Calculated output').fill(i.quiz.correct);
+    else await page.getByRole('radio').nth((i.quiz.correct+Number(wrong))%3).check();
     await click(page,'Check answer');
     await expect(page.locator('.eng-quiz [role=status]')).toContainText(wrong?'Review and retry':'Correct ·');
     await page.getByLabel('Evidence and limits').fill('Test case '+i.id+' with one approval and one refusal. This is a synthetic result.');
@@ -108,7 +109,7 @@ test('offline Academy retakes, planner, independent review, export and restore',
     }
   }
   await page.goto('/#academy/progress');
-  await expect(page.getByText('8/8 recorded · 2 independent · 7/8 correct first answers')).toBeVisible();
+  await expect(page.getByText('21/21 recorded · 5 independent · 20/21 correct first answers')).toBeVisible();
   await audit(page);
   const md=page.waitForEvent('download');
   await click(page,'Download Academy portfolio');
@@ -119,7 +120,60 @@ test('offline Academy retakes, planner, independent review, export and restore',
   await page.evaluate(()=>localStorage.clear());
   await page.reload();
   await page.locator('#import-file').setInputFiles({name:'academy.json',mimeType:'application/json',buffer});
-  await expect(page.getByRole('dialog')).toContainText('plus Academy · 8 new');
+  await expect(page.getByRole('dialog')).toContainText('plus Academy · 21 new');
   await click(page,'Merge backup');
-  await expect(page.getByText('8/8 recorded · 2 independent · 7/8 correct first answers')).toBeVisible();
+  await expect(page.getByText('21/21 recorded · 5 independent · 20/21 correct first answers')).toBeVisible();
+});
+
+test('workshops on a narrow screen keep generated practice distinct from submitted answers',async({page})=>{
+  await page.setViewportSize({width:320,height:800});
+  await page.goto('/#academy/studies');
+  const list=page.locator('#specialization-practice .eng-list a');
+  await expect(list).toHaveCount(84);
+  await page.getByLabel('Find a project module').fill('mastery-24');
+  await expect(list).toHaveCount(1);
+  await list.click();
+  await expect(page).toHaveURL(/#academy\/course\/mastery-24\/1$/);
+  await page.getByText('Extra practice · ',{exact:false}).first().click();
+  const seed=page.getByLabel('Practice seed');
+  const input=page.locator('.seed-practice pre').first();
+  await seed.fill('42');
+  const example=await input.textContent();
+  await click(page,'Next case');
+  await expect(seed).toHaveValue('43');
+  await expect(input).not.toHaveText(example);
+  await seed.fill('-2');
+  await expect(page.getByRole('button',{name:'Check practice case'})).toBeDisabled();
+  await seed.fill('42');
+  await expect(input).toHaveText(example);
+  await click(page,'Reveal practice result');
+  await expect(page.locator('.seed-practice [role=status]')).toContainText('Expected');
+  await expect(page.getByLabel('Calculated output')).toHaveValue('');
+  await audit(page);
+  const {byArea}=await import('../../site/data/academy/index.mjs');
+  const i=byArea.get('mastery-24').items[0];
+  const answer=page.getByLabel('Calculated output'),status=page.locator('.written-check [role=status]');
+  for(const [input,expected] of [['{}','Invalid input'],['-999','Review and retry'],[i.quiz.correct,'Correct ·']]){
+    await answer.fill(input);
+    await click(page,'Check answer');
+    await expect(status).toContainText(expected);
+    const solution=page.locator('.written-check details');
+    if(input==='-999'){
+      await solution.locator('summary').click();
+      await expect(solution.locator('pre')).toHaveText(i.quiz.correct);
+      await click(page,'Record evidence');
+      await expect(page.locator('article.eng-form [role=status]')).toContainText('Pass the reasoning check first.');
+    }else if(input==='{}') await expect(solution).toBeHidden();
+    else await expect(solution).toBeVisible();
+  }
+  await page.getByLabel('Evidence and limits').fill('Replayed the changed case with a smaller input. Observation and limits recorded.');
+  await click(page,'Record evidence');
+  await expect(page.locator('article.eng-form [role=status]')).toContainText('Recorded');
+  await page.reload();
+  await expect(answer).toHaveValue(i.quiz.correct);
+  await expect(status).toContainText('First attempt · missed · -999');
+  await page.getByRole('link',{name:'Course outline'}).click();
+  await expect(page.locator('.q-agenda [aria-current=step]')).toHaveAttribute('href','#academy/course/mastery-24/2');
+  await page.getByRole('link',{name:'Original course'}).click();
+  await expect(page.locator('html')).toHaveAttribute('data-curriculum','mastery-24');
 });

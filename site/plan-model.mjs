@@ -102,12 +102,29 @@ export async function queueFor(area,state,today) {
   });
 }
 
+export async function workshopQueue(area,state){
+  const {byArea,report}=await import('./data/academy/index.mjs');
+  return (area==='q1'?Object.keys(titles):[area]).flatMap(key=>{
+    const c=byArea.get(key);
+    if(!c?.extension) return [];
+    return report(c,state.engineering).pending.map(i=>({
+      title:i.id+' · '+i.title,minutes:i.minutes,href:i.href,reading:i.reading,
+    }));
+  });
+}
+
 // This is a rolling preview. A block never awards completion or advances a gate.
 export async function planWeek(input,state,today) {
   const plan = readPlan(input);
   const start = plan.start > today ? plan.start : today;
   const areas = [plan.main,plan.secondary].filter(Boolean);
   const queues = await Promise.all(areas.map(area => queueFor(area,state,today)));
+  // Keep the original calendar intact. Fetch extensions only when the week could reach them.
+  await Promise.all(areas.map(async (area,n)=>{
+    const queue=queues[n];
+    if(!isAcademy(area)&&queue.reduce((t,i)=>t+i.minutes,0)<plan.minutes*plan.days.length)
+      queue.push(...await workshopQueue(area,state));
+  }));
   // Delayed predictions enter the selected lane on or after their due day, once per preview.
   const reviews=areas.map(area=>(area==='q1'?Object.keys(titles):[area]).filter(key=>state.transfer?.[key]?.initial));
   // Preserve the alternating cadence as the seven-day window moves forward.

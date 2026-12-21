@@ -1,0 +1,26 @@
+// Reading, title, principle, build, changed condition, evidence, problem, expected output, reasoning.
+export default [
+  ["Validate a detection under label drift", [
+    ["logs","Normalize identifiers before correlation",
+      "One business outcome may produce multiple events. Distinguish unique events from the incident IDs used for evaluation.",
+      "Write a local normalizer preserving raw IDs while grouping by incident. Include out-of-order duplicates.",
+      "A source reuses event counters after restart. Use an epoch in the key.",
+      "Grouping test and preserved raw-to-case map.",
+      "A trace contains incident IDs 5,5,4,7,4,5,9,9. How many records exceed one per incident?",4,
+      "Eight records describe four distinct incidents."],
+    ["alert","Compare two rules at equal workload",
+      "A rule with better recall may exceed staffing. Compare quality at the same alert budget before selecting it.",
+      "Generate fictional labeled scores. Sort candidates and compute relevant alerts inside the top five with deterministic ties.",
+      "One label is disputed. Report lower and upper relevant counts.",
+      "Ranked trace and analyst workload comparison.",
+      "Top-five labels are [1,0,1,1,0]. What whole percentage are relevant?",60,
+      "Three of five are relevant."],
+    ["canary","Retire a rule after a parallel trial",
+      "A replacement can have higher totals while missing critical cases unique to the earlier rule.",
+      "Replay both rule versions on a later labeled cohort. Retain each lost critical case until a reviewer accepts a correction or residual risk.",
+      "The later cohort loses one source. Limit retirement to covered inputs.",
+      "Lost-coverage register and retirement decision.",
+      "Critical incident IDs are 1,2,4,6,9. Old detections [1,2,4,6] and new detections [1,3,4,7,9,9] share the same observation window. Return [lost critical IDs,newly covered critical IDs,distinct new detections,retire with zero permitted losses bit].",[[2,6],[9],5,0],
+      "A duplicate does not improve coverage. The replacement finds 9, but loses 2 and 6. Higher overall volume cannot offset a zero-loss requirement."],
+  ]],
+];

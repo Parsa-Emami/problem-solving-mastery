@@ -1,0 +1,26 @@
+// Reading, title, principle, build, changed condition, evidence, problem, expected output, reasoning.
+export default [
+  ["Verify a multi-tenant order release", [
+    ["least","Scope the summary as tightly as the rows",
+      "A denied object can still affect a result count. Authorize before aggregation and pagination.",
+      "Modify the local Order API fixture to return a list and count. Check both against the same scoped oracle.",
+      "A cached summary belongs to an earlier membership revision.",
+      "List, total and cache invalidation assertions.",
+      "A table has seven orders for tenant A and four for B. An A user can read only five A orders. What total should that user see?",5,
+      "The response describes the permitted subset only."],
+    ["auth","Repeat authorization when effects become durable",
+      "A decision made before queueing can expire during a delayed write. Evaluate the active grant at the final effect.",
+      "Simulate a pending update and remove authorization before execution. Check response, rows and downstream notifications.",
+      "Restore a different role with read-only rights. Keep the write pending or refused.",
+      "Authorization timeline and unchanged-state proof.",
+      "Five queued writes lose authorization before execution. Two other writes remain authorized. How many business mutations are allowed?",2,
+      "Only the two currently authorized writes may change data."],
+    ["asvs","Compare contract checks across API revisions",
+      "A safe fix can regress a different client representation. Retain one verification record for every supported version and role.",
+      "Run the local order suite on two versions and compare precise fields, ownership, denial behavior and effects.",
+      "An export adds one derived field. Introduce a failing regression before updating its mapping.",
+      "Versioned evidence table and release hold rule.",
+      "Roles 1 and 2 may see fields [1,2] and [1,2,3]. For the same order, responses [version,role,fields] are [1,1,[1,2]],[1,2,[1,2,3]],[2,1,[1,2,4]],[2,2,[1,2]]. Require the exact field set per role. Return [zero-based failing rows,unexpected field IDs,missing field IDs,release bit] in order.",[[2,3],[4],[3],0],
+      "Both v1 responses satisfy the contract. The v2 change exposes an unapproved derived field for role 1 and removes a promised field for role 2. Test the actual serialized view."],
+  ]],
+];

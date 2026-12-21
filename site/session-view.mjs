@@ -1,3 +1,4 @@
+import {normalizeAnswer} from './transfer-state.mjs';
 import { el,field,link,button,choice } from './dom.mjs';
 import { panelCard } from './curriculum-ui.mjs';
 import { modes,practiceReport,completed,score,rubric } from './engineering-state.mjs';
@@ -28,7 +29,55 @@ function fold(label,...nodes) {
   return details;
 }
 
+function writtenCheck(i,store){
+  const q=i.quiz;
+  const form=el('div','','eng-form eng-quiz written-check');
+  const panel=panelCard('Check your reasoning',el('p',q.question),form);
+  const input=field(form,'Calculated output','input',{maxLength:512,dir:'ltr',spellcheck:false,autocomplete:'off'});
+  const result=status();
+  const worked=fold('Review the solution · counts as assistance',code(q.correct),el('p',q.why),
+    el('p','Rebuild it on a new case without hints before claiming independent work. Review the implementation separately.'));
+  if(i.final) worked.append(el('p','Recompute the result with Node 24 in the lab kit. Change a case in your local copy and explain what changes.'),code('node labs/transfer/finals.mjs '+i.key));
+  worked.hidden=true;
+  function show(){
+    const row=store.value.engineering[i.id];
+    if(!row?.latest) return;
+    input.value=row.latest.answer;
+    worked.hidden=false;
+    const pass=row.latest.answer===q.correct;
+    result.dataset.correct=String(pass);
+    result.textContent=(pass?'Correct · '+q.why:'Review and retry · Trace each change in order. Check the units and output shape.')+
+      ' First attempt · '+(row.first.answer===q.correct?'correct':'missed')+' · '+row.first.answer;
+  }
+  input.oninput=()=>{
+    panel.dataset.pending='true';
+    result.textContent='Submit the edited answer before recording evidence.';
+  };
+  const submit=button('Check answer',async()=>{
+    const answer=normalizeAnswer(input.value);
+    if(answer===null){
+      result.textContent='Enter a JSON integer or array of integers. Invalid input is not recorded.';
+      return;
+    }
+    input.disabled=submit.disabled=true;
+    try{
+      await store.commit(state=>{
+        const entry=state.engineering[i.id]??={};
+        const pick={answer,at:Date.now()};
+        entry.first??=pick;
+        entry.latest=pick;
+      },'draft');
+      panel.dataset.pending='false';
+      show();
+    } finally {input.disabled=submit.disabled=false;}
+  });
+  form.append(el('p','Enter an integer or a JSON array such as [2,5]. Use 1 for yes and 0 for no when asked for a bit. Your first valid submission stays on record.','muted'),submit,result,worked);
+  show();
+  return panel;
+}
+
 function quizBox(i,store) {
+  if(i.quiz.written) return writtenCheck(i,store);
   const group=el('fieldset','','field-check eng-quiz');
   const q=i.quiz;
   group.append(el('legend',q.question));
@@ -120,7 +169,8 @@ function journal(c,state,pending) {
     const row=state[i.id];
     if(!row) continue;
     lines.push('## '+c.unit+' '+i.n+' · '+i.title,(pending?!pending.includes(i):completed(i,row))?'Recorded':'Open');
-    if(row.first && i.quiz) lines.push('First choice · '+i.quiz.choices[row.first.answer],'Latest choice · '+i.quiz.choices[row.latest.answer]);
+    if(row.first && i.quiz?.written) lines.push('First output · '+row.first.answer,'Latest output · '+row.latest.answer);
+    else if(row.first && i.quiz) lines.push('First choice · '+i.quiz.choices[row.first.answer],'Latest choice · '+i.quiz.choices[row.latest.answer]);
     if(row.note) {
       lines.push(row.note.mode+' · '+new Date(row.note.at).toISOString());
       if(i.gate) lines.push('Review · '+score(row.note)+'/100');

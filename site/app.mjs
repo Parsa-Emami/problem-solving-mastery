@@ -98,7 +98,7 @@ async function showRoute() {
   for (const name of views) $('#'+name).hidden = name !== view;
 
   if (!target.exerciseTrack && dialog.open) workbench.dismiss();
-  const detail = target.track==='academy' && target.route==='transfer'
+  const detail = target.track==='academy' && ['transfer','studies'].includes(target.route)
     || (engineeringTrack(target.track) && /^(session|day|course|transfer)\//.test(target.route))
     || (isSpecialization(target.track) && target.route.startsWith('week/'))
     || (target.track === securityTrack && target.route.startsWith('course/'))

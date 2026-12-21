@@ -1,0 +1,26 @@
+// Reading, title, principle, build, changed condition, evidence, problem, expected output, reasoning.
+export default [
+  ["Trace a grant from issue to retirement", [
+    ["identity","Design replacement without silent downgrade",
+      "Enrollment, verification and replacement of an authenticator require distinct decisions. Keep the old state until a valid transition under the declared recovery policy.",
+      "Model fictional enrollment states and require a cancellation path that leaves the old state intact.",
+      "An operation is submitted twice. Verify one replacement record.",
+      "Lifecycle transition tests and recovery notes.",
+      "Four replacement requests include one cancellation and one pending review. How many can be complete if the others are verified?",2,
+      "Only two completed their required transitions."],
+    ["trust","Cap effective grant duration",
+      "A session can outlive a narrower role approval. A protected decision must satisfy all current bounds.",
+      "Use a synthetic clock for session, role and device validity. Reject equality at the earliest deadline.",
+      "A refresh extends only the session. Recalculate protected access.",
+      "Decision timeline and clock boundary test.",
+      "Deadlines are session 80, role 55 and device 65. After session renewal to 120, what is the effective deadline?",55,
+      "Role validity still ends first."],
+    ["session","Close active sessions after a trust change",
+      "A revocation record may precede enforcement across independent services. Measure the final confirmed refusal.",
+      "Construct a tabletop revocation timeline with three service acknowledgements. Separate missing confirmations from late ones.",
+      "A device reappears after an offline period. Require fresh evidence.",
+      "Service-by-service revocation ledger.",
+      "Revocation at minute 12 must be enforced within 5 minutes inclusive for each service. First confirmed refusals [service,time] are [1,13],[2,19],[3,17],[1,16]. Service 4 has no observation. Return [on-time IDs,late IDs,unknown IDs,worst observed delay] sorted by ID.",[[1,3],[2],[4],7],
+      "Select the earliest confirmation per service. Seventeen is on the boundary. Service 2 needs seven minutes. The delay for 4 is unknown, so seven is not a fleet-wide upper bound."],
+  ]],
+];

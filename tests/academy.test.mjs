@@ -17,11 +17,11 @@ test('every course has a project path, original lesson cases, a model and a mapp
   assert.deepEqual(routes.flatMap(([,keys])=>keys).sort(),[...byKey.keys()].sort());
   assert.deepEqual(courses.filter(c=>c.group>=2).map(c=>c.key),
     ['pen200','pen210','web200','soc200','th200','ir200','pen300','web300','exp301','ai300']);
-  assert.equal(lessons.length,204);
-  assert.equal(lessons.filter(i=>i.gate).length,48);
-  assert.equal(lessons.reduce((n,i)=>n+i.minutes,0),408*60);
+  assert.equal(lessons.length,439);
+  assert.equal(lessons.filter(i=>i.gate).length,109);
+  assert.equal(lessons.reduce((n,i)=>n+i.minutes,0),44850);
   for(const get of [i=>i.id,i=>i.title,i=>i.task,i=>i.transfer,i=>i.output,i=>i.quiz.question,i=>i.quiz.why]){
-    assert.equal(new Set(lessons.map(get)).size,204);
+    assert.equal(new Set(lessons.map(get)).size,439);
   }
   const book=academyBook().join('\n');
   for(const c of courses){
@@ -36,15 +36,19 @@ test('every course has a project path, original lesson cases, a model and a mapp
       assert.ok(resolveCurriculumRoute(i.related.slice(1)).track);
       assert.equal(resolveCurriculumRoute(i.href.slice(1)).track,'academy');
       assert.equal(resolveCurriculumRoute(i.href.slice(1)).view,'practice');
+      if(i.quiz.written){
+        assert.ok(book.includes(i.quiz.correct+' · '+i.quiz.why));
+        continue;
+      }
       assert.equal(new Set(i.quiz.choices).size,3);
       assert.ok(i.quiz.choices[i.quiz.correct]);
       assert.ok(i.quiz.choices.every(answer=>book.includes(answer)));
     }
   }
   const {inventory}=JSON.parse(execFileSync(process.execPath,['scripts/academy-sources.mjs']));
-  assert.equal(new Set(inventory.map(s=>s.url)).size,78);
+  assert.equal(new Set(inventory.map(s=>s.url)).size,110);
   for(const s of inventory) assert.ok(s.ids.length&&book.includes(s.url));
-  for(const id of ['ceh/0','ceh/01','ceh/29','craft/17','pen200/9','ir200/1/2','constructor/1','__proto__/1']){
+  for(const id of ['ceh/0','ceh/01','ceh/45','craft/33','pen200/19','ir200/1/2','constructor/1','__proto__/1']){
     assert.equal(validAcademyId(id),false,id);
   }
 });
@@ -61,12 +65,12 @@ test('a merged retake preserves the first choice and a reopened prerequisite reo
   assert.deepEqual(merged,mergeState(b,a));
   assert.deepEqual(readState(merged),merged);
   assert.equal(merged.engineering[i.id].first.answer,wrong);
-  assert.equal(report(c,merged.engineering).correct,7);
+  assert.equal(report(c,merged.engineering).correct,18);
   assert.deepEqual(await queueFor(c.key,merged),[]);
   merged.engineering[i.id].note.saved=false;
   const queue=await queueFor(c.key,merged);
-  assert.deepEqual(queue.map(row=>row.href),[i.href,c.items[3].href,c.items[7].href]);
-  assert.equal(report(c,merged.engineering).independent,5);
+  assert.deepEqual(queue.map(row=>row.href),[i.href,...c.items.filter(l=>l.gate).map(l=>l.href)]);
+  assert.equal(report(c,merged.engineering).independent,13);
   const week=await planWeek({main:'pen210',secondary:'ceh',minutes:60,days:[0,1,2,3,4,5,6]},merged,'2026-12-21');
   assert.equal(week[0].blocks[0].href,i.href);
   assert.equal(week[1].blocks[0].href,'#academy/course/ceh/1');

@@ -1,9 +1,10 @@
+import {practiceBox} from './drill-view.mjs';
 import {drawTransfer} from './transfer-views.mjs';
 import {resultFor,transferHref} from './transfer-state.mjs';
 import {el,link,button,field,choice} from './dom.mjs';
 import {pageHeading,panelCard,drawWorkspaceFrame} from './curriculum-ui.mjs';
 import {actions,code,download,evidence,external,fold,journal,quizBox,status} from './session-view.mjs';
-import {courses,byKey,lessons,groups,routes,scope,rhythm,commands,report,vendorSources,vendorNotes,version,sourceList} from './data/academy/index.mjs';
+import {courses,byKey,lessons,catalog,byArea,studyLessons,courseMinutes,projectRhythm,groups,routes,scope,rhythm,commands,report,vendorSources,vendorNotes,version,sourceList} from './data/academy/index.mjs';
 
 const home='#academy/practice';
 const repo='https://github.com/Parsa-Emami/problem-solving-mastery/';
@@ -11,7 +12,7 @@ const heading=(view,...args)=>pageHeading('specialization-'+view+'-title',...arg
 const jump=(name,href,primary=false)=>link(name,href,'button '+(primary?'primary':'secondary'));
 const setup=()=>external('Lab guide and expected results',repo+'tree/main/labs/academy');
 const outline=()=>external('Project and study sequence',repo+'blob/main/docs/academy.md');
-const groupLabel=c=>groups[c.group]+' · '+c.items.length*2+' h';
+const groupLabel=c=>(c.extension?'Project workshop':groups[c.group])+' · '+courseMinutes(c)/60+' h';
 
 function sandbox(c,i){
   const m=c.model;
@@ -52,16 +53,17 @@ function lesson(root,c,i,store){
   if(i.n>1) nav.append(jump('Previous lesson',c.items[i.n-2].href));
   const next=c.items[i.n];
   nav.append(next?jump('Next lesson · '+next.n,next.href,true):jump('Review progress','#academy/progress',true));
-  root.append(heading('practice',i.title,c.title+' · Lesson '+i.n+' of '+c.items.length+' · 120 min',jump('Course outline',c.href)),
+  root.append(heading('practice',i.title,c.title+' · Lesson '+i.n+' of '+c.items.length+' · '+i.minutes+' min'+(i.module?' · '+i.module:''),jump('Course outline',c.href)),
     panelCard('How it works',el('p',i.concept),external(...i.reading)),
     panelCard(i.gate?'Independent project review':'Build and verify',el('p',i.task),el('h3','Change one assumption'),el('p',i.transfer),el('h3','What to keep'),el('p',i.output),
-      actions(jump('Related practice',i.related),jump('Transfer lab',transferHref(c.key)))),
-    sandbox(c,i),quiz,evidence(c,i,store,quiz),nav);
+      actions(i.module?jump('Project workshops','#academy/studies'):jump('Related practice',i.related),jump('Transfer lab',transferHref(c.key)))),
+    i.module?practiceBox(c.key,i.n):sandbox(c,i),quiz,evidence(c,i,store,quiz),nav);
 }
 
 function agenda(c,r){
   const list=el('div','','eng-list q-agenda');
   for(const i of c.items){
+    if(i.module&&i.module!==c.items[i.n-2]?.module) list.append(el('h2',i.module));
     const a=link('',i.href);
     const done=!r.pending.includes(i);
     if(i===r.pending[0]) a.setAttribute('aria-current','step');
@@ -83,10 +85,14 @@ function sources(){
 function course(root,c,r){
   const next=r.pending[0];
   const how=panelCard('Before you start',el('p',c.outcome),el('p','Prerequisites · '+c.needs),
-    actions(jump(c.bridge,c.destination),jump('Transfer lab',transferHref(c.key)),setup()),el('p',rhythm,'muted'));
+    actions(jump(c.bridge,c.destination),jump('Transfer lab',transferHref(c.key)),setup()),el('p',c.extension?projectRhythm:rhythm+' '+projectRhythm,'muted'));
+  const modules=actions();
+  for(const [name,items] of Object.entries(Object.groupBy(c.items.filter(i=>i.module),i=>i.module)))
+    modules.append(jump(name+' · '+items[0].n+'–'+items.at(-1).n,items[0].href));
+  how.append(modules);
   if(c.group) how.append(el('p',scope),external(...vendorSources[c.group===1?0:2]));
   root.append(heading('practice',c.title,groupLabel(c)+' · '+r.count+'/'+c.items.length+' recorded',
-    jump('All courses',home),next?jump('Start lesson '+next.n,next.href,true):jump('Review evidence','#academy/progress',true)),
+    jump(c.extension?'Project workshops':'All courses',c.extension?'#academy/studies':home),next?jump('Start lesson '+next.n,next.href,true):jump('Review evidence','#academy/progress',true)),
     how,agenda(c,r),sources());
 }
 function cards(root,reports){
@@ -103,9 +109,9 @@ function cards(root,reports){
     for(const section of sections) section.hidden=Boolean(term);
     count.textContent='';
     if(!term) return;
-    for(const c of courses){
-      const courseMatch=[c.title,c.key,groups[c.group]].some(s=>s.toLowerCase().includes(term));
-      const hits=courseMatch?[c]:c.items.filter(i=>[i.title,i.reading[0],i.concept,i.task].some(s=>s.toLowerCase().includes(term)));
+    for(const c of catalog){
+      const courseMatch=[c.title,c.key,groups[c.group]??'workshop'].some(s=>s.toLowerCase().includes(term));
+      const hits=courseMatch?[c]:c.items.filter(i=>[i.title,i.reading[0],i.concept,i.task,i.module??''].some(s=>s.toLowerCase().includes(term)));
       for(const item of hits){
         const a=link('',item.href);
         a.append(el('span',item.n?String(item.n):'›'),el('strong',item.n?c.title+' · '+item.title:c.title),el('span','→'));
@@ -127,7 +133,7 @@ function cards(root,reports){
       meter.max=c.items.length;
       meter.value=r.count;
       meter.setAttribute('aria-label',c.title+' recorded lessons');
-      card.append(el('span',c.items.length+' lessons · '+c.items.length*2+' hours'),el('h3',c.title),el('p',c.outcome),meter,
+      card.append(el('span',c.items.length+' lessons · '+courseMinutes(c)/60+' hours'),el('h3',c.title),el('p',c.outcome),meter,
         el('strong',r.count+'/'+c.items.length+' recorded · Open course'));
       list.append(card);
     }
@@ -135,7 +141,7 @@ function cards(root,reports){
   }
 }
 function roadmap(root,reports){
-  root.append(panelCard('Choose a route',el('p',rhythm),el('p','Use Weekly planner for one or two courses at a time. Each route follows a project. Repeat assisted work independently before adding it to a portfolio.'),actions(outline(),setup())));
+  root.append(panelCard('Choose a route',el('p',rhythm+' '+projectRhythm),el('p','Use Weekly planner for one or two courses at a time. Each route follows a project. Repeat assisted work independently before adding it to a portfolio.'),actions(outline(),setup())));
   for(const [label,keys,goal] of routes){
     const list=el('div','','eng-list');
     for(const [k,key] of keys.entries()){
@@ -148,10 +154,51 @@ function roadmap(root,reports){
   }
   root.append(sources(),fold('Reading list · '+sourceList.length+' primary sources',...sourceList.map(pair=>external(...pair))));
 }
+function workshops(root,state){
+  const filters=el('div','','eng-form');
+  const search=field(filters,'Find a project module','input',{type:'search',placeholder:'Try PEN-210, migration or incident'});
+  const statusFilter=field(filters,'Module status','select');
+  for(const label of ['All modules','Work remaining','Complete']) choice(statusFilter,label,label);
+  const list=el('div','','eng-list');
+  const count=status();
+  const modules=[];
+  let complete=0;
+  for(const c of catalog){
+    const {pending}=report(c,state);
+    const groups=Object.groupBy(c.items.filter(i=>i.module),i=>i.module);
+    for(const [name,items] of Object.entries(groups)){
+      const open=items.filter(i=>pending.includes(i));
+      const done=items.length-open.length;
+      complete+=done;
+      const a=link('',(open[0]??items[0]).href);
+      const body=el('div');
+      body.append(el('strong',name),el('div',c.title),
+        el('small','Lessons '+items[0].n+'–'+items.at(-1).n+' · '+done+'/'+items.length+' recorded · '+courseMinutes({items})+' min'));
+      a.dataset.complete=String(!open.length);
+      a.append(el('span',String(modules.length+1)),body,el('span','→'));
+      const terms=[c.key,c.title,name,...items.map(i=>i.title)].join(' ').toLowerCase();
+      modules.push({a,terms,remaining:!!open.length});
+    }
+  }
+  function show(){
+    const term=search.value.trim().toLowerCase();
+    const matches=modules.filter(m=>m.terms.includes(term)&&[true,m.remaining,!m.remaining][statusFilter.selectedIndex]);
+    list.replaceChildren(...matches.map(m=>m.a));
+    count.textContent=matches.length+' of '+modules.length+' modules shown';
+  }
+  statusFilter.onchange=search.oninput=show;
+  show();
+  root.append(heading('practice','Project workshops',catalog.length+' areas · '+complete+' of '+studyLessons.length+' project lessons recorded',
+    jump('Academy courses',home),jump('Review evidence','#academy/progress')),
+    panelCard('From a lesson to a working project',el('p',projectRhythm),
+      el('p','Each module opens at its next unfinished lesson. Use Course outline to see prerequisites. Finish earlier lessons in the outline before recording an independent review.')),
+    filters,count,list);
+}
+
 function portfolio(root,state,reports,records,today){
-  root.append(panelCard('Private evidence',el('p','Your export includes first and latest choices, notes and self-reviews. A draft or a failed retry reopens any later review until prior work is complete. Use the shared JSON backup to move progress.'),
+  root.append(panelCard('Private evidence',el('p','Your export includes first and latest answers, notes and self-reviews. A draft or a failed retry reopens any later review until prior work is complete. Use the shared JSON backup to move progress.'),
     actions(button('Download Academy portfolio',()=>download('academy-portfolio.md',
-      courses.map(c=>journal(c,state,reports.get(c).pending)).join('\n\n'))),jump('All courses',home))));
+      catalog.map(c=>journal(c,state,reports.get(c).pending)).join('\n\n'))),jump('All courses',home))));
   for(const [c,r] of reports){
     const row=panelCard(c.title,el('p',r.count+'/'+c.items.length+' recorded · '+r.independent+' independent · '+r.correct+'/'+r.attempts+' correct first answers'));
     const result=resultFor(c.key,records[c.key],today);
@@ -171,15 +218,16 @@ export function createAcademyViews(store){
   return {draw(view,root,state,today,{route}){
     root.replaceChildren();
     if(route==='transfer'||route.startsWith('transfer/')) return drawTransfer(root,route,store,today);
-    const reports=new Map(courses.map(c=>[c,report(c,state)]));
-    const match=/^course\/([a-z0-9]+)(?:\/([1-9]\d?))?$/.exec(route);
-    const c=byKey.get(match?.[1]);
+    if(route==='studies') return workshops(root,state);
+    const reports=new Map((view==='progress'?catalog:courses).map(c=>[c,report(c,state)]));
+    const match=/^course\/([a-z0-9-]+)(?:\/([1-9]\d*))?$/.exec(route);
+    const c=byArea.get(match?.[1]);
     if(c&&view==='practice'){
       const i=c.items[Number(match[2])-1];
       if(i) return lesson(root,c,i,store);
-      if(!match[2]) return course(root,c,reports.get(c));
+      if(!match[2]) return course(root,c,reports.get(c)??report(c,state));
     }
-    const rows=[...reports.values()];
+    const rows=courses.map(c=>reports.get(c));
     const total=field=>rows.reduce((n,row)=>n+row[field],0);
     const recent=lessons.filter(i=>state[i.id]).sort((a,b)=>lastActivity(b)-lastActivity(a));
     function lastActivity(i){
@@ -198,10 +246,10 @@ export function createAcademyViews(store){
         ]},'academy',today);
     } else {
       root.append(heading(view,({practice:'Academy courses',roadmap:'Academy study routes',progress:'Academy progress'})[view],
-        total('count')+' of '+lessons.length+' recorded · '+total('independent')+' independent',
+        total('count')+' of '+lessons.length+' recorded · '+total('independent')+' independent'+(view==='progress'?' across Academy courses. Other workshops appear below.':''),
         view==='practice'?jump('Choose a route','#academy/roadmap'):jump('Browse courses',home)));
     }
-    root.append(actions(jump('Transfer labs · 40 study areas',transferHref())));
+    root.append(actions(jump('Project workshops · '+catalog.length+' areas','#academy/studies'),jump('Transfer labs · 40 study areas',transferHref())));
     if(view==='progress') return portfolio(root,state,reports,store.value.transfer,today);
     if(view==='roadmap') return roadmap(root,reports);
     if(route.startsWith('course/')) root.append(el('p','That Academy course or lesson is unavailable. Choose a course below.','notice'));
