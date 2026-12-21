@@ -1,3 +1,5 @@
+import {drawReviews} from './review-views.mjs';
+import {reviewHref} from './review-state.mjs';
 import {practiceBox} from './drill-view.mjs';
 import {drawTransfer} from './transfer-views.mjs';
 import {resultFor,transferHref} from './transfer-state.mjs';
@@ -56,7 +58,7 @@ function lesson(root,c,i,store){
   root.append(heading('practice',i.title,c.title+' · Lesson '+i.n+' of '+c.items.length+' · '+i.minutes+' min'+(i.module?' · '+i.module:''),jump('Course outline',c.href)),
     panelCard('How it works',el('p',i.concept),external(...i.reading)),
     panelCard(i.gate?'Independent project review':'Build and verify',el('p',i.task),el('h3','Change one assumption'),el('p',i.transfer),el('h3','What to keep'),el('p',i.output),
-      actions(i.module?jump('Project workshops','#academy/studies'):jump('Related practice',i.related),jump('Transfer lab',transferHref(c.key)))),
+      actions(i.module?jump('Project workshops','#academy/studies'):jump('Related practice',i.related),jump('Transfer lab',transferHref(c.key)),jump('Professional review',reviewHref(c.key)))),
     i.module?practiceBox(c.key,i.n):sandbox(c,i),quiz,evidence(c,i,store,quiz),nav);
 }
 
@@ -85,7 +87,7 @@ function sources(){
 function course(root,c,r){
   const next=r.pending[0];
   const how=panelCard('Before you start',el('p',c.outcome),el('p','Prerequisites · '+c.needs),
-    actions(jump(c.bridge,c.destination),jump('Transfer lab',transferHref(c.key)),setup()),el('p',c.extension?projectRhythm:rhythm+' '+projectRhythm,'muted'));
+    actions(jump(c.bridge,c.destination),jump('Transfer lab',transferHref(c.key)),jump('Professional review',reviewHref(c.key)),setup()),el('p',c.extension?projectRhythm:rhythm+' '+projectRhythm,'muted'));
   const modules=actions();
   for(const [name,items] of Object.entries(Object.groupBy(c.items.filter(i=>i.module),i=>i.module)))
     modules.append(jump(name+' · '+items[0].n+'–'+items.at(-1).n,items[0].href));
@@ -152,7 +154,7 @@ function roadmap(root,reports){
     }
     root.append(panelCard(label,el('p',goal),list));
   }
-  root.append(sources(),fold('Reading list · '+sourceList.length+' primary sources',...sourceList.map(pair=>external(...pair))));
+  root.append(sources(),fold('Reading list · '+sourceList.length+' sources and books',...sourceList.map(pair=>external(...pair))));
 }
 function workshops(root,state){
   const filters=el('div','','eng-form');
@@ -189,7 +191,7 @@ function workshops(root,state){
   statusFilter.onchange=search.oninput=show;
   show();
   root.append(heading('practice','Project workshops',catalog.length+' areas · '+complete+' of '+studyLessons.length+' project lessons recorded',
-    jump('Academy courses',home),jump('Review evidence','#academy/progress')),
+    jump('Academy courses',home),jump('Review evidence','#academy/progress'),jump('Professional reviews',reviewHref())),
     panelCard('From a lesson to a working project',el('p',projectRhythm),
       el('p','Each module opens at its next unfinished lesson. Use Course outline to see prerequisites. Finish earlier lessons in the outline before recording an independent review.')),
     filters,count,list);
@@ -206,7 +208,7 @@ function portfolio(root,state,reports,records,today){
       result.retained?'both solved after help or retry':result.available?'retest due':
       result.solved?'retest opens '+result.due:'awaiting first solution')+
       (records[c.key]?.note?' · Project notes saved':' · No project notes')));
-    const nav=actions(jump('Outline',c.href),jump('Transfer lab',transferHref(c.key)));
+    const nav=actions(jump('Outline',c.href),jump('Transfer lab',transferHref(c.key)),jump('Professional review',reviewHref(c.key)));
     if(r.pending.length) nav.append(jump('Continue lesson '+r.pending[0].n,r.pending[0].href,true));
     for(const i of c.items.filter(i=>i.gate)) nav.append(jump('Review '+i.n+' · '+(r.pending.includes(i)?'Open':'Complete'),i.href));
     row.append(nav);
@@ -217,6 +219,7 @@ function portfolio(root,state,reports,records,today){
 export function createAcademyViews(store){
   return {draw(view,root,state,today,{route}){
     root.replaceChildren();
+    if(/^(review|project)(\/|$)/.test(route)) return drawReviews(root,route,store,today);
     if(route==='transfer'||route.startsWith('transfer/')) return drawTransfer(root,route,store,today);
     if(route==='studies') return workshops(root,state);
     const reports=new Map((view==='progress'?catalog:courses).map(c=>[c,report(c,state)]));
@@ -249,7 +252,7 @@ export function createAcademyViews(store){
         total('count')+' of '+lessons.length+' recorded · '+total('independent')+' independent'+(view==='progress'?' across Academy courses. Other workshops appear below.':''),
         view==='practice'?jump('Choose a route','#academy/roadmap'):jump('Browse courses',home)));
     }
-    root.append(actions(jump('Project workshops · '+catalog.length+' areas','#academy/studies'),jump('Transfer labs · 40 study areas',transferHref())));
+    root.append(actions(jump('Project workshops · '+catalog.length+' areas','#academy/studies'),jump('Transfer labs · 40 study areas',transferHref()),jump('Professional reviews',reviewHref())));
     if(view==='progress') return portfolio(root,state,reports,store.value.transfer,today);
     if(view==='roadmap') return roadmap(root,reports);
     if(route.startsWith('course/')) root.append(el('p','That Academy course or lesson is unavailable. Choose a course below.','notice'));

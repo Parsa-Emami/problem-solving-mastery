@@ -1,3 +1,4 @@
+import {reviewBook,readings} from '../reviews/index.mjs';
 import {areas,lengthFor,isAcademy,studyHref} from '../../academy-state.mjs';
 import {practiceReport,completed} from '../../engineering-state.mjs';
 import {models} from './models.mjs';
@@ -101,7 +102,7 @@ export const byArea=new Map(catalog.map(c=>[c.key,c]));
 export const studyLessons=catalog.flatMap(c=>c.items.filter(i=>i.module));
 export const courseMinutes=c=>c.items.reduce((n,i)=>n+i.minutes,0);
 export const projectRhythm='For a 75-minute workshop, predict for 10 minutes, implement for 35, change one assumption for 15 and record evidence for 15. For a 120-minute review, spend the extra 45 minutes on a clean rerun, another case and a defense. Use integers or arrays in the output check. The project itself needs separate evidence.';
-export const sourceList=Object.values(sources);
+export const sourceList=[...Object.values(sources),...Object.values(readings).map(([,name,url])=>[name,url])];
 export const version=reviewed;
 
 // A draft or a failed retry reopens later reviews even after a backup merge.
@@ -142,5 +143,6 @@ export function academyBook() {
       if(i.gate) lines.push('Independent review · Finish prior lessons, pass this check and score at least 80/100 against the four criteria in the lab guide.');
     }
   }
+  lines.push(...reviewBook());
   return lines;
 }

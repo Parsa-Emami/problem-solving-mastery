@@ -46,7 +46,7 @@ test('every course has a project path, original lesson cases, a model and a mapp
     }
   }
   const {inventory}=JSON.parse(execFileSync(process.execPath,['scripts/academy-sources.mjs']));
-  assert.equal(new Set(inventory.map(s=>s.url)).size,110);
+  assert.equal(new Set(inventory.map(s=>s.url)).size,142);
   for(const s of inventory) assert.ok(s.ids.length&&book.includes(s.url));
   for(const id of ['ceh/0','ceh/01','ceh/45','craft/33','pen200/19','ir200/1/2','constructor/1','__proto__/1']){
     assert.equal(validAcademyId(id),false,id);

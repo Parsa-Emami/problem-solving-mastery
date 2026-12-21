@@ -1,3 +1,4 @@
+import {reviewHref,dueFollow} from './review-state.mjs';
 import { isAcademy } from './academy-state.mjs';
 import { resultFor,transferHref } from './transfer-state.mjs';
 import { isQuarter,titles } from './quarter-state.mjs';
@@ -127,6 +128,7 @@ export async function planWeek(input,state,today) {
   }));
   // Delayed predictions enter the selected lane on or after their due day, once per preview.
   const reviews=areas.map(area=>(area==='q1'?Object.keys(titles):[area]).filter(key=>state.transfer?.[key]?.initial));
+  const followUps=areas.map(area=>(area==='q1'?Object.keys(titles):[area]).filter(key=>state.professional?.[key]?.base));
   // Preserve the alternating cadence as the seven-day window moves forward.
   const daysSinceStart = plan.start ? daysBetween(plan.start,start) : 0;
   const skipped = Math.floor(daysSinceStart/7)*plan.days.length
@@ -143,6 +145,9 @@ export async function planWeek(input,state,today) {
     for (let j=0; j<areas.length && remaining; j++) {
       const lane = (first+j)%areas.length;
       const queue = queues[lane];
+      const due=followUps[lane].filter(key=>dueFollow(state.professional[key],date));
+      followUps[lane]=followUps[lane].filter(key=>!due.includes(key));
+      queue.unshift(...due.map(key=>({title:'30-day impact review · '+key,minutes:15,href:reviewHref(key),timed:true})));
       const ready=reviews[lane].filter(key=>{
         const r=resultFor(key,state.transfer[key],date);
         return r.available&&!r.retained;

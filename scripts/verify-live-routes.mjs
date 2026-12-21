@@ -36,6 +36,9 @@ try {
   await page.getByRole('dialog',{name:'Reverse words'}).waitFor();
   await page.keyboard.press('Escape');
   for (const [hash,title] of [
+    ['#academy/review','Professional reviews'],
+    ['#academy/review/craft','Measure a change without rewarding busywork'],
+    ['#academy/project/evaluation','Price an AI-assisted engineering pilot'],
     ['#academy/studies','Project workshops'],
     ['#academy/course/mastery-24/5','Defend a solution under a changed resource limit'],
     ['#academy/course/web300/21','Deliver a review that survives a new release'],

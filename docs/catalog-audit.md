@@ -8,6 +8,8 @@ Across 12 navigation tabs there are 40 distinct study areas. The planner has 41 
 
 The Problem Solving workbook used to list a general study guide while omitting each day's own primary reading. Six destinations used on 91 of the 168 practice days were absent from the entire guide. The generator now attaches the primary reading to each applicable day. A regression test checks the reading inside that day's section. Resource links require connectivity. The audit checks their presence and the planner URL format. It does not establish that every external site or vacancy will stay available.
 
+The [professional review matrix](professional-reviews.md#eight-integrated-projects) maps every study area to its own review brief and one of eight shared projects. The 40 briefs, 32 public project cases and 30-day journal are separate from the scheduled unit and transfer counts. Run `node scripts/review-audit.mjs 2026-12-26` for the first weekly queue, or omit the date for the current queue. Each cycle checks all areas and rotates five of them into a deeper review.
+
 ## What changed after checking all 40 areas
 
 Run `node scripts/course-audit.mjs` to read each inventory, normalize its main assignment text and check for empty or repeated instructions inside the area. The earlier interview bank had 27 repeats beyond the first occurrence. Distinct behavioral titles shared one generic instruction. Four pairing sessions repeated solo prompts and the behavioral mock prompts also overlapped. Those now include role-specific questions, changed conditions and explicit evidence. Repeated review titles such as Recovery and recall still have distinct tasks. Text uniqueness alone does not measure depth or prove that every conceptual overlap has been found.
@@ -86,6 +88,9 @@ node labs/academy/check.mjs all --reference
 node labs/academy/recover.mjs
 node labs/academy/release.mjs
 node scripts/course-audit.mjs
+node scripts/review-audit.mjs
+node labs/reviews/check.mjs all --reference
+node labs/reviews/practice.mjs all 0 --reference 1000
 node labs/transfer/check.mjs all --reference
 node labs/transfer/practice.mjs all 0 --reference 100
 node scripts/academy-sources.mjs
