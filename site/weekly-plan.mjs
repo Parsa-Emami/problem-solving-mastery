@@ -1,5 +1,6 @@
 import { $,el,field,link,choice } from './dom.mjs';
 import { quarterDefaults,overlap } from './quarter-state.mjs';
+import { transferHref } from './transfer-state.mjs';
 import { focusAreas,readPlan } from './plan-state.mjs';
 import { planWeek } from './plan-model.mjs';
 import { localDate } from './data/calendar.mjs';
@@ -71,6 +72,7 @@ export function mountWeeklyPlan(store,activeTrack,notify) {
     const note = el('p','','muted');
     note.setAttribute('role','status');
     const timeline = el('ol','','week-timeline');
+    const labs = el('div','','utility-actions');
     const values = () => ({main:main.value,secondary:secondary.value,mode:mode.value,minutes:minutes.valueAsNumber,
       start:start.value,days:toggles.flatMap((day,i) => day.checked ? [i] : [])});
     async function preview() {
@@ -78,6 +80,11 @@ export function mountWeeklyPlan(store,activeTrack,notify) {
       for (const option of secondary.options) option.disabled = overlap(main.value,option.value);
       if (overlap(main.value,secondary.value)) secondary.value = '';
       const settings = values();
+      labs.replaceChildren(...[settings.main,settings.secondary].filter(Boolean).map(key=>{
+        const a=link(key==='q1'?'All transfer labs':'Transfer lab · '+focusAreas[key],transferHref(key),'button secondary');
+        a.addEventListener('click',()=>{panel.open=false;});
+        return a;
+      }));
       submit.disabled = !settings.days.length || !form.checkValidity();
       timeline.replaceChildren();
       readings.hidden = true;
@@ -116,7 +123,7 @@ export function mountWeeklyPlan(store,activeTrack,notify) {
       notify(saved ? 'Weekly plan saved.' : 'Plan held in this tab. Export a backup.');
       container.querySelector('button[type="submit"]')?.focus({preventScroll:true});
     });
-    container.replaceChildren(form,note,timeline,readings,el('p','This rolling preview alternates study days and skips recorded work. Longer assignments span several blocks. Only submitted evidence changes course progress.','muted'),kit);
+    container.replaceChildren(form,note,labs,timeline,readings,el('p','This rolling preview alternates study days and skips recorded work. Longer assignments span several blocks. Only submitted evidence changes course progress.','muted'),kit);
     preview();
   }
   panel.addEventListener('toggle',refresh);

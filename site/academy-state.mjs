@@ -19,7 +19,7 @@ export const areas = {
   ai300:'AI-300 · AI assurance',
 };
 export const isAcademy=key=>Object.hasOwn(areas,key);
-export const lengthFor=key=>key==='ceh'?20:/\d$/.test(key)?4:8;
+export const lengthFor=key=>key==='ceh'?28:/\d$/.test(key)?8:16;
 export function validAcademyId(id) {
   const [key,n]=id.split('/');
   return isAcademy(key) && /^[1-9]\d?$/.test(n) && +n<=lengthFor(key) && id===key+'/'+n;

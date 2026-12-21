@@ -79,7 +79,13 @@ with zipfile.ZipFile(sys.argv[1]) as archive:
                  'labs/academy/release.mjs','labs/academy/student.mjs','site/data/academy/models.mjs','docs/academy.md'):
         assert archive.read(path)
         archive.extract(path, sys.argv[2])
+    for path in ('labs/transfer/check.mjs','labs/transfer/reference.mjs','labs/transfer/student.mjs',
+                 'labs/transfer/README.md','site/data/transfer/cases.mjs'):
+        assert archive.read(path)
+        archive.extract(path, sys.argv[2])
+    assert 'site/data/transfer/exams.mjs' not in archive.namelist()
     guide = archive.read('LESSONS.md').decode()
+    assert 'craft/16 · Lead a handoff you can leave' in guide and 'node labs/transfer/check.mjs backend --mine' in guide
     assert 'ceh/20 · Verify a trust lifecycle' in guide and 'node labs/academy/check.mjs ai300 --mine' in guide
     assert '2027-03-31 · Full Stack Software Engineer 30 · Day 90' in guide
     assert 'Day 90 · Make the readiness decision' in guide and 'Session 12 · Ship and shut down' in guide
@@ -96,6 +102,7 @@ with zipfile.ZipFile(sys.argv[1]) as archive:
     assert.match(execFileSync(process.execPath,['labs/engineering/run.mjs','all'],offline),/PASS 12 service/);
     assert.match(execFileSync(process.execPath,['labs/academy/check.mjs','all','--reference'],offline),/102\/102 checks passed/);
     assert.match(execFileSync(process.execPath,['labs/academy/release.mjs'],offline),/canary-rollback/);
+    assert.match(execFileSync(process.execPath,['labs/transfer/check.mjs','all','--reference'],offline),/160\/160 public cases passed/);
     const evaluation = JSON.parse(execFileSync(process.execPath,['labs/engineering/evaluate.mts'],offline));
     assert.equal(evaluation.full.wrong,1);
     assert.equal(evaluation.limited.skipped,7);

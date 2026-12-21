@@ -16,7 +16,8 @@ export function resolveCurriculumRoute(hash,previousView) {
     if (interviewExerciseRefs.has(id)) exerciseTrack = interviewTrack;
   } else if (id && principalExerciseRefs.has(id)) exerciseTrack = principalTrack;
   else if (id && getExercise(id)) exerciseTrack = masteryTrack;
-  const view = (track==='q1'||track==='academy') && route.startsWith('course/') ? 'practice'
+  const view = track==='academy' && (route==='transfer'||route.startsWith('transfer/')) ? 'practice'
+    : (track==='q1'||track==='academy') && route.startsWith('course/') ? 'practice'
     : engineeringTrack(track) && /^(session|day)\//.test(route) ? 'practice'
     : track === securityTrack && route.startsWith('course/') ? 'practice'
     : isSpecialization(track) && route.startsWith('week/') ? 'practice'

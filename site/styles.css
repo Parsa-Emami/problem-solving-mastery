@@ -652,3 +652,7 @@ dialog::backdrop { background:#08080cbd; backdrop-filter:blur(6px) }
 .academy-model { margin-block:1rem }
 .academy-search .check-response:empty,.academy-search .eng-list:empty { display:none }
 .academy-search .check-response:not(:empty) { border-color:var(--accent) }
+
+.transfer-check,.transfer-list a,.transfer-list a div { min-width:0; overflow-wrap:anywhere }
+.transfer-list a small { color:var(--muted) }
+.transfer-check .check-response:empty { display:none }

@@ -48,6 +48,6 @@ test('workbook includes each teaching unit, keeps benchmark prompts private and 
     present(label,i.task,i.output,i.reading[1],i.quiz.why);
   }
   for(const i of lessons) present(i.id+' · '+i.title,i.concept,i.task,i.transfer,i.output,i.reading[1],i.quiz.why);
-  assert.equal(included,1408);
+  assert.equal(included,1504);
   assert.equal(interviews.filter(i=>i.kind==='benchmark').length,32);
 });

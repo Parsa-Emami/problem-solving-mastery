@@ -42,6 +42,7 @@ export function mountProgressBackup(store,workbench) {
       const primary = store.value;
       const collections = [
         ['Engineering · Node.js, Backend 90 and Q1 2027 plus Academy',primary.engineering,incoming.engineering],
+        ['Transfer labs and retests',primary.transfer,incoming.transfer],
         ['Private role screens',primary.roles,incoming.roles],
         ['24-week attempts',primary.attempts,incoming.attempts],
         ['Calibration submissions',primary.calibration,incoming.calibration],

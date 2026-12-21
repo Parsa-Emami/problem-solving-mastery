@@ -31,7 +31,7 @@ test('Academy phone catalog, project routes, editable models and every course ou
   await page.getByRole('link',{name:'Roadmap',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Academy study routes'})).toBeVisible();
   await page.locator('#specialization-roadmap summary').last().click();
-  await expect(page.locator('#specialization-roadmap details').last().locator('a')).toHaveCount(66);
+  await expect(page.locator('#specialization-roadmap details').last().locator('a')).toHaveCount(78);
   await audit(page);
   for(const c of courses){
     await page.goto('/'+c.href);
@@ -108,7 +108,7 @@ test('offline Academy retakes, planner, independent review, export and restore',
     }
   }
   await page.goto('/#academy/progress');
-  await expect(page.getByText('4/4 recorded · 1 independent · 3/4 correct first answers')).toBeVisible();
+  await expect(page.getByText('8/8 recorded · 2 independent · 7/8 correct first answers')).toBeVisible();
   await audit(page);
   const md=page.waitForEvent('download');
   await click(page,'Download Academy portfolio');
@@ -119,7 +119,7 @@ test('offline Academy retakes, planner, independent review, export and restore',
   await page.evaluate(()=>localStorage.clear());
   await page.reload();
   await page.locator('#import-file').setInputFiles({name:'academy.json',mimeType:'application/json',buffer});
-  await expect(page.getByRole('dialog')).toContainText('plus Academy · 4 new');
+  await expect(page.getByRole('dialog')).toContainText('plus Academy · 8 new');
   await click(page,'Merge backup');
-  await expect(page.getByText('4/4 recorded · 1 independent · 3/4 correct first answers')).toBeVisible();
+  await expect(page.getByText('8/8 recorded · 2 independent · 7/8 correct first answers')).toBeVisible();
 });

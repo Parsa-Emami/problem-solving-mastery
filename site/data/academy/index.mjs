@@ -2,6 +2,7 @@ import {areas,lengthFor} from '../../academy-state.mjs';
 import {practiceReport,completed} from '../../engineering-state.mjs';
 import {models} from './models.mjs';
 import {sources,reviewed} from './sources.mjs';
+import * as depth from '../depth/index.mjs';
 import craft from './craft.mjs';
 import archlab from './archlab.mjs';
 import stacklab from './stacklab.mjs';
@@ -16,7 +17,7 @@ const rows={craft,archlab,stacklab,ops,cloudlab,devsecops,ceh,...foundations,...
 export const groups=['Engineering','CEH','OffSec 200','OffSec 300'];
 export const scope='Original defensive companions to public topic lists. Use only the supplied fictional records. Official training, paid labs, exam questions and certification are separate. The 1% name describes a practice goal. Scores are self-reported and do not establish a percentile.';
 export const rhythm='Plan 120 minutes per lesson. Recall for 10 minutes, read and trace the example for 20, build for 55, change one assumption for 20 and defend the result for 15. Repeat without notes after seven days.';
-export const vendorNotes='OffSec calls the 200 series foundational and the 300 series advanced. These companions assume intermediate programming and networking skills. EXP-312 was removed in January 2026. The 400 series is a separate expert tier. CEH lesson numbers follow the training modules, not exam weights.';
+export const vendorNotes='OffSec calls the 200 series foundational and the 300 series advanced. These companions assume intermediate programming and networking skills. EXP-312 was removed in January 2026. The 400 series is a separate expert tier. CEH lessons 1–20 follow the training modules, not exam weights. Lessons 21–28 integrate multiple controls.';
 export const vendorSources=['ceh','handbook','catalog','levels','retired'].map(k=>sources[k]);
 export const routes=[
   ['Build a reliable product',['craft','archlab','stacklab'],'Deliver a receipt once under retry. Explain the business invariant, show the browser journey and defend a migration.'],
@@ -59,7 +60,7 @@ export const courses=Object.entries(areas).map(([key,title])=>{
   const [needs,outcome,bridge,destination]=descriptions[key];
   const group=Object.hasOwn(foundations,key)?2:Object.hasOwn(advanced,key)?3:key==='ceh'?1:0;
   const href='#academy/course/'+key;
-  const items=rows[key].map((row,index)=>{
+  const items=[...rows[key],...depth[key]].map((row,index)=>{
     if(row.length!==11 || row.some(s=>!s?.trim()) || !sources[row[1]]) throw Error('Invalid lesson '+key+' '+index);
     const [name,source,concept,task,transfer,output,question,answer,b,c,why]=row;
     const n=index+1, id=key+'/'+n;
@@ -68,8 +69,8 @@ export const courses=Object.entries(areas).map(([key,title])=>{
     const correct=((order^(order>>>16))>>>0)%3;
     const choices=[b,c];
     choices.splice(correct,0,answer);
-    return {id,n,key,title:name,related:key==='ceh'?cehPractice[index]:destination,concept,task,transfer,output,reading:sources[source],
-      minutes:120,href:href+'/'+n,gate:n%(key==='ceh'?10:4)===0,quiz:{question,choices,correct,why}};
+    return {id,n,key,title:name,related:key==='ceh'&&index<20?cehPractice[index]:destination,concept,task,transfer,output,reading:sources[source],
+      minutes:120,href:href+'/'+n,gate:n%(key==='ceh'&&n<=20?10:4)===0,quiz:{question,choices,correct,why}};
   });
   if(items.length!==lengthFor(key) || !models[key]) throw Error('Incomplete course '+key);
   return {key,title,group,needs,outcome,bridge,destination,href,items,unit:'Lesson',model:models[key]};

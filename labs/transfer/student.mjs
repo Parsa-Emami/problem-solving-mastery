@@ -1,0 +1,48 @@
+// Replace individual entries with pure functions accepting one input value.
+function unsolved(input) {
+  throw Error("Implement this area in labs/transfer/student.mjs");
+}
+
+// For example, the craft function consumes a list of [start,end] pairs.
+export const student = {
+  "craft": unsolved,
+  "archlab": unsolved,
+  "stacklab": unsolved,
+  "ops": unsolved,
+  "cloudlab": unsolved,
+  "devsecops": unsolved,
+  "ceh": unsolved,
+  "pen200": unsolved,
+  "pen210": unsolved,
+  "web200": unsolved,
+  "soc200": unsolved,
+  "th200": unsolved,
+  "ir200": unsolved,
+  "pen300": unsolved,
+  "web300": unsolved,
+  "exp301": unsolved,
+  "ai300": unsolved,
+  "architecture": unsolved,
+  "design": unsolved,
+  "fullstack": unsolved,
+  "node": unsolved,
+  "backend": unsolved,
+  "mastery-24": unsolved,
+  "principal-90": unsolved,
+  "interview-90": unsolved,
+  "devops-60": unsolved,
+  "network": unsolved,
+  "red-readiness-90": unsolved,
+  "reverse-90": unsolved,
+  "social-90": unsolved,
+  "appsec": unsolved,
+  "identity": unsolved,
+  "cloud": unsolved,
+  "containers": unsolved,
+  "supply": unsolved,
+  "detection": unsolved,
+  "response": unsolved,
+  "patch": unsolved,
+  "privacy": unsolved,
+  "agents": unsolved,
+};

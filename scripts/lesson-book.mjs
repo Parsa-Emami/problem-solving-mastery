@@ -1,3 +1,5 @@
+import {assignments} from '../site/data/transfer/cases.mjs';
+import {focusAreas} from '../site/plan-state.mjs';
 import { academyBook } from '../site/data/academy/index.mjs';
 import { quarterBook } from '../site/data/quarter/index.mjs';
 import { workbook } from '../site/data/engineering/index.mjs';
@@ -103,5 +105,13 @@ export function lessonBook() {
     });
   }
   if (lines.some(line => typeof line !== 'string' || !line.trim())) throw Error('Missing lesson content');
+  lines.push('## Transfer labs · apply each course independently',
+    'Read labs/transfer/README.md before starting. Browser predictions and delayed retests are reserved for the app.');
+  for(const [key,t] of Object.entries(assignments)){
+    lines.push('### Transfer · '+focusAreas[key],t.title,t.contract,t.project,
+      '~~~sh\nnode labs/transfer/check.mjs '+key+' --mine\n~~~',
+      ...t.examples.map(([x,y])=>'\x60'+JSON.stringify(x)+'\x60 → \x60'+JSON.stringify(y)+'\x60'),
+      '<details><summary>Review after implementation</summary>',t.why,'</details>');
+  }
   return lines.join('\n\n')+'\n';
 }

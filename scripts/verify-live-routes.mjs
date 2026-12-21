@@ -36,6 +36,11 @@ try {
   await page.getByRole('dialog',{name:'Reverse words'}).waitFor();
   await page.keyboard.press('Escape');
   for (const [hash,title] of [
+    ['#academy/transfer','Transfer labs'],
+    ['#academy/transfer/craft','Rebuild concurrency from a trace'],
+    ['#academy/course/craft/16','Lead a handoff you can leave'],
+    ['#academy/course/ceh/28','Defend a cross-control assurance report'],
+    ['#academy/course/ai300/8','Decide whether to expand an AI pilot'],
     ['#academy/course/ceh/1','Set an assessment boundary'],
     ['#academy/course/ai300/4','Rehearse a controlled shutdown'],
     ['#academy/course/cloudlab/4','Survive the loss of a zone'],

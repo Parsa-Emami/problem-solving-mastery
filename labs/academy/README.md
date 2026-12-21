@@ -76,7 +76,7 @@ The expected digest is created locally for the exercise. Builder trust, cohort o
 
 Record revision, environment, prediction, command, observation, changed case, failure, limitation and retest date. Paste only redacted notes in the notebook. A quiz retry preserves the first answer. A reference pass is a walkthrough. A personal implementation requires a fresh run of your work.
 
-At engineering lessons 4 and 8, CEH lessons 10 and 20 and the last lesson of each OffSec companion, finish all earlier sessions in that course, pass the reasoning check and select independent implementation. Score each dimension 0 for absent, 15 for partial or 25 for demonstrated. The self-review threshold is 80/100.
+At engineering lessons 4, 8, 12 and 16, CEH lessons 10, 20, 24 and 28 and OffSec companion lessons 4 and 8, finish all earlier sessions in that course, pass the reasoning check and select independent implementation. Score each dimension 0 for absent, 15 for partial or 25 for demonstrated. The self-review threshold is 80/100.
 
 | Dimension | Demonstration |
 | --- | --- |
@@ -86,3 +86,7 @@ At engineering lessons 4 and 8, CEH lessons 10 and 20 and the last lesson of eac
 | Communication | Defend the trade-off in English and name an untested limit |
 
 The website stores notes and self-reported evidence. It cannot inspect your terminal or establish professional competence. Save the full JSON backup to move devices. The Markdown portfolio is for reading. Do a fresh, unaided retest with another input after seven days.
+
+## Independent checks
+
+Open the course’s **Transfer lab** after the project review. Use [the implementation guide](../transfer/README.md) and the exercise matching your course key. Every area includes a numerical or structured prediction, a code task, a project extension and a later input. Saved lesson completion, output checks and project evidence are separate. Self-assessment cannot verify your implementation. Ask someone to rerun it from a clean copy.
