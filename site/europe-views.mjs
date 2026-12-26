@@ -266,6 +266,7 @@ function skills(root,store,key,series){
     go('Europe'),go('All paths','skills'),external('Lab instructions',repo+'tree/main/labs/europe'),external('Six-month plan',repo+'blob/main/docs/europe.md')));
   if(series)root.append(sourceLinks(track.sources));
   else root.append(actions(go('Database · 16 weeks','db16'),go('Architecture · 24 weeks','design24'),go('Career · 48 hours','career48')));
+  if(key==='docker')root.append(external('Laravel Compose · three-day lab',repo+'tree/main/labs/europe/laravel'));
   if(!track){
     root.append(box('eng-phases',...Object.entries(bridges).map(([k,b])=>card(b.name,p(b.route),
       p(b.units.filter((_,i)=>store.value.europe[k+'/'+(i+1)]?.note?.done).length+' / '+b.units.length+' practiced'),go('Open '+b.name,k)))));

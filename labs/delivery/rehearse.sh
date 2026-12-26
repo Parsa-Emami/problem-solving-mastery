@@ -58,6 +58,9 @@ pid=$!
 curl --retry 8 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8196/ >/dev/null
 kill -0 "$pid"
 node "$ui/smoke.mjs" "$PWD"
+if [[ "${GITHUB_ACTIONS:-}" == true || "${MASTERY_LARAVEL_STACK:-}" == 1 ]]; then
+  bash "$lab/../europe/laravel/run.sh"
+fi
 if [[ "${1:-}" == --serve ]]; then
   echo 'Open http://127.0.0.1:8196/ · Ctrl-C to remove this lab'
   wait "$pid"

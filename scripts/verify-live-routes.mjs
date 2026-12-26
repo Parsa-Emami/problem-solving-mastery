@@ -81,6 +81,7 @@ try {
   ]) {
     await page.goto(new URL(hash,base).href);
     await page.getByRole('heading',{level:1,name:new RegExp(title)}).waitFor();
+    if (hash === '#academy/europe/docker') await page.getByRole('link',{name:'Laravel Compose · three-day lab'}).waitFor();
     if (hash === '#security/course/appsec/1') await page.getByRole('button',{name:'Run 5 checks'}).waitFor();
     if (hash.startsWith('#social/')) await page.getByLabel('Confidence before deciding').waitFor();
   }

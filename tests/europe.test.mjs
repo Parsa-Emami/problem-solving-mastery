@@ -46,7 +46,8 @@ test('screening and bridge courses expose the intended public routes and keys',(
     for(const [,href] of c.links)assert.equal(new URL(href).protocol,'https:');
     assert.ok(c.languages.every(l=>languages[l]));
   }
-  assert.equal(Object.values(bridges).flatMap(c=>c.units).length,55);
+  assert.equal(Object.values(bridges).flatMap(c=>c.units).length,58);
+  assert.equal(bridges.docker.units.length,11);
   for(const [key,c] of Object.entries(bridges))for(const [index,unit] of c.units.entries()){
     assert.ok(unit.length===4&&unit.every(Boolean));
     const id=key+'/'+(index+1);

@@ -1,0 +1,17 @@
+*
+!app/
+!artisan
+!bootstrap/
+!composer.json
+!composer.lock
+!config/
+!database/
+!public/
+!resources/
+!routes/
+!storage/
+!vendor/
+**/.env*
+**/.git/
+**/*.sqlite
+**/*.log

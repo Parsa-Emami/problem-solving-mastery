@@ -75,6 +75,8 @@ test('role screens, language models, technical routes and level exams fit 320px'
   await visit(page,'/java','Java & Spring');
   await visit(page,'/fullstack','Full-stack project');
   await visit(page,'/docker','Dockerize');
+  await expect(page.locator(area+' textarea')).toHaveCount(11);
+  await expect(page.getByRole('link',{name:'Laravel Compose · three-day lab'})).toHaveAttribute('href',/labs\/europe\/laravel$/);
   await visit(page,'/database','Database');
   await audit(page);
   expect(errors).toEqual([]);
