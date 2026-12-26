@@ -1,0 +1,92 @@
+import {expect,test} from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import {readFile} from 'node:fs/promises';
+import {languages} from '../../site/data/europe/languages.mjs';
+
+const home='/#academy/europe';
+const area='.eu-course';
+const button=(p,name)=>p.getByRole('button',{name,exact:true}).click();
+async function visit(page,part,title){
+  await page.goto(home+part);
+  await expect(page.locator(area+' h1')).toContainText(title);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),part).toBe(true);
+}
+async function audit(page){
+  const result=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
+  expect(result.violations.map(v=>[v.id,v.nodes.slice(0,2).map(n=>n.target)])).toEqual([]);
+}
+test('language desk on a narrow phone, recall, private notes, routing and export',async({page})=>{
+  await page.setViewportSize({width:320,height:800});
+  await page.goto('/#academy/practice');
+  await page.getByRole('link',{name:'Europe · language & work'}).click();
+  await expect(page.locator(area+' h1')).toHaveText('زبان و مهاجرت کاری');
+  await audit(page);
+  await page.getByRole('link',{name:'اولین درس هلندی'}).click();
+  const answer=page.getByLabel('عبارت جاافتاده',{exact:false});
+  await answer.fill('heb');
+  await button(page,'بررسی پاسخ');
+  await expect(page.getByText(/با متن نمونه فرق دارد/)).toBeVisible();
+  await answer.fill('Heet');
+  await button(page,'بررسی پاسخ');
+  await expect(page.getByText(/درست است\./)).toBeVisible();
+  await page.locator(area+' textarea').fill('Private synthetic example · correct the verb.');
+  await page.locator(area+' input[type=checkbox]').check();
+  await button(page,'ذخیرهٔ یادداشت');
+  await expect(page.locator(area+' .check-response').last()).toHaveText('ذخیره شد.');
+  await audit(page);
+  await page.reload();
+  await expect(page.locator(area+' textarea')).toHaveValue(/Private synthetic/);
+  await page.getByRole('link',{name:'برنامهٔ هلندی'}).click();
+  await expect(page.locator(area+' h1')).toHaveText('هلندی · A0 تا B2');
+  await expect(page.locator(area+' [data-complete=true]')).toHaveCount(1);
+  const download=page.waitForEvent('download');
+  await button(page,'دریافت دفتر تمرین');
+  const content=await readFile(await (await download).path(),'utf8');
+  expect(content).toContain('heb');
+  expect(content).toContain('Private synthetic');
+  await visit(page,'/constructor','زبان و مهاجرت');
+  await page.goto('/#academy/practice');
+  await expect(page.getByRole('heading',{level:1})).toHaveText('Academy courses');
+});
+test('role screens, language models, technical routes and level exams fit 320px',async({page})=>{
+  test.setTimeout(70000);
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.setViewportSize({width:320,height:800});
+  await visit(page,'','زبان و مهاجرت');
+  for(const [lang,c] of Object.entries(languages)){
+    await visit(page,'/'+lang,c.name);
+    await visit(page,'/'+lang+'/24','دفاع از تصمیم');
+    await visit(page,'/'+lang+'/test5','B2');
+  }
+  await audit(page);
+  await visit(page,'/sv/test1','Pre-A1');
+  await button(page,'ثبت ارزیابی اول');
+  await expect(page.getByText(/هر پنج امتیاز/)).toBeVisible();
+  for(const select of await page.locator(area+' .eng-grid select').all())await select.selectOption('3');
+  await page.locator(area+' textarea').fill('Verified a new short clip and a spoken response.');
+  await button(page,'ثبت ارزیابی اول');
+  await expect(page.getByText(/تکلیف تازه از/)).toBeVisible();
+  await page.reload();
+  await expect(page.locator(area+' textarea')).toHaveValue(/Verified/);
+  for(const [code,title] of Object.entries({se:'سوئد',nl:'هلند',be:'بلژیک',no:'نروژ'}))await visit(page,'/jobs/'+code,title);
+  await audit(page);
+  await visit(page,'/skills','Engineering');
+  await visit(page,'/docker','Dockerize');
+  await visit(page,'/database','Database');
+  await audit(page);
+  expect(errors).toEqual([]);
+});
+test('vocabulary persists a correction and reveals another card',async({page})=>{
+  await visit(page,'/sv/words','واژگان سوئدی');
+  const input=page.locator(area+' input');
+  await input.fill('hallå');
+  await button(page,'بررسی کارت');
+  await expect(page.getByText(/با الگو مقایسه کن/)).toBeVisible();
+  await input.fill('hej');
+  await button(page,'بررسی کارت');
+  await expect(page.getByText(/درست است\./)).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel(/2 · صبح بخیر/)).toBeVisible();
+  await audit(page);
+});

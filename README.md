@@ -5,6 +5,14 @@ A training lab for independent problem solving, engineering judgment and technic
 [**Open Mastery Lab**](https://parsa-emami.github.io/problem-solving-mastery/) · [Practice library](https://parsa-emami.github.io/problem-solving-mastery/#practice) · [Roadmap](ROADMAP.md) · [Daily exercises](daily/) · [Progress and scoring](PROGRESS.md) · [Skill matrix](SKILL-MATRIX.md)
 
 
+## Language, relocation and engineering practice
+
+[**Open Europe**](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe) · [Start Dutch](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/nl/1) · [Start Swedish](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/sv/1) · [Choose a language for Belgium](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/jobs/be) · [Compare four destinations](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/jobs) · [Coverage and guide](docs/europe.md)
+
+Practise work and everyday situations in Dutch with a Flanders supplement, Swedish, French, German or Norwegian Bokmål. Each path includes Persian guidance, 24 units, 76 recall cards and five practice assessments from Pre-A1 through B2. Select one primary language, practise with real speakers and revisit weak skills on an unseen task. Assessment records stay in the private progress backup. Course completion alone does not certify a language level.
+
+[Six practical paths](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/skills) add 32 sessions spanning problem solving, personal development, database engineering, Docker, architecture and principal-level decisions. [Run the ledger and container labs](labs/europe/README.md). Weekly planner links to the language review queue and includes EUROPE.md in its offline kit. These companion activities are counted separately from the original 40 areas.
+
 ## Put your work through a professional review
 
 [Choose from 40 reviews](https://parsa-emami.github.io/problem-solving-mastery/#academy/review) · [Try a migration](https://parsa-emami.github.io/problem-solving-mastery/#academy/project/migration) · [Evaluate an AI pilot](https://parsa-emami.github.io/problem-solving-mastery/#academy/project/evaluation) · [Field guide and books](docs/professional-reviews.md) · [Run the projects](labs/reviews/README.md)

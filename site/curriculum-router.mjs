@@ -16,7 +16,7 @@ export function resolveCurriculumRoute(hash,previousView) {
     if (interviewExerciseRefs.has(id)) exerciseTrack = interviewTrack;
   } else if (id && principalExerciseRefs.has(id)) exerciseTrack = principalTrack;
   else if (id && getExercise(id)) exerciseTrack = masteryTrack;
-  const view = track==='academy' && (/^(review|project)(\/|$)/.test(route)||route==='studies'||route==='transfer'||route.startsWith('transfer/')) ? 'practice'
+  const view = track==='academy' && (/^(europe|review|project)(\/|$)/.test(route)||route==='studies'||route==='transfer'||route.startsWith('transfer/')) ? 'practice'
     : (track==='q1'||track==='academy') && route.startsWith('course/') ? 'practice'
     : engineeringTrack(track) && /^(session|day)\//.test(route) ? 'practice'
     : track === securityTrack && route.startsWith('course/') ? 'practice'
@@ -39,6 +39,10 @@ export function createCurriculumRuntime(store,workbench,notify) {
     return createEngineeringViews(track,store);
   };
   const loaders = {
+    europe:async () => {
+      const {createEuropeViews}=await import('./europe-views.mjs');
+      return createEuropeViews(store);
+    },
     academy:async () => {
       const {createAcademyViews} = await import('./academy-views.mjs');
       return createAcademyViews(store);

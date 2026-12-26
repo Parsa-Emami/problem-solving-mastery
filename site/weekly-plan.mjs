@@ -127,7 +127,9 @@ export function mountWeeklyPlan(store,activeTrack,notify) {
       notify(saved ? 'Weekly plan saved.' : 'Plan held in this tab. Export a backup.');
       container.querySelector('button[type="submit"]')?.focus({preventScroll:true});
     });
-    container.replaceChildren(form,note,labs,timeline,readings,el('p','This rolling preview alternates study days and skips recorded work. Longer assignments span several blocks. Only submitted evidence changes course progress.','muted'),kit);
+    const companion=link('Language review & relocation plan','#academy/europe','reference-link');
+    companion.onclick=()=>{panel.open=false;};
+    container.replaceChildren(form,note,labs,companion,timeline,readings,el('p','This rolling preview alternates study days and skips recorded work. Longer assignments span several blocks. Only submitted evidence changes course progress.','muted'),kit);
     preview();
   }
   panel.addEventListener('toggle',refresh);

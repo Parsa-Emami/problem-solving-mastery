@@ -25,6 +25,10 @@ The program develops independent transfer across reasoning, algorithms, debuggin
 
 Use overlapping weeks to begin reading or first-principles modeling while completing the previous phase. Assessment days are spaced across the curriculum.
 
+## Language and career companion
+
+Choose one [engineering bridge or language path](docs/europe.md). Carry the same project through the SQL ledger, container build, design review and cross-team decision. Screen one role in each of Sweden, the Netherlands, Belgium and Norway before prioritizing a hiring market. Deduct language time from your weekly capacity before assigning technical sessions.
+
 ## The repeatable practice loop
 
 1. Restate the problem, identify unknowns and specify the input, output, constraints and assumptions.

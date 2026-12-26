@@ -1,0 +1,31 @@
+services:
+  desk:
+    build: .
+    read_only: true
+    cap_drop: [ALL]
+    healthcheck:
+      test: ["CMD", "python", "-Bc", "import json, urllib.request as u; assert json.load(u.urlopen('http://127.0.0.1:8080/ready',timeout=2))['ready']"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+    networks: [lab]
+  verify:
+    image: python:3.13-slim
+    user: "10001:10001"
+    read_only: true
+    cap_drop: [ALL]
+    depends_on:
+      desk:
+        condition: service_healthy
+    networks: [lab]
+    command:
+      - python
+      - -Bc
+      - |
+        import json, urllib.request as u
+        response = json.load(u.urlopen('http://desk:8080/offices',timeout=3))
+        assert response == [['Ghent',1,0],['Lund',2,3],['Oslo',0,0]], response
+        print('office summary verified')
+networks:
+  lab:
+    internal: true

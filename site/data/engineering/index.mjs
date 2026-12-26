@@ -42,7 +42,7 @@ export function cvDraft(day) {
 }
 export const atlas = 'https://github.com/Parsa-Emami/backend-failure-atlas';
 export const guide='https://github.com/Parsa-Emami/problem-solving-mastery/tree/main/labs/engineering';
-export const weekly='Start in week one. Review up to five suitable positions per week. Check skills, language and level, then confirm whether this specific role supports hiring from your location. Unknown needs follow-up. Keep the screen private. Nothing is sent.';
+export const weekly='Start in week one. Screen up to five roles across Sweden, the Netherlands, Belgium and Norway. Ask about permits and housing separately. Check skills, language and level, then confirm whether this specific role supports hiring from your location. Unknown needs follow-up. Keep the screen private. Nothing is sent.';
 export const rhythm='Allow 15 minutes to predict, 50 to implement, 15 to change one condition and 10 to explain the result in English. A phone walkthrough can capture a prediction and trace. Revisit it in a terminal for implementation evidence.';
 export function workbook() {
   const lines=[];

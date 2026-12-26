@@ -98,8 +98,8 @@ async function showRoute() {
   for (const name of views) $('#'+name).hidden = name !== view;
 
   if (!target.exerciseTrack && dialog.open) workbench.dismiss();
-  const detail = target.track==='academy' && ['transfer','studies','review','project'].includes(target.route)
-    || (engineeringTrack(target.track) && /^(session|day|course|transfer|review|project)\//.test(target.route))
+  const detail = target.track==='academy' && ['europe','transfer','studies','review','project'].includes(target.route)
+    || (engineeringTrack(target.track) && /^(session|day|course|transfer|review|project|europe)\//.test(target.route))
     || (isSpecialization(target.track) && target.route.startsWith('week/'))
     || (target.track === securityTrack && target.route.startsWith('course/'))
     || (target.track === devopsTrack && /^network(?:\/|$)/.test(target.route));
@@ -160,10 +160,11 @@ function render() {
   specializationPanel.hidden = !specialization;
   const prefix = specialization ? 'specialization-' : devops ? 'devops-' : interviewMode ? 'interview-' : principal ? 'principal-' : '';
   if (view !== 'workspace') panel.setAttribute('aria-labelledby',prefix+view+'-title');
-  const curriculum = runtime.get(track);
+  const moduleKey=track==='academy' && /^europe(\/|$)/.test(route) ? 'europe' : track;
+  const curriculum = runtime.get(moduleKey);
   if (track !== masteryTrack && !curriculum) {
     showCurriculumStatus('Loading curriculum…');
-    return runtime.load(track).then(() => {
+    return runtime.load(moduleKey).then(() => {
       if (revision === rendering) render();
       return true;
     },() => {

@@ -1,0 +1,56 @@
+export const checked='2026-12-26';
+const eures=country=>['EURES · living and working','https://eures.europa.eu/living-and-working/living-and-working-conditions-europe/living-and-working-conditions-'+country+'_en'];
+export const destinations={
+  se:{name:'سوئد',route:'Employee · work permit',languages:['sv'],
+    focus:'در آگهی‌های Backend، Java و Platform دنبال arbetstillstånd و relocation بگرد. زبان مصاحبه، جلسات و تماس با مشتری را جدا بپرس.',
+    steps:[
+      'برای استخدام عادی از خارج اتحادیه و منطقهٔ اقتصادی اروپا، قرارداد امضاشده و هویت کارفرما را بررسی کن. از او دربارهٔ مراحل جذب، شروع درخواست و شرایط جمعی شغل بپرس. وضعیت اولین درخواست از خارج و استثناهای محل اقدام را در راهنمای اداره تطبیق بده.',
+      'قاعدهٔ عمومی در تاریخ بررسی، ۹۰٪ میانهٔ دستمزد هنگام درخواست، فعلاً ۳۴٬۴۷۰ کرون سوئد در ماه است. قرارداد جمعی یا عرف حرفه ممکن است بالاتر باشد. استثناهای شغلی و قواعد تمدید را جدا بررسی کن. قبل از اقدام عدد تازه را بخوان.',
+      'از شروع کار وضعیت پوشش درمان، عمر، حوادث کار و بازنشستگی شغلی را کتبی بگیر. برای اشتغال حداکثر یک سال، شرط بیمهٔ درمانی جامع یا اثبات اقدام برای آن را هم بررسی کن.',
+    ],
+    question:'Will your team initiate the permit process for this vacancy, confirm the applicable salary standard and specify when insurance and relocation cover begin?',
+    challenge:'کارفرما ماهی ۳۵٬۰۰۰ کرون پیشنهاد می‌دهد. عرف مستند شغل در مثال ۳۷٬۰۰۰ است. آیا شرط حقوق را تأیید می‌کنی؟',
+    key:'خیر. عدد عمومی به‌تنهایی کافی نیست. مبنای بالاتر را با کارفرما تطبیق بده و دربارهٔ بیمه و تاریخ شروع نیز مدرک بگیر.',
+    links:[['Migrationsverket · employees','https://www.migrationsverket.se/en/you-want-to-apply/work/employee-or-self-employed/employees.html'],['Salary & exemptions','https://www.migrationsverket.se/en/word-explanations/salary-requirements-for-a-work-permit.html'],['Employer process','https://www.migrationsverket.se/en/employers/how-it-works.html'],eures('sweden')]},
+  nl:{name:'هلند',route:'Highly skilled migrant · kennismigrant',languages:['nl'],
+    focus:'نام ثبتی شرکت استخدام‌کننده را با فهرست IND تطبیق بده. برای جست‌وجو از Java developer، backend engineer، kennismigrant و relocation استفاده کن. شرکت واسطه و طرف قرارداد را یکی فرض نکن.',
+    steps:[
+      'برای این مسیر، کارفرمای مورد تأیید IND درخواست می‌دهد. قرارداد در هلند، تناسب دستمزد با بازار، شرایط عمومی و شرط درآمد را بررسی کن. فهرست رسمی فقط وضعیت شرکت را نشان می‌دهد. حمایت از همین جایگاه و هزینهٔ جابه‌جایی نیازمند پاسخ جداست.',
+      'برای درخواست اول، آستانهٔ ناخالص ماهانه بدون حق تعطیلات را در تاریخ درخواست بخوان. در ۲۰۲۶ برای زیر ۳۰ سال ۴٬۳۵۷ یورو، برای ۳۰ سال به بالا ۵٬۹۴۲ و برای واجدان شرط کاهش‌یافته ۳٬۱۲۲ است. از ۱ ژانویهٔ ۲۰۲۷ ارقام اعلامی به همین ترتیب ۴٬۵۲۳، ۶٬۱۶۸ و ۳٬۲۴۱ یورو هستند. برای تعویض کارفرما یا تمدید جدول رسمی متفاوت را بررسی کن.',
+      'کاهش آستانه را صرفاً از روی سن یا مدرک نتیجه نگیر. با کارفرما مسیر واقعی، اجزای قابل‌احتساب حقوق، لزوم MVV، مدارک ترجمه‌شده، زمان مراجعه و تاریخ مجاز شروع را از چک‌لیست زنده مشخص کن. برای Blue Card شرایط جداگانه بخوان.',
+    ],
+    question:'Which legal entity will employ me and submit the application? Could you confirm the fixed monthly salary excluding holiday allowance, moving budget and temporary housing in writing?',
+    challenge:'حقوق ثابت فرضی ۴٬۴۰۰ یورو برای متقاضی ۲۸ساله، بدون معیار کاهش. اگر ثبت درخواست اول از دسامبر ۲۰۲۶ به ژانویهٔ ۲۰۲۷ منتقل شود چه عوض می‌شود؟',
+    key:'در دسامبر ۴۳ یورو بالاتر و در ژانویه ۱۲۳ یورو کمتر از آستانهٔ این مثال است. این فقط مقایسهٔ عددی است. شرایط بازار، مدارک و اقدام کارفرما همچنان بازند.',
+    links:[['IND · conditions','https://ind.nl/en/residence-permits/work/highly-skilled-migrant'],['IND · register','https://ind.nl/en/public-register-recognised-sponsors/public-register-work'],['Income by route','https://ind.nl/en/required-amounts-income-requirements'],['IND · 2027 notice','https://ind.nl/en/news/fees-and-required-amounts-for-2027-known'],eures('netherlands')]},
+  be:{name:'بلژیک',route:'Single permit · permis unique · gecombineerde vergunning',languages:['nl','fr','de'],
+    focus:'«بلژیکی» زبان واحد نیست. در فلاندر هلندی معیار را با شنیدار فلاندری تمرین کن. در بخش فرانسوی‌زبان والونی فرانسوی و در شرق آلمانی‌زبان آلمانی را برگزین. بروکسل رسماً دوزبانهٔ فرانسوی و هلندی است. زبان واقعی هر شغل را از تیم بپرس.',
+    steps:[
+      'برای استخدام مشمول مجوز از بیرون منطقهٔ اقتصادی اروپا و سوئیس و کار بیش از ۹۰ روز، کارفرما معمولاً درخواست یکپارچه را از طریق درگاه مرکزی برای مرجع محل اشتغال ثبت می‌کند. مسیر کوتاه‌مدت، معافیت‌ها و محل کار چندمنطقه‌ای را جداگانه بررسی کن.',
+      'شهر محل انجام کار، دستهٔ شغل، مدرک، مدت و واحد حقوق را مشخص کن. برای فلاندر، بروکسل، والونی و جامعهٔ آلمانی‌زبان مرجع درست را باز کن. معیار یک منطقه را به دیگری منتقل نکن. مجوز کار و تصمیم اقامت را هر دو پیگیری کن.',
+      'نمونهٔ بروکسل برای نیروی بسیار ماهر در پایان ۲۰۲۶ ماهی ۳٬۷۰۳٫۴۴ یورو است. در صفحهٔ بررسی‌شده مبنای ۲۰۲۷ هنوز با قید تأیید دولت آمده است. قبل از اتکا به جدول سال جدید، وضعیت و نحوهٔ محاسبهٔ اجزای دستمزد را دوباره بررسی کن.',
+    ],
+    question:'Where will the work actually take place, which authority and category will handle the single permit, and what language is used in customer meetings?',
+    challenge:'دفتر ثبت‌شده در بروکسل است اما موقعیت شغلی را در خنت انجام می‌دهی. آیا کافی است حقوق را با جدول بروکسل مقایسه کنی؟',
+    key:'خیر. خنت در فلاندر است. محل واقعی کار و مرجع صالح را تأیید کن و مقررات همان منطقه را بخوان. در صورت چند محل، از کارفرما تعیین مرجع را بخواه.',
+    links:[['Working in Belgium','https://onestopcounter.workinginbelgium.be/en/index.html'],['Flanders','https://www.vlaanderen.be/en/working-enterprise-and-investment/working/employing-a-foreigner-in-flanders/categories/highly-skilled'],['Brussels · filing','https://economie-emploi.brussels/autorisation-travail-personnel-hautement-qualifie'],['Brussels · salary','https://economie-emploi.brussels/permis-unique-remuneration-minimum'],['Wallonia','https://emploi.wallonie.be/home/travailleurs-etrangers/permis-de-travail/vous-etes-employeur/que-devez-vous-faire/personnel-hautement-qualifie-3.html'],['Ostbelgien','https://ostbelgienlive.be/desktopdefault.aspx/tabid-3918/linkid-162/desktopdefault.aspx/tabid-269/'],['Brussels · languages','https://be.brussels/en/about-region/structure-and-organisations/community-associations-and-committees'],eures('belgium')]},
+  no:{name:'نروژ',route:'Skilled worker · faglært',languages:['nb'],
+    focus:'برای systemutvikler و backend engineer سطح مهارت مورد نیاز خود نقش، محل کار و درصد اشتغال را بخوان. پرسش دربارهٔ کمک جابه‌جایی را از الزام تأیید پیشنهاد جدا کن.',
+    steps:[
+      'مسیر عمومی کارفرمای نروژی به پیشنهاد مشخص از یک کارفرما، نیاز واقعی نقش به مهارت و احراز آن مهارت نیاز دارد. در درخواست شخصی از خارج، مسیر تأیید پیشنهاد به دست کارفرما و کد لازم را در UDI بررسی کن. کد را در یادداشت دوره ننویس.',
+      'اصل بر کار تمام‌وقت است. UDI در راهنمای بررسی‌شده حداقل ۸۰٪ را هم می‌پذیرد. تناسب مدارک و وظایف و لزوم شناسایی صلاحیت برای حرفهٔ مشمول مقررات را جدا بسنج.',
+      'قرارداد جمعی قابل‌اعمال را در اولویت بررسی کن. در نبود آن، عرف همان شغل و محل مهم است. مبالغ راهنمای سالانه قبل از مالیات برای شغل نیازمند کارشناسی ۵۴۵٬۴۰۰ و کارشناسی ارشد ۶۲۴٬۷۰۰ کرون نروژ است. مبلغ پایین‌تر به شواهد قوی و ارزیابی مرجع نیاز دارد. برای کار پاره‌وقت محاسبه را مستقیماً تأیید کن.',
+    ],
+    question:'Can you confirm the position percentage, qualification required by the role, applicable pay agreement and who confirms the offer to UDI for an overseas application?',
+    challenge:'متقاضی کارشناسی ارشد دارد اما موقعیت تمام‌وقت در شرح شغل صرفاً کارشناسی می‌خواهد. عدد کدام ردیف را ابتدا می‌خوانی؟',
+    key:'در نبود قرارداد جمعی، از نیاز واقعی شغل یعنی کارشناسی شروع کن. عرف محلی و وظایف را هم مستند کن. مدرک بالاتر متقاضی به‌تنهایی دستهٔ شغل را تغییر نمی‌دهد.',
+    links:[['UDI · select citizenship','https://www.udi.no/en/want-to-apply/work-immigration/skilled-workers/'],['UDI · pay','https://www.udi.no/en/word-definitions/pay-and-working-conditions-in-norway'],eures('norway')]},
+};
+export const journey=[
+  ['انتخاب فرصت','برای هر کشور یک آگهی فعال با تاریخ، شهر، زبان واقعی تیم و سه نیاز کلیدی بردار. برای هر نیاز به یک شاهد از پروژهٔ خودت یا یک شکاف اشاره کن. پاسخ نامشخص دربارهٔ پذیرش درخواست از خارج را «نیازمند تأیید» نگه دار.'],
+  ['پرسیدن از کارفرما','پرسش نمونه را با عنوان شغل شخصی‌سازی کن. درخواست مجوز، بودجهٔ نقل مکان، اقامت موقت، اعضای خانواده، دورهٔ آزمایشی و شرط بازپرداخت را جداگانه ثبت کن. این تمرین هیچ پیامی نمی‌فرستد.'],
+  ['رزومه و مصاحبه','در یک صفحهٔ انگلیسی دو نتیجهٔ قابل‌اثبات بیاور. برای هر کدام فرض قبلی، نقش شخصی، روش اندازه‌گیری و محدودیت بگو. یک پاسخ ۹۰ثانیه‌ای ضبط کن و از همکار بخواه عدد یا نسبت علی را به چالش بکشد.'],
+  ['تصمیم مالی','با یک واحد پول و دورهٔ یکسان، نقدینگی لازم تا اولین حقوق را بسنج. مثلاً ودیعهٔ ۱۸۰۰، اجارهٔ ۹۰۰، سفر ۴۰۰ و مخارج ۶۰۰ منهای کمک قطعی پیش از حرکت ۵۰۰ برابر ۳۲۰۰ است. اگر کمک بعداً پرداخت شود ۳۷۰۰ لازم داری. ودیعه را هم هزینهٔ ماهانه نشمار.'],
+  ['پرونده و ورود','چک‌لیست رسمی را با تابعیت، محل اقامت، مدت و وضعیت همراهان خودت باز کن. برای هر مدرک مترجم، اعتبار، مسئول، مهلت و وابستگی را خصوصی نگه دار. تصمیم، اجازهٔ ورود و تاریخ مجاز کار را جدا کنترل کن. پیش از تعهد، دستورالعمل نمایندگی مسئول را دوباره بخوان.'],
+  ['۳۰ روز نخست','با راهنمای EURES و شهرداری مقصد، ثبت آدرس، شناسهٔ محلی، بیمه، مالیات، حساب حقوق و شرایط قرارداد خانه را به ترتیب وابستگی بچین. یک تماس نوبت‌گیری تمرین کن. در روز سی‌ام برنامه را با تاریخ انقضا و شرایط تغییر کارفرما به‌روز کن.'],
+];
