@@ -3,6 +3,7 @@ import {isDate,addDays} from './data/calendar.mjs';
 export const intervals=[1,3,7,14,30];
 const valid = id => /^(?:(?:nl|sv|fr|de|nb)\/(?:[1-9]|1\d|2[0-4]|test[1-5]|w(?:[1-9]|[1-6]\d|7[0-6]))|fullstack\/(?:[1-9]|1[0-5])|(?:java|database|docker)\/[1-8]|(?:growth|principal|solving|architecture)\/[1-4]|jobs\/(?:nl|be|se|no))$/.test(id);
 const stamp=t=>Number.isSafeInteger(t)&&t>0&&t<=8640000000000000;
+const writingId=/^(nl|sv|fr|de|nb)\/(draft|revision|feedback)[1-5]$/;
 const day=d=>isDate(d)&&d>='2000-01-01'&&d<'2200-01-01';
 const clean=(s,n=160)=>typeof s==='string'?s.trim().slice(0,n):'';
 const pick=(a,b,first=false)=>{
@@ -25,7 +26,15 @@ export const passed=marks=>Array.isArray(marks)&&marks.length===5&&
 export function readEurope(...snapshots){
   const rows={};
   for(const snapshot of snapshots) for(const [id,data] of Object.entries(snapshot??{})){
-    if(!valid(id)||!data||typeof data!=='object') continue;
+    if(!data||typeof data!=='object') continue;
+    if(writingId.test(id)){
+      if(stamp(data.note?.at)&&typeof data.note.text==='string'){
+        const next={at:data.note.at,text:clean(data.note.text,4000)};
+        rows[id]={note:pick(rows[id]?.note,next)};
+      }
+      continue;
+    }
+    if(!valid(id))continue;
     const row=rows[id]??{};
     for(const kind of ['first','last','miss']){
       const e=data[kind];

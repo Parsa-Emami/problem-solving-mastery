@@ -117,7 +117,8 @@ function overview(root,lang,c,rows,today){
     const route=lang+'/test'+(index+1);
     const result=assessment(rows[route],today);
     const label=result.passed?'تمرین و بازآزمون موفق':result.done?'تمرین بیشتر':result.open?'بازآزمون آماده است':result.due?'بازآزمون از '+result.due:'آزمون مستقل';
-    root.append(card(l.name,p(l.goal),p(c.path[index]),list,go(label+' · '+l.name,route)));
+    root.append(card(l.name,p(l.goal),p(c.path[index]),list,actions(
+      go('کارگاه نوشتن · '+l.name,lang+'/write'+(index+1)),go(label+' · '+l.name,route))));
     if(lang==='nl'){
       const [,text,tip]=flemish[index];
       root.append(fold('هلندی بلژیک · '+l.name,foreign(text,'nl-BE'),listen(text,'nl-BE'),p(tip),
@@ -163,7 +164,9 @@ function lesson(root,store,lang,c,i){
     card('۳ · خودت بگو و بنویس',p(i.task),p('تغییر شرایط · '+i.change),p('هدف مرحله · '+i.level.output),
       p('با یک نفر نقش‌ها را عوض کن. بخواه فقط یک ایراد مؤثر را نشان دهد. خودت جمله را اصلاح کن و فردا بدون دیدن متن همان معنا را با مثال تازه بگو.'),
       journal(store,id,'سه عبارت تازه، پاسخ خودت و یک اصلاح با دلیل')),
-    actions(first?go('فهرست درس‌ها',lang):go('درس قبلی',lang+'/'+(i.n-1)),go(next.startsWith('test')?'آزمون سطح':'درس بعد',lang+'/'+next,true)));
+    actions(first?go('فهرست درس‌ها',lang):go('درس قبلی',lang+'/'+(i.n-1)),
+      go('کارگاه نوشتن',lang+'/write'+(levels.indexOf(i.level)+1)),
+      go(next.startsWith('test')?'آزمون سطح':'درس بعد',lang+'/'+next,true)));
 }
 
 function exam(root,store,lang,c,k,today){
@@ -266,7 +269,65 @@ function skills(root,store,key){
   root.append(link('Continue in the main course',track.next,'button primary'));
 }
 
-export function createEuropeViews(store){
+function writingPage(root,store,lang,c,n,{prompts,models,wordCount,edits}){
+  const {task,check,change,min,max}=prompts[n-1],example=models[lang][n-1];
+  const level=levels[n-1].name,rows=store.value.europe;
+  const fields=[],msg=status(),output=box('eu-revision');
+  function editor(key,title,feedback=false){
+    const id=lang+'/'+key+n,form=box('eng-form'),value=rows[id]?.note?.text??'';
+    const input=field(form,title,'textarea',{value,rows:feedback?3:n+3,maxLength:4000,
+      dir:feedback?'auto':'ltr',lang:feedback?'fa':c.locale});
+    fields.push({input,id,title,value,feedback});
+    if(!feedback){
+      const count=el('small');
+      const update=()=>{
+        const size=wordCount(input.value);
+        count.textContent=size+' واژه · '+(size<min?'کمتر از هدف':size>max?'بیشتر از هدف':'در بازهٔ تمرین');
+      };
+      input.addEventListener('input',update);
+      update();
+      form.append(count);
+    }
+    input.addEventListener('input',()=>{
+      output.replaceChildren();
+      msg.textContent='تغییر ذخیره نشده است.';
+    });
+    return form;
+  }
+  function compare(){
+    const [a,b]=fields.filter(x=>!x.feedback).map(x=>x.input.value.trim());
+    if(!a||!b){output.replaceChildren(p('هر دو نسخه را وارد کن.'));return;}
+    const diff=edits(a,b);
+    if(!diff){output.replaceChildren(p('متن طولانی است. دو نسخه را در کادرها مقایسه کن.'));return;}
+    const sample=foreign('',c.locale);
+    for(const {op,text} of diff)sample.append(el(op==='keep'?'span':op,text),' ');
+    output.replaceChildren(p('حذف با خط روی واژه و افزودن با زیرخط دیده می‌شود.'),sample);
+  }
+  async function save(){
+    const changes=fields.filter(x=>x.input.value.trim()!==x.value.trim())
+      .map(x=>({field:x,text:x.input.value.trim()}));
+    if(!changes.length){msg.textContent='تغییر تازه‌ای برای ذخیره وجود ندارد.';return;}
+    const ok=await store.commit(s=>{
+      for(const {field,text} of changes)s.europe[field.id]={note:{at:Date.now(),text}};
+    },'draft');
+    for(const {field,text} of changes)field.value=text;
+    msg.textContent=fields.some(x=>x.input.value.trim()!==x.value.trim())?'تغییر تازه را ذخیره کن.':alert(ok);
+  }
+  root.append(head('کارگاه نوشتن · '+c.name+' · '+level,min+' تا '+max+' واژه · تمرین با داده‌های ساختگی',go('برنامهٔ '+c.name,lang)),
+    card('۱ · از حافظه بنویس',p(task),p('اول مستقل بنویس. شمارش تقریبی واژه‌ها کیفیت متن را نمی‌سنجد. پیش از خروج ذخیره کن. '+rights),
+      editor('draft','پیش‌نویس اول')),
+    card('۲ · مقایسه و بازخورد',p(check),
+      fold('پس از نوشتن · یک پاسخ ممکن',...example.split('\n\n').map(s=>foreign(s,c.locale)),listen(example,c.locale)),
+      p('از یک گوینده بخواه برداشت خود را بگوید. یک نقطهٔ ابهام پیدا کن. نمونه را ببند و جمله را با واژه‌های خودت اصلاح کن.'),
+      editor('feedback','بازخورد و دلیل یک اصلاح',true)),
+    card('۳ · بازنویسی',editor('revision','نسخهٔ بازنویسی‌شده'),
+      actions(button('مقایسهٔ دو نسخه',compare),button('ذخیرهٔ نوشته‌ها',save,'button primary'),
+        button('دریافت هر دو نسخه',()=>download(lang+'-'+level+'.md',
+          [task,...fields.map(x=>'## '+x.title+'\n\n'+x.input.value)].join('\n\n')))),msg,output),
+    card('۴ · فردا بدون الگو',p(change),go('ارزیابی '+level,lang+'/test'+n)));
+}
+
+export function createEuropeViews(store,writing){
   return {draw(view,target,state,today,{route}){
     const root=Object.assign(box('eu-course'),{lang:'fa',dir:'rtl'});
     target.replaceChildren(root);
@@ -274,6 +335,7 @@ export function createEuropeViews(store){
     const rows=store.value.europe;
     if(extra===undefined&&Object.hasOwn(languages,key)){
       const c=languages[key];
+      if(writing&&/^write[1-5]$/.test(part))return writingPage(root,store,key,c,+part.at(-1),writing);
       if(part==='words')return vocabulary(root,store,key,c,today);
       if(/^[1-9]\d?$/.test(part)&&c.lessons[+part-1])return lesson(root,store,key,c,c.lessons[+part-1]);
       if(/^test[1-5]$/.test(part))return exam(root,store,key,c,+part.at(-1)-1,today);

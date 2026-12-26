@@ -39,6 +39,12 @@ export function createCurriculumRuntime(store,workbench,notify) {
     return createEngineeringViews(track,store);
   };
   const loaders = {
+    writing:async () => {
+      const [{createEuropeViews},writing]=await Promise.all([
+        import('./europe-views.mjs'),import('./data/europe/writing.mjs'),
+      ]);
+      return createEuropeViews(store,writing);
+    },
     europe:async () => {
       const {createEuropeViews}=await import('./europe-views.mjs');
       return createEuropeViews(store);

@@ -39,6 +39,8 @@ try {
     ['#academy/europe','زبان و مهاجرت کاری'],
     ['#academy/europe/nl/1','اولین برخورد'],
     ['#academy/europe/sv/test5','B2'],
+    ['#academy/europe/nl/write5','کارگاه نوشتن'],
+    ['#academy/europe/fr/write2','کارگاه نوشتن'],
     ['#academy/europe/jobs/be','بلژیک'],
     ['#academy/europe/docker','Dockerize'],
     ['#academy/europe/java','Java & Spring'],
