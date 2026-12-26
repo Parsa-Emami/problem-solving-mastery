@@ -15,14 +15,44 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - name: Compile clients and verify wire compatibility
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Prepare native compilers and cluster tools
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends protobuf-compiler libprotobuf-dev
           protoc --version
-          python3 -m unittest discover -s labs/projects -p test_protobuf.py -v
-      - name: Exercise real Kubernetes admission in an isolated cluster
-        run: |
+          rustc --version
           kind version
           kubectl version --client
-          python3 -m unittest discover -s labs/projects -p test_admission.py -v
+      - name: Build and unpack the learner archive outside the checkout
+        run: |
+          npm run build
+          python3 -m zipfile -e dist/assets/*/lab-kit.zip "$RUNNER_TEMP/kit"
+          cd "$RUNNER_TEMP/kit/labs/projects"
+          npm ci --ignore-scripts
+          node_modules/.bin/playwright install --with-deps chromium
+      - name: Execute every project including a disposable kind cluster
+        run: |
+          cd "$RUNNER_TEMP/kit"
+          python3 labs/projects/run.py --all --report "$RUNNER_TEMP/project-report.json"
+      - name: Check the execution inventory and record evidence
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          report = json.loads((Path(os.environ['RUNNER_TEMP'])/'project-report.json').read_text())
+          print(json.dumps(report['summary']))
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as out:
+              print('## Installed lab kit', os.environ['GITHUB_SHA'], file=out)
+              print('| Area | Executed | Expected | Passed |\n| --- | --- | --- | --- |',file=out)
+              for row in report['areas']:
+                  print('| {area} | {tests} | {planned} | {passed} |'.format(**row),file=out)
+          if len({row['area'] for row in report['areas']}) != 40 or not all(
+              row['passed'] and row['tests'] == row['planned'] >= 2 and not row['skipped']
+              for row in report['areas']
+          ):
+              raise SystemExit('Project coverage incomplete')
+          PY

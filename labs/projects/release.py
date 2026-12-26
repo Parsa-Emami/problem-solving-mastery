@@ -3,6 +3,8 @@ import argparse
 import csv
 from hashlib import sha256
 import json
+import os
+import tempfile
 from pathlib import Path
 import sqlite3
 import subprocess
@@ -11,7 +13,13 @@ import time
 
 
 def run(*args, cwd=None):
-    return subprocess.run(args, cwd=cwd, capture_output=True, check=True).stdout
+    env = None
+    if args[0] == 'git':
+        # The exercise must never inherit a caller's repository, index or hooks.
+        env = {k:v for k,v in os.environ.items() if not k.startswith('GIT_')}
+        env.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM='1')
+        args = ('git', '-c', 'core.hooksPath='+os.devnull, *args[1:])
+    return subprocess.run(args, cwd=cwd, env=env, capture_output=True, check=True, timeout=15).stdout
 
 
 def digest(data):
@@ -25,15 +33,11 @@ def save(path, value):
     tmp.replace(path)
 
 
-def load(path):
-    return json.loads(path.read_text(encoding='utf-8'))
-
-
 def build(root):
     # The working tree is deliberately separate from the release artifact and signing key.
     src = root / 'source'
     src.mkdir()
-    run('git', 'init', '-q', cwd=src)
+    run('git', 'init', '-q', '--template=', cwd=src)
     (src/'orders.csv').write_text('id,cents\nA,705\nB,0\nC,109\n')
     (src/'requirements.txt').write_text('# No third party dependencies\n')
     run('git', 'add', '--', 'orders.csv', 'requirements.txt', cwd=src)
@@ -65,11 +69,16 @@ def promote(root, request, records, checks, build_id, attempt):
         raise ValueError('request')
     for path in records:
         try:
-            run('openssl', 'pkeyutl', '-verify', '-rawin', '-pubin', '-inkey', root/'lab.pub',
-                '-in', path, '-sigfile', path.with_suffix('.sig'))
-        except subprocess.CalledProcessError:
+            data = path.read_bytes()
+            with tempfile.NamedTemporaryFile() as snapshot:
+                snapshot.write(data)
+                snapshot.flush()
+                run('openssl', 'pkeyutl', '-verify', '-rawin', '-pubin', '-inkey', root/'lab.pub',
+                    '-in', snapshot.name, '-sigfile', path.with_suffix('.sig'))
+            statement = json.loads(data)
+        except (OSError, ValueError, subprocess.CalledProcessError):
             continue
-        if load(path) == request:
+        if statement == request:
             final = root/'promoted.tar'
             stage = root/'promoting.tmp'
             stage.write_bytes(archive)
@@ -82,9 +91,13 @@ def reports(root, build_id, attempt):
     # Independent processes report actual assertions. A zero-test exit cannot promote.
     rows = []
     for job in ['review', 'dependency', 'policy']:
-        proc = subprocess.run([sys.executable, __file__, 'job', str(root), job], capture_output=True, text=True)
-        result = json.loads(proc.stdout)
-        row = [build_id, attempt, job, proc.returncode, result]
+        try:
+            proc = subprocess.run([sys.executable, __file__, 'job', str(root), job],
+                                  capture_output=True, text=True, timeout=20)
+            status, result = proc.returncode, json.loads(proc.stdout)
+        except (OSError, ValueError, subprocess.TimeoutExpired):
+            status, result = 1, {'executed':0, 'passed':0, 'error':'no valid report'}
+        row = [build_id, attempt, job, status, result]
         rows.append(row)
         with (root/'checks.jsonl').open('a') as out:
             out.write(json.dumps(row)+'\n')
@@ -119,7 +132,8 @@ def blockers(rows, build_id, attempt):
             blocked[name] = 'conflict' if unique else 'missing'
         else:
             status, counts = json.loads(unique.pop())
-            if status != 0 or counts != {'executed': plan, 'passed': plan}:
+            if type(status) is not int or status != 0 or not isinstance(counts,dict) or \
+                    any(type(n) is not int for n in counts.values()) or counts != {'executed': plan, 'passed': plan}:
                 blocked[name] = 'coverage or failure'
     return blocked
 
@@ -183,7 +197,11 @@ class Migration:
         new = run(sys.executable, __file__, 'consumer', self.root, team)
         if json.loads(new) != json.loads(json.dumps(old)) or before != self.version():
             raise ValueError('consumer mismatch')
-        self.event(team, 'parity', quarter)
+        with self.db:
+            self.db.execute('BEGIN IMMEDIATE')
+            if before != self.version():
+                raise ValueError('changed export')
+            self.event(team, 'parity', quarter)
 
     def retire(self, quarter, start_c=1):
         with self.db:
@@ -206,7 +224,7 @@ class Migration:
 
 
 def demo(root):
-    root.mkdir()
+    root.mkdir(mode=0o700)
     request = build(root)
     path = attest(root, request)
     artifact = promote(root, request, [path], reports(root, 18, 1), 18, 1)

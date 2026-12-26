@@ -24,6 +24,8 @@ test('run every browser suite and check its separate transfer assignment on mobi
   for(const id of ids){
     await open(page,id);
     const {contract,fixtures}=getSuite(id);
+    await expect(page.getByText('python3 labs/projects/run.py '+id,{exact:true})).toBeVisible();
+    await expect(page.getByRole('link',{name:'Open project guide'})).toHaveAttribute('href',/labs\/projects\/[-a-z_]+\.md$/);
     await expect(page.getByText(contract,{exact:true})).toBeVisible();
     await expect(page.getByLabel('Test input').locator('option')).toHaveCount(fixtures.length);
     await button(page,'Run reference checks').click();

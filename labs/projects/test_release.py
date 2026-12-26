@@ -101,3 +101,22 @@ class Delivery(unittest.TestCase):
         m.convert()
         m.prove('C', 3)
         self.assertEqual(m.retire(3, start_c=2), {'retired':3,'net_q4':-4,'break_even':5})
+
+    def test_devsecops__isolates_git_and_preserves_failed_job_evidence(self):
+        import os
+        from unittest.mock import patch
+        parent = self.root/'source'
+        previous = r.run('git','rev-parse','HEAD',cwd=parent)
+        nested = self.root/'second'
+        nested.mkdir()
+        env = {'GIT_DIR':str(parent/'.git'), 'GIT_WORK_TREE':str(parent),
+               'GIT_INDEX_FILE':str(parent/'.git/index')}
+        with patch.dict(os.environ,env):
+            r.build(nested)
+            self.assertTrue((nested/'source/.git').is_dir())
+        self.assertEqual(r.run('git','rev-parse','HEAD',cwd=parent),previous)
+        (parent/'orders.csv').write_text('bad,shape\nA,B\n')
+        rows = r.reports(self.root,18,1)
+        self.assertEqual(rows[2][-1]['error'],'no valid report')
+        self.assertIn('policy',r.blockers(rows,18,1))
+        self.assertEqual(len((self.root/'checks.jsonl').read_text().splitlines()),3)

@@ -1,0 +1,162 @@
+{
+  "craft": [
+    "commerce",
+    "Split a real receipt into integer cents. Reorder the lines and compare the saved allocations."
+  ],
+  "archlab": [
+    "native",
+    "Compile three C++ clients. Send the same binary order through old, dual-write and retired schemas."
+  ],
+  "stacklab": [
+    "editor",
+    "Use two Chromium tabs. Abort one transaction and inspect both IndexedDB stores after reopening."
+  ],
+  "ops": [
+    "fleet",
+    "Read an HTTP service log and inspect the local page file before and after an outage."
+  ],
+  "cloudlab": [
+    "queue",
+    "Process 13,200 SQLite jobs through independent worker connections and measure the backlog."
+  ],
+  "devsecops": [
+    "release",
+    "Run three child processes. Compare reports for the same build and reject a missing or conflicting check."
+  ],
+  "ceh": [
+    "assurance",
+    "Import an access register and compare confirmed evidence with the claims in the exported report."
+  ],
+  "pen200": [
+    "assurance",
+    "Reopen a custody ledger and require actual dated receipts before marking disposal complete."
+  ],
+  "pen210": [
+    "assurance",
+    "Reconcile disposal and transfer records against a second management export."
+  ],
+  "web200": [
+    "desk",
+    "Revoke a real local session, reuse another tab and check absolute and idle deadlines."
+  ],
+  "soc200": [
+    "assurance",
+    "Reimport an arrival batch and inspect both the preliminary and corrected reports."
+  ],
+  "th200": [
+    "assurance",
+    "Load reviewed and unreviewed events and calculate the range of defensible recall values."
+  ],
+  "ir200": [
+    "assurance",
+    "Publish a corrected local bulletin and preserve the previous figures in the internal ledger."
+  ],
+  "pen300": [
+    "queue",
+    "Interrupt a database audit write. Confirm that the whole claim and the capacity debit roll back."
+  ],
+  "web300": [
+    "desk",
+    "Trigger three HTTP outcomes and inspect the serialized event file for unapproved fields."
+  ],
+  "exp301": [
+    "records",
+    "Compile the Rust history reader. Compare copy counts and verify that a stale borrow fails to compile."
+  ],
+  "ai300": [
+    "classifier",
+    "Train a small text classifier. Evaluate unseen examples, subgroup errors and reviewer workload."
+  ],
+  "architecture": [
+    "commerce",
+    "Replay deliveries from different sources concurrently and count the committed invoices after restart."
+  ],
+  "design": [
+    "commerce",
+    "Send two language variants through a local HTTP proxy. Measure origin calls and body transfers."
+  ],
+  "fullstack": [
+    "commerce",
+    "Book a repeated local hour using an explicit offset. Reopen the database and verify the actual instant."
+  ],
+  "node": [
+    "stream",
+    "Read a real UTF-8 file one byte at a time and verify that a failed import preserves the last report."
+  ],
+  "backend": [
+    "commerce",
+    "Race two conditional HTTP writers. Reconcile the stale update and inspect the committed row."
+  ],
+  "mastery-24": [
+    "stream",
+    "Stream grids from disk and compare all 512 wall patterns with an independent enumerator."
+  ],
+  "principal-90": [
+    "release",
+    "Migrate three independent consumers. Reopen the decision log and prove that a late legacy read blocks retirement."
+  ],
+  "interview-90": [
+    "stream",
+    "Compute the most frequent labels with a bounded heap and compare the persisted result with full sorting."
+  ],
+  "devops-60": [
+    "fleet",
+    "Disconnect a database and suspend a child process in separate runs. Observe readiness, liveness and PID changes."
+  ],
+  "network": [
+    "network",
+    "Query a loopback DNS authority from two caches. Measure how many datagrams hit the authority."
+  ],
+  "appsec": [
+    "desk",
+    "Compare actual JSON response keys for five roles and repeat a read after a team change."
+  ],
+  "identity": [
+    "desk",
+    "Reopen a local enrollment transaction and test a failed replacement followed by a duplicate request."
+  ],
+  "cloud": [
+    "desk",
+    "Enforce three local policy layers on a persisted resource and verify that denied writes leave it unchanged."
+  ],
+  "containers": [
+    "native",
+    "Start an isolated kind cluster and ask Kubernetes to evaluate normal, init and ephemeral containers."
+  ],
+  "supply": [
+    "release",
+    "Sign a local build statement with OpenSSL and require a matching archive, builder, source and mode."
+  ],
+  "detection": [
+    "assurance",
+    "Ingest two schema versions and hold the cutover when a Boolean is absent or reports disagree."
+  ],
+  "response": [
+    "recovery",
+    "Restore SQLite from backup, replay a journal and run a read and write check in another process."
+  ],
+  "patch": [
+    "fleet",
+    "Rotate live HTTP workers while probing the remaining instances. Quarantine the faulty release."
+  ],
+  "privacy": [
+    "desk",
+    "Try two aggregate publications and inspect which combination the service withholds."
+  ],
+  "agents": [
+    "desk",
+    "Retry a scoped local draft after a lost response. Compare persisted effects after a conflicting retry."
+  ],
+  "red-readiness-90": [
+    "recovery",
+    "Persist a stop order and prevent a real restore from proceeding without acknowledgements and safety release."
+  ],
+  "reverse-90": [
+    "records",
+    "Read and repack fictional six-byte rows. Preserve the previous file on a malformed batch."
+  ],
+  "social-90": [
+    "assurance",
+    "Load matched paper exercise results and withhold publication if the review workload exceeds capacity."
+  ]
+}
