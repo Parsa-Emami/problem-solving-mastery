@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {prompts,models,wordCount,edits} from '../site/data/europe/writing.mjs';
 import assert from 'node:assert/strict';
 import {languages,flemish} from '../site/data/europe/languages.mjs';
 import {probes,reading,solutions} from '../site/data/europe/probes.mjs';
@@ -89,4 +90,40 @@ test('a weak skill cannot be averaged away, and a learner can recover after a fa
   const final=readEurope(start,{'fr/test5':{retest:two}});
   assert.equal(assessment(final['fr/test5'],two.date).passed,true);
   assert.deepEqual(final['fr/test5'].exam.marks,weak);
+});
+
+test('writing workshops have a worked response in each level band and reversible word changes',()=>{
+  assert.deepEqual(Object.keys(models),Object.keys(languages));
+  assert.equal(prompts.length,levels.length);
+  for(const [key,examples] of Object.entries(models)){
+    assert.equal(examples.length,levels.length);
+    for(const [k,text] of examples.entries()){
+      const {min,max,task,check,change}=prompts[k];
+      const count=wordCount(text);
+      assert.ok(count>=min&&count<=max&&task&&check&&change,key+' '+k+' '+count);
+      assert.equal(resolveCurriculumRoute('academy/europe/'+key+'/write'+(k+1)).view,'practice');
+    }
+  }
+  assert.equal(wordCount('  l’école  quatre-vingts  ?  28  '),3);
+  for(const [before,after] of [['a b a','b a b'],['','un mot'],['Hej du',''],['a','a'],[models.fr[4],models.nl[4]]]){
+    const changes=edits(before,after);
+    const keep=skip=>changes.filter(row=>row.op!==skip).map(row=>row.text).join(' ');
+    assert.equal(keep('ins'),before.replace(/\s+/g,' '));
+    assert.equal(keep('del'),after.replace(/\s+/g,' '));
+  }
+  assert.equal(edits('a '.repeat(1000),'b '.repeat(1000)),null);
+});
+
+test('long writing samples and reviewer notes restore separately without changing exam records',()=>{
+  const one=emptyState(),two=emptyState();
+  const note=(at,text)=>({note:{at,text}});
+  one.europe={'fr/draft5':note(10,'x'.repeat(2700)),'fr/feedback5':note(12,'new')};
+  two.europe={'fr/revision5':note(14,'rewritten'),'fr/feedback5':note(9,'old')};
+  const result=mergeState(one,readState(JSON.parse(JSON.stringify(two))));
+  assert.deepEqual(result.europe,mergeState(two,one).europe);
+  assert.equal(result.europe['fr/feedback5'].note.text,'new');
+  assert.equal(result.europe['fr/draft5'].note.text.length,2700);
+  assert.equal(result.europe['fr/revision5'].note.text,'rewritten');
+  assert.deepEqual(readEurope({'nl/draft0':note(10,'a'),'en/draft1':note(3,'b'),'nl/revision3':note(5,{})}),{});
+  assert.equal(readEurope(result.europe,{'fr/draft5':note(20,'')})['fr/draft5'].note.text,'');
 });

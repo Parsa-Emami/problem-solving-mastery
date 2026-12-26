@@ -92,3 +92,39 @@ test('vocabulary persists a correction and reveals another card',async({page})=>
   await expect(page.getByLabel(/2 · صبح بخیر/)).toBeVisible();
   await audit(page);
 });
+
+test('writing stays on demand, works offline and retains a private edit after reloading',async({page,context})=>{
+  test.setTimeout(60000);
+  await page.setViewportSize({width:320,height:820});
+  const requests=[];
+  page.on('request',r=>requests.push(r.url()));
+  await visit(page,'/nl','هلندی');
+  expect(requests.some(r=>r.endsWith('/europe/writing.mjs'))).toBeFalsy();
+  await page.locator('#study-plan > summary').click();
+  await button(page,'Save for offline use');
+  await expect(page.locator('.offline-kit [role=status]')).toContainText('Offline copy ready',{timeout:25000});
+  await page.locator('#study-plan > summary').click();
+  await context.setOffline(true);
+  await page.reload();
+  await page.getByRole('link',{name:'کارگاه نوشتن · B2',exact:true}).click();
+  await expect(page.locator(area+' h1')).toContainText('هلندی · B2');
+  const draft=page.getByLabel('پیش‌نویس اول'),revision=page.getByLabel('نسخهٔ بازنویسی‌شده');
+  await draft.fill('Ik kom op maandag.');
+  await page.getByText('پس از نوشتن · یک پاسخ ممکن',{exact:true}).click();
+  await expect(page.getByText(/Geachte leden/)).toBeVisible();
+  await page.getByLabel('بازخورد و دلیل یک اصلاح').fill('تاریخ را درست کردم');
+  await revision.fill('Ik kom op dinsdag.');
+  await button(page,'مقایسهٔ دو نسخه');
+  await expect(page.locator(area+' del')).toHaveText('maandag.');
+  await expect(page.locator(area+' ins')).toHaveText('dinsdag.');
+  await button(page,'ذخیرهٔ نوشته‌ها');
+  await expect(page.getByText('ذخیره شد.',{exact:true})).toBeVisible();
+  await audit(page);
+  await page.reload();
+  await expect(draft).toHaveValue('Ik kom op maandag.');
+  await expect(revision).toHaveValue('Ik kom op dinsdag.');
+  await expect(page.getByLabel('بازخورد و دلیل یک اصلاح')).toHaveValue('تاریخ را درست کردم');
+  for(const [lang,c] of Object.entries(languages)){
+    for(let n=1;n<=5;n++)await visit(page,'/'+lang+'/write'+n,c.name+' · '+['Pre-A1','A1','A2','B1','B2'][n-1]);
+  }
+});

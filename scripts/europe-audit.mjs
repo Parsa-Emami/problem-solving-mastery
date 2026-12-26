@@ -1,6 +1,7 @@
 import {languages,method,flemish} from '../site/data/europe/languages.mjs';
 import {levels} from '../site/data/europe/units.mjs';
 import {words} from '../site/data/europe/words.mjs';
+import {prompts,models} from '../site/data/europe/writing.mjs';
 import {question,solutions,synthesis,probes,reading} from '../site/data/europe/probes.mjs';
 import {destinations,journey,checked} from '../site/data/europe/destinations.mjs';
 import {bridges} from '../site/data/europe/bridges.mjs';
@@ -19,6 +20,10 @@ for(const [key,c] of courses){
     for(const item of c.lessons.filter(row=>row.level===l))out.push('#### '+item.n+' · '+item.title,
       item.listen,item.gap,item.task,item.change,'**پاسخ و تحلیل**',item.source,item.gloss,item.rule);
     if(key==='nl')out.push('**هلندی بلژیک**',...flemish[i].slice(1));
+    const w=prompts[i];
+    out.push('#### کارگاه نوشتن · '+l.name+' · '+w.min+'–'+w.max+' واژه',w.task,
+      'پیش از خواندن نمونه یک پیش‌نویس مستقل بنویس.',models[key][i],w.check,
+      'بازخورد بگیر، متن را بازنویسی کن و دلیل یک اصلاح را بنویس.',w.change);
     out.push('#### سنجش '+l.name,question[i],probes[key][i]);
     if(i===4)out.push(reading[key],'دو منبع را مقایسه کن، هزینه و مسئول تصمیم را مشخص کن و یک نامهٔ ۲۵۰واژه‌ای بنویس.');
     out.push(l.exam,'بازآزمون · '+l.retest,'کلید شنیدار · '+(solutions[key][i]??synthesis));
@@ -34,5 +39,6 @@ for(const t of Object.values(bridges)){
 if(process.argv.includes('--book')) console.log(out.join('\n\n'));
 else console.log(JSON.stringify({checked,ageDays:daysBetween(checked,localDate()),
   languages:courses.map(([id,c])=>({id,lessons:c.lessons.length,cards:words[id].length,assessments:probes[id].length,sources:[c.input,c.more,c.model].filter(Boolean)})),
+  writing:Object.fromEntries(courses.map(([id])=>[id,models[id].length])),
   sources:method,destinations:Object.entries(destinations).map(([id,d])=>({id,sources:d.links})),
   bridges:Object.fromEntries(Object.entries(bridges).map(([id,t])=>[id,t.units.length]))},null,2));

@@ -690,6 +690,9 @@ dialog::backdrop { background:#08080cbd; backdrop-filter:blur(6px) }
 .eu-course input[type=checkbox] { width:1.2rem; min-height:1.2rem; flex:none }
 .eu-course .eu-info { display:grid; gap:.2rem }
 .eu-course .eu-info small,.eu-course small { color:var(--muted) }
+.eu-course .eu-revision del { text-decoration-thickness:2px }
+.eu-course .eu-revision ins { text-underline-offset:.2em; text-decoration-thickness:2px; text-decoration-color:var(--mint) }
+.eu-course .eu-sample { white-space:pre-line }
 .eu-course .order-fold > :not(summary) { margin-block:.75rem }
 .eu-course .eu-step { border-inline-start:2px solid var(--accent-line); padding-inline:1rem }
 .eu-course .button { white-space:normal; text-align:center }

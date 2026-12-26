@@ -67,6 +67,7 @@ with zipfile.ZipFile(sys.argv[1]) as archive:
     for path in ['labs/europe/lab.py','labs/europe/windows.py']:
         archive.extract(path, sys.argv[2])
     workbook = archive.read('EUROPE.md').decode()
+    assert workbook.count("#### کارگاه نوشتن") == 25 and "Geachte leden" in workbook
     assert 'هلندی بلژیک' in workbook and 'Norsk · Bokmål' in workbook and 'Rehearse isolation' in workbook
     assert 'undefined' not in workbook
     for path in ('tests/test_interview_sql.py','site/data/interview/orders.sql','labs/devops-network/lab.py','labs/specializations/toy.c','labs/platform/rehearse.py','labs/platform/simulate.mjs','site/data/field/models.mjs','tests/test_platform.py','docs/security-2027.md'):
