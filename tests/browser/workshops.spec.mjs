@@ -69,7 +69,7 @@ test('an independent case returns to its course, preserves evidence and filters 
   await expect(list).toHaveCount(1);
   await list.getByRole('link').click();
   await expect(page.locator('.eu-course h1')).toContainText('rounding complaint');
-  await page.locator('.eu-course textarea').fill('Expected 101 cents. Reversed item order and checked the tie.');
+  await page.locator('.eu-course textarea').first().fill('Expected 101 cents. Reversed item order and checked the tie.');
   await page.locator('.eu-course input[type=checkbox]').check();
   await page.getByRole('button',{name:'Save evidence'}).click();
   await expect(page.getByText('Saved.',{exact:true})).toBeVisible();

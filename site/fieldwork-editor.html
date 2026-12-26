@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two tabs, one draft · Mastery Lab</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:auto;max-width:54rem;padding:1.2rem;background:#101014;color:#f6f5f9;font:1rem/1.6 system-ui,sans-serif;overflow-wrap:anywhere}
+  a,small{color:#c6b7ff}
+  small{display:block;letter-spacing:.12em;font-weight:bold;margin-top:1.5rem}
+  h1,h2{line-height:1.2;margin:.4rem 0 .8rem}
+  h1{font-size:clamp(2rem,6vw,3rem)}
+  h2{font-size:1.2rem}
+  p,ol,dd{color:#cbc9d6;margin:.5rem 0}
+  article,section{border:1px solid #454551;border-radius:1rem;background:#17171d;padding:1rem;margin-top:1rem;min-width:0}
+  div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:0 1rem}
+  fieldset{margin:0;padding:0;border:none;min-width:0}
+  input,button{font:inherit;color:inherit;padding:.55rem .8rem;border:1px solid #878495;border-radius:.6rem;background:#101014;margin:.4rem .2rem .2rem 0}
+  input{display:block;width:100%}
+  button{cursor:pointer;font-weight:600}
+  #save{background:#c6b7ff;color:#15131a}
+  :focus-visible{outline:3px solid #86e9ca;outline-offset:3px}
+  [role=status]{color:#86e9ca}
+  dt{font-weight:700}
+  dd,li{white-space:pre-wrap}
+</style>
+<main>
+  <a id="back" href="./#academy/europe/field/stacklab">← Independent case</a>
+  <small>STACK LAB · INDEXEDDB</small>
+  <h1>Two tabs, one draft</h1>
+  <p>At revision 4, <a href="./fieldwork-editor.html" target="_blank" rel="noopener">open a second tab</a> and type Red there. Save Green here first, then save Red there. Reset the exercise and repeat with Force abort here. Which tab earns revision 5?</p>
+  <article>
+    <h2>Draft D · <span id="base">opening…</span></h2>
+    <fieldset id="actions" disabled>
+      <label for="title">Proposed title</label>
+      <input id="title" maxlength="100" value="Green" autocomplete="off">
+      <button id="save">Save</button>
+      <button id="abort">Force abort</button>
+      <button id="inspect">Reopen database</button>
+      <button id="merge" hidden>Use latest as merge base</button>
+    </fieldset>
+    <p role="status" id="notice">Reading local storage…</p>
+  </article>
+  <div>
+    <section>
+      <h2>Last transaction in this tab</h2>
+      <ol id="log"></ol>
+      <p>A request can succeed before the transaction aborts. Wait for transaction completion before reporting a local save.</p>
+    </section>
+    <section>
+      <h2>Reopened database</h2>
+      <dl>
+        <dt>Drafts</dt><dd id="draft">…</dd>
+        <dt>Outbox</dt><dd id="queue">…</dd>
+        <dt>Conflict copies</dt><dd id="copies">…</dd>
+      </dl>
+      <p>Reopening reads both stores without changing your base. No deliveries leave this browser.</p>
+    </section>
+  </div>
+  <p>Use fictional titles. Copies stay in this browser. To merge, compare both titles, use the latest base, edit the proposed title and save.</p>
+  <button id="reset" disabled>Reset draft D</button>
+</main>
+<script type="module" src="./workshops/editor.mjs"></script>
+</html>

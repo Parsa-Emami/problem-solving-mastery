@@ -43,7 +43,7 @@ export function createCurriculumRuntime(store,workbench,notify) {
     return desk.createDesk(store,materials);
   };
   const loaders = {
-    field:workshop(()=>import('./data/workshop/fieldwork.mjs')),
+    field:workshop(()=>import('./workshops/practical.mjs')),
     start:workshop(()=>import('./data/europe/launch.mjs')),
     talk:workshop(()=>import('./data/europe/practice.mjs')),
     profile13:async () => {

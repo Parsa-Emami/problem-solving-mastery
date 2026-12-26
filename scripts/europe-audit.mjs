@@ -1,6 +1,8 @@
 import {profile13} from '../site/data/workshop/profile.mjs';
 import {practice} from '../site/data/europe/practice.mjs';
 import {launch} from '../site/data/europe/launch.mjs';
+import {getSuite} from '../site/data/workshop/engine/registry.mjs';
+import {stretch} from '../site/data/workshop/engine/stretch.mjs';
 import {fieldwork} from '../site/data/workshop/fieldwork.mjs';
 import {languages,method,flemish} from '../site/data/europe/languages.mjs';
 import {levels} from '../site/data/europe/units.mjs';
@@ -53,7 +55,13 @@ for(const t of Object.values({...bridges,...seminars,profile13})){
   for(const [name,example,task,answer] of t.units)out.push('### '+name,example,task,'**Review after your attempt**',answer);
 }
 out.push('## Independent fieldwork','Record a prediction, run or trace it, change the case and compare with the review. Preserve independent evidence before opening the reference.');
-for(const c of fieldwork)out.push('### '+c.title+' · '+c.id,c.brief,c.task,c.change,'**Review**',c.review,'[Source]('+c.source+')');
+for(const c of fieldwork)out.push('### '+c.title+' · '+c.id,c.brief,c.task,c.change,
+  '**Executable contract**',getSuite(c.id).contract,
+  '`node labs/fieldwork/check.mjs --contract '+c.id+'`',
+  'Implement the function in labs/fieldwork/student.mjs. Run `node labs/fieldwork/check.mjs --mine '+c.id+'`.',
+  '**Independent challenge · day 7**',stretch[c.id],
+  '**Day 30** · Have a peer change the input and reproduce the result from a clean copy. Record the first failure and your correction.',
+  '**Review**',c.review,'[Source]('+c.source+')');
 if(process.argv.includes('--book')) console.log(out.join('\n\n'));
 else console.log(JSON.stringify({checked,ageDays:daysBetween(checked,localDate()),
   languages:courses.map(([id,c])=>({id,lessons:c.lessons.length,cards:words[id].length,assessments:probes[id].length,sources:[c.input,c.more,c.model].filter(Boolean)})),

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync,spawnSync } from 'node:child_process';
 import { cp,mkdtemp,readFile,rm,unlink,writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -80,7 +80,12 @@ with zipfile.ZipFile(sys.argv[1]) as archive:
                 assert target in archive.namelist(), (doc,target)
     assert archive.read("docs/decision-studio-fa.md").count(b"](../LESSONS.md") == 4
     assert archive.read("docs/docker-practicum-fa.md") and archive.read("docs/relocation-workshop-fa.md")
-    for path in ("labs/fieldwork/check.mjs","site/data/workshop/fieldwork.mjs","labs/engine-matrix/run.py",
+    for path in archive.namelist():
+        if path.startswith(("labs/fieldwork/","site/data/workshop/engine/","tests/fieldwork-")):
+            archive.extract(path,sys.argv[2])
+    assert workbook.count("**Independent challenge · day 7**") == 40
+    assert workbook.count("**Executable contract**") == 40
+    for path in ("site/fieldwork-editor.html","site/workshops/editor.mjs","tests/test_fieldwork_native.py","site/data/workshop/fieldwork.mjs","labs/engine-matrix/run.py",
                  "labs/engine-matrix/test_runner.py","labs/engine-matrix/README.md","labs/europe/commerce.sql"):
         archive.extract(path,sys.argv[2])
     assert workbook.count("#### کارگاه نوشتن") == 25 and "Geachte leden" in workbook
@@ -129,7 +134,36 @@ with zipfile.ZipFile(sys.argv[1]) as archive:
         assert text in guide, text
 `,kit,join(scratch,'offline')]);
     const offline = {cwd:join(scratch,'offline'),encoding:'utf8'};
-    assert.equal(execFileSync(process.execPath,['labs/fieldwork/check.mjs'],offline).match(/^PASS /gm).length,6);
+    assert.equal(execFileSync(process.execPath,['labs/fieldwork/check.mjs'],offline).match(/^PASS /gm).length,40);
+    const mine=()=>spawnSync(process.execPath,['labs/fieldwork/check.mjs','--mine','--json','interview-90'],offline);
+    const student=join(offline.cwd,'labs/fieldwork/student.mjs');
+    const empty=mine();
+    assert.equal(empty.status,1);
+    assert.match(JSON.parse(empty.stdout).rows[0].error,/Missing function/);
+    await writeFile(student,"export const solutions={'interview-90':({labels,k})=>labels.slice(0,k)};");
+    const wrong=mine();
+    assert.equal(wrong.status,1);
+    assert.ok(JSON.parse(wrong.stdout).rows[0].result.first);
+    await writeFile(student,`export const solutions={'interview-90':({labels,k})=>{
+      const count=x=>labels.filter(v=>v===x).length;
+      return [...new Set(labels)].sort((a,b)=>count(b)-count(a)).slice(0,k);
+    }};`);
+    const right=mine();
+    assert.equal(right.status,0);
+    assert.equal(JSON.parse(right.stdout).rows[0].ok,true);
+    const crossCheck=(...args)=>spawnSync(process.execPath,
+      ['labs/fieldwork/check.mjs','interview-90','--extra=peer.json','--json',...args],offline);
+    const extra=join(offline.cwd,'peer.json');
+    const challenge={label:'Peer labels',input:{labels:['z','b','b'],k:1},expected:['b']};
+    await writeFile(extra,JSON.stringify([challenge]));
+    assert.equal(crossCheck().status,0);
+    assert.equal(JSON.parse(crossCheck('--mine').stdout).rows[0].result.total,8);
+    await writeFile(extra,JSON.stringify([{...challenge,expected:['z']}]));
+    assert.equal(crossCheck().status,1);
+    assert.equal(crossCheck('--mine').status,1);
+    await writeFile(extra,JSON.stringify([challenge,challenge]));
+    assert.equal(crossCheck('--mine').status,1);
+    execFileSync(process.execPath,['--test',...['foundations','controls','systems','wire'].map(name=>'tests/fieldwork-'+name+'.test.mjs')],offline);
     execFileSync('python3',['labs/engine-matrix/test_runner.py'],offline);
     assert.match(execFileSync('python3',['labs/europe/lab.py','--reference'],offline),/ledger verified/);
     assert.match(execFileSync('python3',['labs/europe/windows.py'],offline),/2186 input cases verified/);
