@@ -65,6 +65,7 @@ function screen(store,week) {
   }
   editor.append(filters,actions(button('Save screen',()=>save()),button('Clear position',()=>save(true))),
     message,el('p','Save before changing slots. Screen notes appear in your private progress backup. Keep names and personal details out.','muted'),
+    link('Compare Sweden, the Netherlands, Belgium and Norway','#academy/europe/jobs','reference-link'),
     external('Check the current Dutch route','https://ind.nl/en/residence-permits/work/highly-skilled-migrant'));
   return fold('Weekly role screen · start in week 1',editor);
 }

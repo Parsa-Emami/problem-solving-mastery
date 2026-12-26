@@ -1,0 +1,38 @@
+import {languages,method,flemish} from '../site/data/europe/languages.mjs';
+import {levels} from '../site/data/europe/units.mjs';
+import {words} from '../site/data/europe/words.mjs';
+import {question,solutions,synthesis,probes,reading} from '../site/data/europe/probes.mjs';
+import {destinations,journey,checked} from '../site/data/europe/destinations.mjs';
+import {bridges} from '../site/data/europe/bridges.mjs';
+import {localDate,daysBetween} from '../site/data/calendar.mjs';
+
+const links=rows=>rows.filter(Boolean).map(([label,url])=>'['+label+']('+url+')').join(' · ');
+const courses=Object.entries(languages);
+const out=['# Language and work · تمرین آفلاین','تاریخ بررسی راهنمای اشتغال '+checked,
+  'هر هفته یک واحد را با شنیدن، بازگویی، متن تازه، گفت‌وگو، بازخورد و بازنویسی تمرین کن. عبارت را بپوشان و فردا دوباره بساز. پس از موفقیت در مرور، فاصله را از یک روز به ۳، ۷، ۱۴ و ۳۰ روز برسان. بعد از خطا فردا دوباره تمرین کن.',
+  'در تکلیف مستقل، شنیدن، خواندن، گفت‌وگو، نوشتن و انتقال پیام را جدا بسنج. امتیاز ۰ انجام نشد، ۱ با کمک، ۲ مستقل با خطای جزئی، ۳ دقیق در موقعیت تازه. برای تمرین در هر مهارت دست‌کم ۲ و در مجموع حداقل ۱۲ از ۱۵ در دو نوبت با فاصلهٔ حداقل یک هفته هدف بگیر. مدرک رسمی نیاز به سنجش جداگانه دارد.',links(method)];
+for(const [key,c] of courses){
+  out.push('## '+c.name+' · '+c.native,c.region,c.sound,links([c.input,c.more,c.model]),'### واژگان و عبارت‌ها',
+    words[key].map(item=>'- '+item.hint+' — '+item.word).join('\n'));
+  for(const [i,l] of levels.entries()){
+    out.push('### '+l.name,l.goal,c.path[i],l.output);
+    for(const item of c.lessons.filter(row=>row.level===l))out.push('#### '+item.n+' · '+item.title,
+      item.listen,item.gap,item.task,item.change,'**پاسخ و تحلیل**',item.source,item.gloss,item.rule);
+    if(key==='nl')out.push('**هلندی بلژیک**',...flemish[i].slice(1));
+    out.push('#### سنجش '+l.name,question[i],probes[key][i]);
+    if(i===4)out.push(reading[key],'دو منبع را مقایسه کن، هزینه و مسئول تصمیم را مشخص کن و یک نامهٔ ۲۵۰واژه‌ای بنویس.');
+    out.push(l.exam,'بازآزمون · '+l.retest,'کلید شنیدار · '+(solutions[key][i]??synthesis));
+  }
+}
+out.push('## پروندهٔ شغلی','اطلاعات آموزشی است. مسیر، حقوق و تاریخ اجرا را پیش از اقدام در منابع اصلی دوباره بررسی کن.');
+for(const [title,task] of journey)out.push('### '+title,task);
+for(const d of Object.values(destinations))out.push('### '+d.name,d.route,d.focus,...d.steps,d.question,d.challenge,d.key,links(d.links));
+for(const t of Object.values(bridges)){
+  out.push('## '+t.name,t.route);
+  for(const [name,example,task,answer] of t.units)out.push('### '+name,example,task,'**Review after your attempt**',answer);
+}
+if(process.argv.includes('--book')) console.log(out.join('\n\n'));
+else console.log(JSON.stringify({checked,ageDays:daysBetween(checked,localDate()),
+  languages:courses.map(([id,c])=>({id,lessons:c.lessons.length,cards:words[id].length,assessments:probes[id].length,sources:[c.input,c.more,c.model].filter(Boolean)})),
+  sources:method,destinations:Object.entries(destinations).map(([id,d])=>({id,sources:d.links})),
+  bridges:Object.fromEntries(Object.entries(bridges).map(([id,t])=>[id,t.units.length]))},null,2));

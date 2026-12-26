@@ -1,3 +1,4 @@
+import {readEurope} from './europe-state.mjs';
 import {readReviews} from './review-state.mjs';
 import { readTransfer } from './transfer-state.mjs';
 import { readEngineering,readRoles } from './engineering-state.mjs';
@@ -27,7 +28,7 @@ const minMax = (value,max) => Math.max(0,Math.min(max,Math.trunc(Number(value) |
 const rubricValues = values => rubric.map(([,max],index) => minMax(values?.[index],max));
 const helpIndex = value => Math.max(0,helpOptions.indexOf(value));
 
-export const emptyState = () => Object.fromEntries([['version',2], ['engineering',{}], ['transfer',{}], ['professional',{}], ['roles',{}], ['field',{}], ['caseDecisions',{}], ['plan',readPlan()], ...groups.map(group => [group,{}]), ['principal',emptyPrincipal()], ['calibration',{}], ['interview',emptyInterview()], ['devops',emptyDevops()], ['specializations',emptySpecializations()]]);
+export const emptyState = () => Object.fromEntries([['version',2], ['engineering',{}], ['transfer',{}], ['professional',{}], ['europe',{}], ['roles',{}], ['field',{}], ['caseDecisions',{}], ['plan',readPlan()], ...groups.map(group => [group,{}]), ['principal',emptyPrincipal()], ['calibration',{}], ['interview',emptyInterview()], ['devops',emptyDevops()], ['specializations',emptySpecializations()]]);
 
 export function getExercise(id) {
   if (exercises.has(id)) return exercises.get(id);
@@ -66,6 +67,7 @@ export function readState(raw) {
     state.engineering = readEngineering(raw.engineering);
     state.professional = readReviews(raw.professional);
     state.transfer = readTransfer(raw.transfer);
+    state.europe = readEurope(raw.europe);
     state.roles = readRoles(raw.roles);
     state.field = readField(raw.field);
     state.plan = readPlan(raw.plan);
@@ -132,6 +134,7 @@ export function mergeState(current, backup) {
   result.engineering = readEngineering(current.engineering,backup.engineering);
   result.professional = readReviews(current.professional,backup.professional);
   result.transfer = readTransfer(current.transfer,backup.transfer);
+  result.europe = readEurope(current.europe,backup.europe);
   result.roles = readRoles(current.roles,backup.roles);
   result.field = readField(current.field,backup.field);
   result.plan = latest(readPlan(current.plan),readPlan(backup.plan));

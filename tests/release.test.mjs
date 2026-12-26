@@ -61,6 +61,14 @@ test('the build produces a revision manifest and rotates asset paths when static
 import sys, zipfile
 with zipfile.ZipFile(sys.argv[1]) as archive:
     assert archive.testzip() is None
+    assert {'labs/europe/.dockerignore','labs/europe/Booking.java','labs/europe/metrics.py','labs/europe/metrics.ipynb','labs/europe/compose.yaml','labs/europe/README.md',
+            'labs/europe/lab.py','labs/europe/student.py','labs/europe/serve.py',
+            'labs/europe/Dockerfile','tests/test_europe.py','docs/europe.md'} <= set(archive.namelist())
+    for path in ['labs/europe/lab.py','labs/europe/windows.py']:
+        archive.extract(path, sys.argv[2])
+    workbook = archive.read('EUROPE.md').decode()
+    assert 'هلندی بلژیک' in workbook and 'Norsk · Bokmål' in workbook and 'Rehearse isolation' in workbook
+    assert 'undefined' not in workbook
     for path in ('tests/test_interview_sql.py','site/data/interview/orders.sql','labs/devops-network/lab.py','labs/specializations/toy.c','labs/platform/rehearse.py','labs/platform/simulate.mjs','site/data/field/models.mjs','tests/test_platform.py','docs/security-2027.md'):
         assert archive.read(path)
     for path in ('labs/appsec/README.md','labs/appsec/student.mjs','labs/appsec/check.mjs',
@@ -98,11 +106,13 @@ with zipfile.ZipFile(sys.argv[1]) as archive:
     for text in ('PSM-00-Q01','Principal 90','Interview 90','DevOps 60','NET-06','Permission, trust and human factors','Validate a measurement','Memory model','Security 2027','Evaluate before release','python3 labs/platform/rehearse.py'):
         assert text in guide, text
 `,kit,join(scratch,'offline')]);
+    const offline = {cwd:join(scratch,'offline'),encoding:'utf8'};
+    assert.match(execFileSync('python3',['labs/europe/lab.py','--reference'],offline),/ledger verified/);
+    assert.match(execFileSync('python3',['labs/europe/windows.py'],offline),/2186 input cases verified/);
     const replay = execFileSync(process.execPath,['labs/appsec/check.mjs','all','--reference'],{
       cwd:join(scratch,'offline'),encoding:'utf8',
     });
     assert.match(replay,/50\/50 contract checks passed/);
-    const offline = {cwd:join(scratch,'offline'),encoding:'utf8'};
     assert.match(execFileSync(process.execPath,['labs/quarter/check.mjs','--reference'],offline),/18\/18 checks/);
     assert.match(execFileSync(process.execPath,['labs/engineering/run.mjs','all'],offline),/PASS 12 service/);
     assert.match(execFileSync(process.execPath,['labs/reviews/check.mjs','all','--reference'],offline),/33\/33 project cases passed/);

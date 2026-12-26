@@ -674,3 +674,31 @@ dialog::backdrop { background:#08080cbd; backdrop-filter:blur(6px) }
 .review-stages .check-row { display:flex; align-items:center; min-height:48px }
 .review-stages input[type=checkbox] { width:1.25rem; height:1.25rem; min-height:0; flex:none }
 .review-stages .check-response:empty { display:none }
+/* Language practice uses the host theme, with direction isolated per sample. */
+.eu-course { display:grid; gap:1rem; min-width:0; overflow-wrap:anywhere }
+.eu-course[dir=rtl],.eu-course [lang=fa] { font-family:Tahoma,"Segoe UI",sans-serif; line-height:1.95 }
+.eu-course[dir=rtl] :is(h1,h2,h3,.button,label,summary),.eu-course [lang=fa] :is(label,.button) { font-family:inherit; letter-spacing:normal; line-height:1.65 }
+.eu-course .page-heading { margin-bottom:.25rem }
+.eu-course .progress-card { min-width:0; display:grid; gap:.9rem; align-content:start; padding:clamp(1rem,3vw,1.65rem) }
+.eu-course .progress-card > * { min-width:0; max-width:100%; margin:0 }
+.eu-course .progress-card :is(.button,.reference-link) { width:fit-content; white-space:normal; max-width:100% }
+.eu-course .progress-card p { color:var(--muted); line-height:1.85; font-size:1rem; max-width:86ch }
+.eu-course .eu-sample,.eu-course .progress-card .eu-sample { color:var(--text); padding:1rem; text-align:start; font:550 1.1rem/1.75 Manrope,system-ui,sans-serif; background:var(--field); border-inline-start:3px solid var(--mint); border-radius:.4rem }
+.eu-course .reference-link { direction:ltr; display:inline-block }
+.eu-course .eng-form { gap:.8rem }
+.eu-course .eng-form .check-row { display:flex; align-items:center; gap:.6rem }
+.eu-course input[type=checkbox] { width:1.2rem; min-height:1.2rem; flex:none }
+.eu-course .eu-info { display:grid; gap:.2rem }
+.eu-course .eu-info small,.eu-course small { color:var(--muted) }
+.eu-course .order-fold > :not(summary) { margin-block:.75rem }
+.eu-course .eu-step { border-inline-start:2px solid var(--accent-line); padding-inline:1rem }
+.eu-course .button { white-space:normal; text-align:center }
+.eu-course .bar { width:100% }
+.eu-course [dir=ltr] { unicode-bidi:isolate }
+.eu-course .page-actions,.eu-course .utility-actions { flex-wrap:wrap }
+.eu-course select { padding-inline-start:.65rem }
+@media(max-width:570px){
+  .eu-course .page-heading { display:grid; gap:.8rem }
+  .eu-course .button { min-height:44px; height:auto; padding:.6rem .8rem }
+  .eu-course .progress-card { padding:.9rem }
+}

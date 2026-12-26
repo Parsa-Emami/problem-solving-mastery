@@ -241,7 +241,7 @@ export const behavioral = bank('behavioral',15,[
 ].map(row=>row+' Use real evidence and separate your work from team outcomes.'));
 
 export const hr = bank('hr',20,[
-  'Why the Netherlands? | Explain a concrete long-term career reason and relate it to the role.',
+  'Why this destination? | Choose Sweden, the Netherlands, Belgium or Norway. Connect one career reason to the role, work language and support you still need to confirm.',
   'Why this company? | Practice connecting a verified aspect of the product to your own work.',
   'Why are you leaving? | State one growth goal without speaking negatively about others.',
   'Will you require sponsorship? | Practice an accurate statement of your actual situation and one question for the recruiter.',

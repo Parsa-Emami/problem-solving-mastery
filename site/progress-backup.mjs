@@ -44,6 +44,7 @@ export function mountProgressBackup(store,workbench) {
         ['Engineering · Node.js, Backend 90 and Q1 2027 plus Academy',primary.engineering,incoming.engineering],
         ['Professional reviews and follow-ups',primary.professional,incoming.professional],
         ['Transfer labs and retests',primary.transfer,incoming.transfer],
+        ['Languages, relocation and foundations',primary.europe,incoming.europe],
         ['Private role screens',primary.roles,incoming.roles],
         ['24-week attempts',primary.attempts,incoming.attempts],
         ['Calibration submissions',primary.calibration,incoming.calibration],

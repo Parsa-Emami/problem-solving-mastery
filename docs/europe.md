@@ -1,0 +1,87 @@
+# Europe · language, work and engineering
+
+[Open the workspace](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe) · [Compare destinations](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/jobs) · [Eight practical paths](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/skills) · [Local lab](../labs/europe/README.md)
+
+## What the audit established
+
+The 26 December 2026 repository snapshot contained 40 technical study areas and 1,852 primary entries including the reserved benchmarks. The inventory counts material, not demonstrated mastery. This comparison uses the named learning goals, recoverable requirements and the checked-in curriculum. It cannot certify the contents of unobserved conversations. No private chat transcripts, job applications or personal identifiers belong in this public repository.
+
+| Goal | Earlier coverage | Added practice | Evidence still needed |
+| --- | --- | --- | --- |
+| Problem Solving | Baseline, 24 weeks, delayed transfer | [Window invariants](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/solving) and a signed-input counterexample | Untouched test bank and a new problem family |
+| Personal Improvement | Reflections and interview feedback | [Four routines](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/growth) for attention, communication, feedback and honest project evidence | A listener’s independent restatement and 30-day check |
+| Netherlands | One immigration link and a screening prompt | [Dutch](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/nl), employer identity, threshold date, permit owner, housing | Current role-specific written confirmation |
+| Immigration | Private role screens and HR prompts | [Four jurisdiction exercises](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/jobs), compensation, arrival and follow-up | Nationality-specific official checklist and a dated answer for the actual position |
+| Database | Principal database internals, SQL drills and delivery lab | [Eight sessions](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/database) with a graded starter and a recoverable ledger | Two-session traces on the chosen engine and a realistic restore drill |
+| Principal Software Engineer | Principal 90 and project reviews | [Four decisions](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/principal) on investment, ownership and adoption | Reproduction by another team and measured outcomes |
+| Software Architect | Q1 architecture, system design and evolution | [Four design defenses](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/architecture) linking authority, capacity, reversibility and recovery | A reviewed decision record and a changed constraint |
+| Dockerize | DevOps 60, Compose and networking | [Eight sessions](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/docker) from WSL2 setup to packaging and failure rehearsal | A clean build, a negative run and rollback in the learner’s environment |
+
+The companion inventory tracks 55 additional technical and personal development sessions across eight paths. It also lists the four destination cases and five languages. Their IDs remain separate from the existing 40-area technical catalogue, daily calendar, principal assessments and transfer scores. They do not increase those counts. The weekly planner links to the companion. Its budget remains the engineering budget.
+
+## برنامهٔ شروع و ادامه
+
+یک زبان اصلی انتخاب کن. برای کارفرمای انگلیسی‌زبان نیز یک معرفی شغلی انگلیسی و یک مکالمهٔ روزمره به زبان مقصد آماده کن. سطح لازم را از آگهی و کارفرما بپرس. B2 این برنامه هدف آموزشی است. هیچ شرط عمومی صدور مجوز از آن نتیجه نگیر.
+
+| مسیر | نقطهٔ ورود | منبع تمرین مستقل |
+| --- | --- | --- |
+| هلند و فلاندر | [هلندی از صفر](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/nl/1) | [NT2](https://www.staatsexamensnt2.nl/voorbereiden/hoe-ziet-het-examen-eruit) و [NedBox](https://www.nedbox.be/) برای انتقال به بافت بلژیک |
+| سوئد | [سوئدی از صفر](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/sv/1) | [Swedex](https://www.folkuniversitetet.se/mer-om-sprak/sprakexamina-och-sprakprov/swedex-swedish-examinations/modelltest/) |
+| بخش فرانسوی‌زبان بلژیک | [فرانسوی از صفر](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/fr/1) | [TV5MONDE](https://apprendre.tv5monde.com/fr/exercices/premiere-classe) و [DELF B2](https://www.france-education-international.fr/en/diplome/delf-tout-public/niveau-b2) |
+| شرق آلمانی‌زبان بلژیک | [آلمانی از صفر](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/de/1) | [Goethe B2](https://www.goethe.de/ins/gb/en/spr/prf/ueb/pb2.html) |
+| نروژ، اختیاری | [بوکمول از صفر](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/nb/1) | [NTNU](https://www.ntnu.edu/now/) و [Norskprøven](https://prove.hkdir.no/en/norwegian-language-test-a1-b2/practice-for-test-norwegian-language-a1-b2) |
+
+برای بروکسل که [رسماً دوزبانه است](https://be.brussels/en/about-region/structure-and-organisations/community-associations-and-committees)، با زبان مکالمهٔ روزانهٔ تیم شروع کن. هدف فلاندر، درک گفتار محلی و نوشتن هلندی استاندارد است. در تمرین قرار ملاقات از [اختلاف برداشت زمان](https://taaladvies.net/voormiddag-namiddag/) استفاده کن. مدرک قابل پذیرش هر مؤسسه را از خود آن مؤسسه بپرس.
+
+### هفتهٔ نخست
+
+۱. روز اول تلفظ نام و پنج عبارت را یاد بگیر. به معرفی گوش کن، بدون متن پاسخ بده و بار دوم صدای خودت را با الگو مقایسه کن. یک نام ساختگی کافی است.
+
+۲. روز دوم از طرف مقابل بخواه پیام را آهسته‌تر بگوید. حالا او از تو می‌خواهد کلمه را هجی کنی. اولین پاسخ و شکل اصلاح‌شده را کنار هم نگه دار.
+
+۳. روز سوم یک کلیپ ۲۰ تا ۴۰ ثانیه‌ای از منبع شروع بردار. یک بار بدون متن و یک بار با متن گوش کن. زمان شنیدن سه عبارت و یک ابهام را بنویس. در پایان با صدای بلند یک جزء جمله را عوض کن.
+
+۴. روز چهارم همان معنا را از روی یادداشت فارسی بازسازی کن. سپس نمونه‌ای از گویندهٔ دوم بگیر. اگر فهمیدن با متن آسان و بدون متن دشوار بود، سرعت را کم کن، بخش کوتاه را دوباره تمرین کن و به سرعت طبیعی بازگرد.
+
+۵. روز پنجم نقش‌ها را عوض کن. هم‌تمرین جملهٔ غلط را با سؤال کوتاه به خودت برگرداند. قبل از دیدن الگو تلاش کن خودت اصلاحش کنی. یک نمونهٔ درست با واژه‌ای دیگر بساز.
+
+۶. روز ششم سنجش Pre-A1 را بدون راهنما انجام بده. روز هفتم برای استراحت یا جبران است. بازآزمون مستقلی که در سایت ثبت می‌شود دست‌کم هفت روز **پس از ثبت سنجش اول** است.
+
+### چرخهٔ هر مرحله
+
+| سطح هدف | واحدها | ورودی مستقل در هر چرخه | خروجی و معیار کنترل |
+| --- | --- | --- | --- |
+| Pre-A1 | ۱–۲ | معرفی و شماره با دو صدا | نام، رقم و درخواست تکرار بدون ترجمهٔ هم‌زمان |
+| A1 | ۳–۶ | قیمت، نشانی و تغییر ساعت | ۳۰ تا ۶۰ ثانیه گفتار و پیام ۳۰ تا ۵۰واژه‌ای بدون اشتباه زمان یا هزینه |
+| A2 | ۷–۱۱ | دو آگهی، پیام تلفنی و مسیر شهر | درخواست، پرسیدن جزئیات و گزارش ۶۰ تا ۹۰واژه‌ای دربارهٔ گذشته |
+| B1 | ۱۲–۱۷ | مکالمهٔ کاری ۲ تا ۴ دقیقه‌ای و یک ایمیل تازه | گفتار ۲ تا ۳ دقیقه، پاسخ به دو سؤال و پیگیری ۱۲۰ تا ۱۶۰واژه‌ای |
+| B2 | ۱۸–۲۴ | مصاحبه یا گزارش ۵ تا ۱۰ دقیقه‌ای و دو متن با دیدگاه متفاوت | دفاع ۴ تا ۶ دقیقه، حداقل سه دقیقه تعامل و متن ۲۵۰ تا ۳۰۰واژه‌ای با شاهد، نقد و راه‌حل |
+
+هر واحد نقطهٔ شروع یک چرخه است. ۲۴ واحد و ۷۶ کارت در هر زبان برای پوشش تمام واژگان و مواجههٔ طبیعی تا B2 کافی نیستند. در هر چرخه از منبع بیرونی ۵ تا ۸ ترکیب متناسب با نیاز خودت استخراج کن، برای هرکدام معنای فارسی و یک نمونهٔ شخصی بساز. با سه گوینده یا موضوع تازه تمرین کن و تا وقتی در گفت‌وگو به متن وابسته‌ای، تکرار کن. روی یک زبان اصلی تمرکز کن. در زمان محدود، تعداد واحدهای تازه را کاهش بده و بازخورد و مکالمه را نگه دار.
+
+زمان پاسخ، خطاهای اصلی و مهارت ضعیف را هفته‌به‌هفته مقایسه کن. اگر فقط املا مشکل دارد، یک دیکتهٔ کوتاه و بازنویسی دیرهنگام اضافه کن. اگر با خواندن می‌فهمی و با شنیدن نه، تقطیع صوت و شنیدن با دو گوینده را تکرار کن. اگر مفهوم را می‌فهمی اما نمی‌توانی بگویی، پاسخ را سه بار با زمان کمتر و بار چهارم با تغییر موضوع بازگو کن. برای کمبود بازخورد از مدرس یا شریک زبانی کمک بگیر. آزمون رسمی را با دستورالعمل و زمان‌بندی خود آن آزمون تمرین کن.
+
+## Evidence, privacy and upkeep
+
+[CEFR Companion Volume](https://rm.coe.int/common-european-frameworkof-reference-for-languages-learning-teaching/16809ea0d4) informs the targets, including mediation. [Kim and Webb](https://onlinelibrary.wiley.com/doi/abs/10.1111/lang.12479) and [Lyster and Saito](https://www.cambridge.org/core/journals/studies-in-second-language-acquisition/article/abs/oral-feedback-in-classroom-sla/4999EE1C8379B2BF026B148EAF373CA1) motivate distributed practice and corrective feedback. The intervals, word counts, rubric, pace and retest cutoffs are instructional choices. This material has no validated time-to-B2 conversion.
+
+Speech playback reads only the supplied course text through system voices, which vary by device and may require connectivity. The site does not record the microphone or grade accents. Use real speakers for independent listening. Practice exact dictation as one task. A correct alternate phrasing can differ from the model. Notes, attempts and assessment evidence use the existing browser store and progress backup. Export privately before switching devices. Enter no passport, permit code, employer correspondence or identifying details.
+
+Run `node scripts/europe-audit.mjs` for sources, review age and separate counts. Run `node scripts/europe-audit.mjs --book` for the offline companion included as EUROPE.md in the downloaded kit. Review migration figures, scope, exemptions and effective dates at the official links on each destination page before relying on them. The date warning is a reminder, never automatic legal validation. The wider technical inventory and its existing review cadence remain separate.
+## Two additional paths from the engineering skills review
+
+[Java and Spring](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/java) contains eight sessions on a reservation service. [Full-stack project](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/fullstack) contains 15 original sessions mapped to the public IBM program outline. [Examples and source exercises](../labs/europe/README.md) cover a Java concurrency model, a local HTML parser, a notebook, service boundaries and cloud decisions. Staff-level responsibility needs actual organizational evidence. Track what is observed separately from what is planned.
+
+### برنامهٔ پیشنهادی شش‌ماهه
+
+| هفته | تحویل مهندسی | زبان و فرصت شغلی |
+| --- | --- | --- |
+| ۱–۲ | آزمون پایه، Java و دادهٔ رابطه‌ای، ثبت نتیجهٔ اولین تلاش | یک زبان اصلی، تعیین سطح، غربال یک آگهی برای هر کشور |
+| ۳–۶ | قرارداد HTTP، تراکنش و مجوز دسترسی در یک پروژهٔ محلی | معرفی فنی کوتاه، تمرین درخواست شفاف‌سازی، کنترل زبان نقش و حمایت مجوز |
+| ۷–۱۰ | نمونهٔ وب با دادهٔ واقعی‌نما، آزمون دادهٔ ناقص و پیام تکراری | توضیح خطا با دو سطح رسمی و محاوره‌ای، اصلاح رزومه با نتیجهٔ قابل بازتولید |
+| ۱۱–۱۳ | کانتینر، بازگردانی، مستند تصمیم معماری و جلسهٔ ارزیابی مستقل | مصاحبهٔ آزمایشی، مقایسهٔ هزینه‌ها و پیگیری موارد نامعلوم |
+| ۱۴–۱۸ | آزمایش خرابی، ظرفیت، تصمیم سرویس ابری و تمرین برآورد هزینه | سنجش تازه در سطح فعلی، گزارش نقاط ضعف و یک مذاکرهٔ کتبی |
+| ۱۹–۲۲ | یک تغییر با بازبینی همکار، اصلاح مستند و اندازه‌گیری اثر | گفت‌وگو با دو گوینده و ارائهٔ یک پروژه برای مخاطب غیرفنی |
+| ۲۳–۲۶ | بازآزمون مستقل، تحویل به نفر دوم و دفاع از نتیجهٔ ۳۰روزه | دو مصاحبه با شرایط تغییرکرده و کنترل دوبارهٔ منابع رسمی قبل از تصمیم |
+
+اگر زودتر از انتظار به مصاحبه رسیدی، زمان تمرین تازه را به همان نیاز نقش اختصاص بده. اگر روند عادی بود، هر هفته یک محدودیت را عوض کن و روی یک پروژه بمان. اگر بعد از دو چرخه دعوتی نداشتی، اول وضعیت پذیرش متقاضی از خارج و کیفیت شواهد رزومه را بررسی کن. اگر مصاحبه می‌گیری اما عبور نمی‌کنی، مرحلهٔ شکست را جدا تمرین کن. این هفته‌ها یک پیشنهاد برای تقسیم کارند. پیشرفت زبانی، ارتقای شغلی و اجازهٔ کار هر کدام ارزیابی مستقل می‌خواهند.

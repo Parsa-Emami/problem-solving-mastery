@@ -1,10 +1,15 @@
 """Make a deterministic lab archive. Only explicitly named teaching files are included."""
+import subprocess
 import sys
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 root = Path(__file__).resolve().parent.parent
 paths = [
+    "labs/europe/Booking.java", "labs/europe/metrics.ipynb", "labs/europe/metrics.py",
+    "docs/europe.md", "labs/europe/README.md", "labs/europe/lab.py", "labs/europe/student.py",
+    "labs/europe/serve.py", "labs/europe/Dockerfile", "labs/europe/.dockerignore",
+    "labs/europe/compose.yaml", "labs/europe/windows.py", "tests/test_europe.py",
     "labs/reviews/practice.mjs", "labs/reviews/README.md", "labs/reviews/check.mjs", "labs/reviews/reference.mjs",
     "labs/reviews/student.mjs", "site/data/reviews/projects.mjs", "docs/professional-reviews.md",
     "labs/transfer/finals.mjs", "labs/transfer/practice.mjs", "site/data/drills/oracles.mjs", "site/data/drills/generate.mjs",
@@ -36,7 +41,9 @@ paths = [
     "tests/test_principal_labs.py", "docs/devops-60.md", "docs/devops-networking.md",
     "docs/specializations-90.md", "docs/interview-mastery-90.md",
 ]
+europe = subprocess.check_output(["node", "scripts/europe-audit.mjs", "--book"], cwd=root)
 with ZipFile(sys.stdout.buffer, "w") as kit:
+    kit.writestr(ZipInfo("EUROPE.md"), europe, compress_type=ZIP_DEFLATED)
     for name in paths:
         kit.writestr(ZipInfo(name), (root / name).read_bytes(), compress_type=ZIP_DEFLATED)
     kit.writestr(ZipInfo("LESSONS.md"), sys.stdin.buffer.read(), compress_type=ZIP_DEFLATED)

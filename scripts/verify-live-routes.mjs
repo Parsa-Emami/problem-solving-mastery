@@ -36,6 +36,13 @@ try {
   await page.getByRole('dialog',{name:'Reverse words'}).waitFor();
   await page.keyboard.press('Escape');
   for (const [hash,title] of [
+    ['#academy/europe','زبان و مهاجرت کاری'],
+    ['#academy/europe/nl/1','اولین برخورد'],
+    ['#academy/europe/sv/test5','B2'],
+    ['#academy/europe/jobs/be','بلژیک'],
+    ['#academy/europe/docker','Dockerize'],
+    ['#academy/europe/java','Java & Spring'],
+    ['#academy/europe/fullstack','Full-stack project'],
     ['#academy/review','Professional reviews'],
     ['#academy/review/craft','Measure a change without rewarding busywork'],
     ['#academy/project/evaluation','Price an AI-assisted engineering pilot'],

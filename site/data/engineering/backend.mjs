@@ -151,7 +151,7 @@ export const modules = [
    [
      ['Review weekly targeting','Revisit the weekly screening log. Separate backend and full-stack opportunities, then count the reasons for deferral.','Two counts and one change to the next search. A week with zero suitable roles is valid.'],
      ['Map fit by requirement','Choose a current role and map each essential requirement to evidence, a gap or an unanswered question.','A five-row role matrix and one decisive gap.'],
-     ['Check location constraints','Read the current official destination rules and the role description. For the Netherlands record the exact route and employer-specific evidence.','A dated source and an explicit unknown if position support is unclear.'],
+     ['Check location constraints','Read the current official destination rules and the role description. Compare Sweden, the Netherlands, Belgium and Norway. Record the exact route, region, employer-specific permit support and temporary housing separately.','A dated source and an explicit unknown if position support is unclear.'],
      ['Tailor an application','Draft an opening tied to the role and choose one verified project. Check the other CV for conflicting claims.','A concise private draft and a reason for selecting that CV. Nothing is sent by this tool.'],
      ['Interpret outcomes','Classify responses by stated reason. Keep permission, geography, seniority and technical feedback separate.','A factual outcome table. Record silence as unknown.'],
      ['Rebalance the next week','Review repeated essential requirements among suitable roles. Pick one skill gap and one low-value distraction to defer.','A next-week plan based on observed demand and time available.'],
