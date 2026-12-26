@@ -29,6 +29,12 @@ jobs:
           node-version: '24'
       - run: npm ci --ignore-scripts
       - run: npm test
+      - name: Rebuild isolated studio interpreters and test synthetic submissions
+        working-directory: server
+        run: |
+          npm ci --ignore-scripts
+          npm run runtimes
+          npm run check
       - run: npx playwright install --with-deps chromium
       - run: npm run test:browser
       - run: python3 -m unittest discover -s tests -p 'test_*.py'

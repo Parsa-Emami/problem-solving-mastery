@@ -7,6 +7,10 @@ A training lab for independent problem solving, engineering judgment and technic
 
 ## Practice and prove a result
 
+[**Open the private coding studio**](https://mastery-lab-parsaaemm.solar-ant-6095.chatgpt.site/) · [راهنمای ۱۷ مسیر و ۸۵ درس](docs/studio-courses-fa.md) · [How grading works](server/README.md)
+
+Choose **Open coding studio** in any of the twelve course tabs or open a project from its brief. Write JavaScript or MicroPython, try a sample or a custom JSON input, then submit to the owner-only grader. No install is needed. The online exam uses a separate set of twenty unseen tests per project. Verified scores follow the signed-in account. Drafts and lesson checkmarks stay on the current device and origin. The public editor also works without grading access.
+
 [Independent coding exams for all 40 finals](labs/practice40/README.md) · [Open the workshop](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/field) and choose **Start blind coding practice**. Download the separate answer-free kit. Each project has a Python and JavaScript starter. You can run your own cases immediately. Scoring requires the matching private bank from the organizer. Keep the review bank on a separate examiner machine. Each 20-question form has a 95/100 technical target with additional stability and integrity requirements. It does not measure a population percentile.
 
 [Independent cases for all 40 areas](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/field) · [Q1 2027 evidence portfolio](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/profile13) · [Native ledger verification](labs/engine-matrix/README.md)

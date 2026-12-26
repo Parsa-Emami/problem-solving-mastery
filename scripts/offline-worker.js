@@ -31,11 +31,12 @@ self.addEventListener('fetch',event => {
   address.search = '';
   address.hash = '';
   const navigation = request.mode === 'navigate' && [scope,shell].includes(address.href);
-  const immutable = assets.has(request.url);
+  const studio = address.href === url(directory+'/studio.html');
+  const immutable = assets.has(studio ? address.href : request.url);
   if (!navigation && !immutable && request.url !== feed) return;
   event.respondWith((async () => {
     const cache = await caches.open(cacheName);
-    const key = navigation ? shell : request.url;
+    const key = navigation ? shell : studio ? address.href : request.url;
     if (immutable) return await cache.match(key) || fetch(request);
     try {
       const response = await fetch(request);
