@@ -6,6 +6,9 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 root = Path(__file__).resolve().parent.parent
 paths = [
+    "labs/europe/laravel/README.md", "labs/europe/laravel/.dockerignore", "labs/europe/laravel/run.sh",
+    "labs/europe/laravel/Dockerfile", "labs/europe/laravel/compose.yml", "labs/europe/laravel/nginx.conf",
+    "labs/europe/laravel/queue.php", "labs/europe/laravel/web.php", "labs/europe/laravel/RecordReceipt.php",
     "labs/europe/commerce.sql", "labs/europe/commerce.php",
     "labs/europe/Booking.java", "labs/europe/metrics.ipynb", "labs/europe/metrics.py",
     "docs/europe.md", "labs/europe/README.md", "labs/europe/lab.py", "labs/europe/student.py",

@@ -75,6 +75,8 @@ test('role screens, language models, technical routes and level exams fit 320px'
   await visit(page,'/java','Java & Spring');
   await visit(page,'/fullstack','Full-stack project');
   await visit(page,'/docker','Dockerize');
+  await expect(page.locator(area+' textarea')).toHaveCount(11);
+  await expect(page.getByRole('link',{name:'Laravel Compose · three-day lab'})).toHaveAttribute('href',/labs\/europe\/laravel$/);
   await visit(page,'/database','Database');
   await audit(page);
   expect(errors).toEqual([]);
@@ -154,4 +156,26 @@ test('spelling, extended tracks and their journals work on mobile',async({page})
   await visit(page,'/career48','European engineering profile');
   await expect(page.locator(area+' textarea')).toHaveCount(8);
   await audit(page);
+});
+
+test('A0 first exchange checks ten responses and carries a correction into vocabulary review',async({page})=>{
+  await page.setViewportSize({width:320,height:740});
+  await visit(page,'/nl/1','اولین برخورد');
+  const toggle=page.locator(area+' summary').filter({hasText:'A0-01'});
+  await toggle.click();
+  const quiz=page.locator(area+' details').filter({has:page.getByRole('button',{name:'بررسی ده پاسخ'})});
+  const answers=quiz.locator('input');
+  await expect(answers).toHaveCount(10);
+  await button(page,'بررسی ده پاسخ');
+  await expect(quiz.getByRole('status').filter({hasText:'همهٔ سؤال‌ها'})).toBeVisible();
+  const entries=['incorrect','Tot ziens','Bedankt','ik','de taal','herhalen','langzamer','een','drie','vijf'];
+  for(const [i,text] of entries.entries())await answers.nth(i).fill(text);
+  await button(page,'بررسی ده پاسخ');
+  await expect(quiz.getByRole('status').filter({hasText:'9/10'})).toContainText('Hallo');
+  await answers.first().fill('Hallo');
+  await button(page,'بررسی ده پاسخ');
+  await expect(quiz.getByRole('status').filter({hasText:'10/10'})).toBeVisible();
+  await audit(page);
+  await visit(page,'/nl/words','واژگان');
+  await expect(page.getByLabel(/صبح بخیر/)).toBeVisible();
 });

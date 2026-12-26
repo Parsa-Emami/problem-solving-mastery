@@ -1,4 +1,4 @@
-import {starters} from "../site/data/europe/letters.mjs";
+import {starters,firstDay,greetings} from "../site/data/europe/letters.mjs";
 import {seminars} from "../site/data/europe/seminars.mjs";
 import test from 'node:test';
 import {prompts,models,wordCount,edits} from '../site/data/europe/writing.mjs';
@@ -46,7 +46,8 @@ test('screening and bridge courses expose the intended public routes and keys',(
     for(const [,href] of c.links)assert.equal(new URL(href).protocol,'https:');
     assert.ok(c.languages.every(l=>languages[l]));
   }
-  assert.equal(Object.values(bridges).flatMap(c=>c.units).length,55);
+  assert.equal(Object.values(bridges).flatMap(c=>c.units).length,58);
+  assert.equal(bridges.docker.units.length,11);
   for(const [key,c] of Object.entries(bridges))for(const [index,unit] of c.units.entries()){
     assert.ok(unit.length===4&&unit.every(Boolean));
     const id=key+'/'+(index+1);
@@ -137,6 +138,11 @@ test('alphabet primers and project series use distinct validated journal IDs',()
     assert.equal(start.audio.split(', ').length,['sv','nb'].includes(id)?29:26);
   }
   assert.equal(Object.keys(starters).length,5);
+  assert.equal(new Set(firstDay.indexes).size,10);
+  for(const lang of Object.keys(languages)){
+    assert.equal(greetings[lang].length,5);
+    assert.ok(firstDay.indexes.every(n=>n<=20&&words[lang][n-1]?.word));
+  }
   for(const [id,count] of Object.entries({db16:16,design24:24,career48:8})){
     const series=seminars[id];
     assert.equal(series.units.length,count);

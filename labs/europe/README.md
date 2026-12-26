@@ -87,3 +87,7 @@ A posting is one signed amount expressed in the minor units of a single currency
 5. Ask someone to introduce a second fee, an empty operation or the same line key twice. Compare the statement results, the invariant and the error behavior.
 
 These tests demonstrate one fixture on three engines. MariaDB, SQL Server, Oracle and Db2 are separate comparison assignments. Record the actual version, configuration and execution evidence before claiming results on them. The simplified integer exercise omits conversion, tax rules, durable settlement, policy approval and the operational controls required by a financial system.
+
+## 8. Laravel and Docker Compose
+
+Use the [three-day Laravel workshop](laravel/README.md) to trace Nginx, PHP-FPM, MySQL, Redis and a separate queue worker. The delivery workflow runs the same four checks under Docker.

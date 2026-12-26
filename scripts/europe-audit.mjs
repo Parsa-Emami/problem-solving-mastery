@@ -2,7 +2,7 @@ import {languages,method,flemish} from '../site/data/europe/languages.mjs';
 import {levels} from '../site/data/europe/units.mjs';
 import {words} from '../site/data/europe/words.mjs';
 import {prompts,models} from '../site/data/europe/writing.mjs';
-import {starters,dictation} from '../site/data/europe/letters.mjs';
+import {starters,dictation,firstDay,greetings} from '../site/data/europe/letters.mjs';
 import {seminars} from '../site/data/europe/seminars.mjs';
 import {question,solutions,synthesis,probes,reading} from '../site/data/europe/probes.mjs';
 import {destinations,journey,checked} from '../site/data/europe/destinations.mjs';
@@ -19,6 +19,9 @@ for(const [key,c] of courses){
   out.push('## '+c.name+' · '+c.native,c.region,'### '+a.name,dictation,a.alphabet,a.extra,a.ask,a.meaning,
     a.spelling,a.names,a.hint,c.sound,links([[a.name,a.source],c.input,c.more,c.model]),'### واژگان و عبارت‌ها',
     words[key].map(item=>'- '+item.hint+' — '+item.word).join('\n'));
+  const initial=firstDay.indexes.map(n=>words[key][n-1]);
+  out.push('### '+firstDay.intro,firstDay.how,...greetings[key],firstDay.quiz,
+    initial.map((item,i)=>(i+1)+'. '+item.hint).join('\n'),'کلید پاسخ',initial.map(i=>i.word).join(' · '));
   for(const [i,l] of levels.entries()){
     out.push('### '+l.name,l.goal,c.path[i],l.output);
     for(const item of c.lessons.filter(row=>row.level===l))out.push('#### '+item.n+' · '+item.title,

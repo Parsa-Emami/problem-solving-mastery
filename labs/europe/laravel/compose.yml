@@ -1,0 +1,69 @@
+x-php: &php
+  image: ${COMPOSE_PROJECT_NAME:?Use the lab runner}-app:local
+  pull_policy: never
+  environment:
+    APP_KEY: ${LAB_KEY:?}
+    APP_ENV: local
+    APP_DEBUG: "false"
+    LOG_CHANNEL: stderr
+    SESSION_DRIVER: array
+    CACHE_STORE: array
+    DB_CONNECTION: mysql
+    DB_HOST: mysql
+    DB_DATABASE: course
+    DB_USERNAME: learner
+    DB_PASSWORD: ${LAB_SECRET:?}
+    REDIS_HOST: redis
+    REDIS_CLIENT: predis
+    REDIS_PASSWORD: ${LAB_SECRET:?}
+    QUEUE_CONNECTION: redis
+  depends_on:
+    mysql: {condition: service_healthy}
+    redis: {condition: service_healthy}
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+      MYSQL_DATABASE: course
+      MYSQL_USER: learner
+      MYSQL_PASSWORD: ${LAB_SECRET:?}
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -ulearner -h127.0.0.1 course -e 'SELECT 1'"]
+      interval: 3s
+      timeout: 4s
+      retries: 45
+  redis:
+    image: redis:7-alpine
+    environment:
+      REDISCLI_AUTH: ${LAB_SECRET:?}
+    command: ["redis-server", "--requirepass", "${LAB_SECRET:?}"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  app:
+    <<: *php
+    build:
+      context: ${LAB_BUILD:?}
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@fsockopen('127.0.0.1',9000)?0:1);"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  web:
+    image: nginx:stable-alpine
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      app: {condition: service_healthy}
+  worker:
+    <<: *php
+    profiles: [consume]
+    command: ["php", "artisan", "queue:work", "redis", "--once", "--tries=1", "--timeout=20"]
+networks:
+  default:
+    internal: true

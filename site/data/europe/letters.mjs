@@ -24,3 +24,18 @@ export const starters=Object.fromEntries(Object.entries(samples).map(([id,[name,
   }];
 }));
 export const dictation='ابتدا حروف بزرگ و کوچک را جفت کن. برای هر گروه پنج‌حرفی، صدا را بشنو، تکرار کن، متن را بپوشان و دوباره بنویس. صدای مصنوعی گاهی حرف تنها را مثل کلمه می‌خواند. تلفظ را با منبع آموزشی یا گوینده کنترل کن. سه نام را از هجی بنویس، با کلید مقایسه کن و فردا سه نام تازه را از یک نفر بپرس. اگر اشتباه شد فقط همان بخش را دوباره هجی کن.';
+
+// The last reply makes this a two-person exchange. Switch roles on the next pass.
+export const greetings={
+  nl:['Goedemorgen!','Ik heet Noor.','Hoe heet jij?','Ik heet Sam.','Leuk je te ontmoeten!'],
+  sv:['God morgon!','Jag heter Liv.','Vad heter du?','Jag heter Sam.','Trevligt att träffas!'],
+  fr:['Bonjour !','Je m’appelle Inès.','Et vous, comment vous appelez-vous ?','Je m’appelle Sam.','Enchantée de vous rencontrer !'],
+  de:['Guten Morgen!','Ich heiße Lea.','Wie heißen Sie?','Ich heiße Sam.','Schön, Sie kennenzulernen!'],
+  nb:['God morgen!','Jeg heter Liv.','Hva heter du?','Jeg heter Sam.','Hyggelig å møte deg!'],
+};
+export const firstDay={
+  intro:'A0-01 · بیست واژه و عبارت، پنج جمله و ده سؤال',
+  how:'صبح بخیر، اسم من … است، نام شما چیست، من سام هستم، از آشنایی خوش‌وقتم. یک بار گوش کن. پنج جمله را یکی‌یکی تکرار کن. نفر اول سه جملهٔ نخست و جملهٔ آخر را می‌گوید. نقش‌ها و اسم‌ها را عوض کن. واژه‌ها را در چهار گروه پنج‌تایی بخوان و سپس فهرست را ببند.',
+  quiz:'هر ده پاسخ را از حافظه بنویس. املای عبارت‌های همین درس سنجیده می‌شود. معادل دیگری هم ممکن است درست باشد. فردا ابتدا کارت‌های خطادار و بعد درخواست تکرار در واحد ۲ را تمرین کن.',
+  indexes:[1,3,4,7,11,12,14,16,18,20],
+};
