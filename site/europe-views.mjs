@@ -1,5 +1,5 @@
 import {words} from './data/europe/words.mjs';
-import {starters,dictation} from './data/europe/letters.mjs';
+import {starters,dictation,firstDay,greetings} from './data/europe/letters.mjs';
 import {el,link,button,field,check,choice} from './dom.mjs';
 import {panelCard as card,pageHeading} from './curriculum-ui.mjs';
 import {actions,external,fold,status,download} from './session-view.mjs';
@@ -141,6 +141,24 @@ function overview(root,lang,c,rows,today){
     ].join('\n\n')).join('\n\n'))),link('پشتیبان همهٔ مسیرها','#academy/progress','reference-link')));
 }
 
+function opening(store,lang,c){
+  const form=box('eng-form'),msg=status(),list=words[lang].slice(0,20),lines=greetings[lang];
+  const quiz=firstDay.indexes.map(n=>{
+    const item=list[n-1],input=field(form,item.hint,'input',{dir:'ltr',lang:c.locale,maxLength:160,autocomplete:'off',spellcheck:false});
+    return {item,input,id:lang+'/w'+n};
+  });
+  form.append(button('بررسی ده پاسخ',async()=>{
+    if(quiz.some(q=>!q.input.value.trim())){msg.textContent='همهٔ سؤال‌ها را پاسخ بده.';return;}
+    const saved=await store.commit(s=>{
+      for(const q of quiz)s.europe[q.id]=attempt(s.europe[q.id],q.input.value,q.item.word,localDate(),Date.now());
+    },'draft');
+    const missed=quiz.filter(q=>!store.value.europe[q.id].last.hit);
+    msg.textContent=(10-missed.length)+'/10 · '+alert(saved)+' '+missed.map(q=>q.item.hint+' ← '+q.item.word).join('، ');
+  }),msg);
+  return fold(firstDay.intro,p(firstDay.how),foreign(lines.join('\n'),c.locale),listen(lines.join(' '),c.locale),
+    fold('۲۰ واژه و عبارت',...list.map(i=>p(i.hint+' · '+i.word))),p(firstDay.quiz),form);
+}
+
 function lesson(root,store,lang,c,i){
   const id=lang+'/'+i.n;
   const review=store.value.europe[id];
@@ -166,6 +184,7 @@ function lesson(root,store,lang,c,i){
   root.append(head(i.title,c.name+' · '+i.level.name+' · واحد '+i.n+' از ۲۴',go('برنامهٔ '+c.name,lang),go('همهٔ زبان‌ها')),
     card('۱ · گوش کن',...(first?[primer(lang,c)]:[]),p(i.listen),go('تمرین واژگان',lang+'/words'),p('بار اول بدون متن، بار دوم با مکث. برای بار اول می‌توانی ابتدا معنی را بخوانی. متن صوتی مصنوعی است. برای سنجش شنیدن از گویندهٔ واقعی هم استفاده کن.'),
       listen(i.source,c.locale),text,sourceLinks([c.input,c.more,c.model])),
+    ...(first?[opening(store,lang,c)]:[]),
     card('۲ · از حافظه بساز',p('متن را ببند. این تمرین عین عبارت را می‌سنجد. پاسخ‌های آزاد و تلفظ به بازخورد انسانی نیاز دارند.'),
       foreign(i.gap,c.locale),form),
     card('۳ · خودت بگو و بنویس',p(i.task),p('تغییر شرایط · '+i.change),p('هدف مرحله · '+i.level.output),

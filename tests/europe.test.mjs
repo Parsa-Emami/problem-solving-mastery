@@ -1,4 +1,4 @@
-import {starters} from "../site/data/europe/letters.mjs";
+import {starters,firstDay,greetings} from "../site/data/europe/letters.mjs";
 import {seminars} from "../site/data/europe/seminars.mjs";
 import test from 'node:test';
 import {prompts,models,wordCount,edits} from '../site/data/europe/writing.mjs';
@@ -138,6 +138,11 @@ test('alphabet primers and project series use distinct validated journal IDs',()
     assert.equal(start.audio.split(', ').length,['sv','nb'].includes(id)?29:26);
   }
   assert.equal(Object.keys(starters).length,5);
+  assert.equal(new Set(firstDay.indexes).size,10);
+  for(const lang of Object.keys(languages)){
+    assert.equal(greetings[lang].length,5);
+    assert.ok(firstDay.indexes.every(n=>n<=20&&words[lang][n-1]?.word));
+  }
   for(const [id,count] of Object.entries({db16:16,design24:24,career48:8})){
     const series=seminars[id];
     assert.equal(series.units.length,count);

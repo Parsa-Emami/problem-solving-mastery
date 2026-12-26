@@ -68,6 +68,7 @@ with zipfile.ZipFile(sys.argv[1]) as archive:
         archive.extract(path, sys.argv[2])
     workbook = archive.read('EUROPE.md').decode()
     assert workbook.count("#### کارگاه نوشتن") == 25 and "Geachte leden" in workbook
+    assert workbook.count("### A0-01") == 5
     assert all(key in workbook for key in ["الفبای هلندی","Software architecture · 24 weeks","Relational databases · 16 weeks","European engineering profile · first 48 hours"])
     assert archive.read("labs/europe/commerce.sql") and archive.read("labs/europe/commerce.php")
     for name in ['.dockerignore','Dockerfile','README.md','compose.yml','nginx.conf','queue.php','web.php','RecordReceipt.php','run.sh']:
