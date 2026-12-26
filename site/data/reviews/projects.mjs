@@ -4,13 +4,14 @@ export const projects={
     title:'Choose a migration portfolio',
     keys:['mastery-24','craft','architecture','principal-90','interview-90'],
     problem:'Three teams want a shared platform. One team needs a fallback that does not depend on the new service. Spend the smallest reversible amount that can establish or refute the business case.',
-    delivery:'Deliver a subset solver, a one-page investment decision, a boundary diagram and a recorded English defense. Move one staffing assumption and rerun. Identify the manager who can stop the pilot and a signal of adoption from someone other than its author.',
+    delivery:'Deliver a subset solver, a one-page investment decision, a boundary diagram and a recorded English defense. Compare cases 2 and 5. In case 5, reserve one day for rollback before solving. Record the runner outputs, the cost in modeled value and who can release the reserve. Compare against the independent adapter. Have a reviewer choose a different reserve and reproduce the decision. Record any actual adoption separately.',
     contract:'Input [budget,jobs]. Each row [days,value,requires] is a one-time job. IDs start at 1 in row order. Requirement 0 means no dependency, otherwise select the named earlier job too. Maximize total value within budget, then minimize effort, then choose the lexicographically smallest sorted ID list. Return [value,effort,IDs]. At most 12 jobs.',
     tests:[
       [[6,[[4,7,0],[3,5,0],[3,5,0]]],[10,6,[2,3]],'Taking the highest density first loses the compatible pair.'],
       [[7,[[3,1,0],[4,10,1],[4,9,0]]],[11,7,[1,2]],'The low-value prerequisite unlocks a more valuable pair.'],
       [[5,[[5,9,0],[4,9,0],[4,9,0]]],[9,4,[2]],'Less effort wins first, then the smaller ID.'],
       [[4,[[2,2,0],[2,4,1],[1,30,2],[4,7,0]]],[7,4,[4]],'The transitive chain costs five days. Job 3 cannot stand alone.'],
+      [[6,[[3,1,0],[4,10,1],[4,9,0]]],[9,4,[3]],'Reserving one rollback day leaves six spendable days. Jobs 1 and 2 need seven together, so the independent adapter wins at two fewer points of modeled value.'],
     ],
     extension:'Add a risk reserve and mutual exclusion. Prove a tiny oracle correct before measuring a faster solver. State how an unknown dependency changes the investment decision.'
   },

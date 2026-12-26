@@ -6,6 +6,7 @@ export const sources={
   ceh:['EC-Council · CEH AI module outline','https://www.eccouncil.org/train-certify/certified-ethical-hacker-ceh/'],
   handbook:['EC-Council · CEH candidate handbook, Appendix A','https://cert.eccouncil.org/images/doc/CEH-Handbook-v7.3.pdf'],
   catalog:['OffSec · Course inventory','https://help.offsec.com/hc/en-us/articles/4480828395156-What-s-included-in-your-library'],
+  oscpScoring:['OffSec · OSCP+ exam scoring transition','https://help.offsec.com/hc/en-us/articles/54589877508884-OSCP-Equated-Scaled-Scoring-FAQ'],
   levels:['OffSec · Course levels','https://help.offsec.com/hc/en-us/articles/15577952816148-Understanding-the-OffSec-Learning-Library-Content-Designation-System'],
   retired:['OffSec · EXP-312 and OSMR status','https://help.offsec.com/hc/en-us/articles/41591722499604-OSMR-Certification-Exam-Changes-FAQ'],
   csf:['NIST · Cybersecurity Framework','https://www.nist.gov/cyberframework'],

@@ -8,7 +8,7 @@ Across 12 navigation tabs there are 40 distinct study areas. The planner has 41 
 
 The Problem Solving workbook used to list a general study guide while omitting each day's own primary reading. Six destinations used on 91 of the 168 practice days were absent from the entire guide. The generator now attaches the primary reading to each applicable day. A regression test checks the reading inside that day's section. Resource links require connectivity. The audit checks their presence and the planner URL format. It does not establish that every external site or vacancy will stay available.
 
-The [professional review matrix](professional-reviews.md#eight-integrated-projects) maps every study area to its own review brief and one of eight shared projects. The 40 briefs, 32 public project cases and 30-day journal are separate from the scheduled unit and transfer counts. Run `node scripts/review-audit.mjs 2026-12-26` for the first weekly queue, or omit the date for the current queue. Each cycle checks all areas and rotates five of them into a deeper review.
+The [professional review matrix](professional-reviews.md#eight-integrated-projects) maps every study area to its own review brief and one of eight shared projects. The 40 briefs, 33 public project cases and 30-day journal are separate from the scheduled unit and transfer counts. Run `node scripts/review-audit.mjs 2026-12-26` for the first weekly queue, or omit the date for the current queue. Each cycle checks all areas and rotates five of them into a deeper review.
 
 ## What changed after checking all 40 areas
 

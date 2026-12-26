@@ -14,7 +14,7 @@ node labs/reviews/check.mjs platform --reference
 node labs/reviews/check.mjs all --reference
 ```
 
-1. Read the contract printed by `--show`. Predict all four outputs before viewing the examples. Each input is an array passed as one argument. Use safe integers, arrays and binary flags as specified.
+1. Read the contract printed by `--show`. Predict every output before viewing the examples. Each input is an array passed as one argument. Use safe integers, arrays and binary flags as specified.
 2. In [student.mjs](student.mjs) replace the selected `pending` value with your function. Return the specified array without mutating the input. Preserve order when requested. A failed starter is intentional.
 3. Re-run `--mine`. Two invocations per input check the output and compare the input against the original. Exit 0 means the public cases passed, 1 indicates a mismatch, 2 means invalid arguments. Repeated examples cannot rule out hard-coded answers. Have a peer independently supply an input and expected result.
 4. Save the original failures before you read [reference.mjs](reference.mjs). Mark the attempt assisted if you use it. The eight solutions expose different reasoning errors. They model the specified inputs only.

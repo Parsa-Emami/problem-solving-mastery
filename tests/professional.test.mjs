@@ -16,7 +16,7 @@ import {reference} from '../labs/reviews/reference.mjs';
 
 test('40 distinct review assignments, worked examples and follow-ups map to eight rotating projects',()=>{
   const report=reviewAudit('2026-12-26');
-  assert.deepEqual(report.totals,{areas:40,projects:8,cases:32,readings:32,books:8});
+  assert.deepEqual(report.totals,{areas:40,projects:8,cases:33,readings:34,books:8});
   assert.equal(report.deeperReview,'strategy');
   assert.deepEqual(Array.from({length:8},(_,n)=>reviewAudit(addDays('2026-12-26',n*7)).priorityAreas).flat().sort(),Object.keys(briefs).sort());
   const guide=readFileSync('docs/professional-reviews.md','utf8');
@@ -43,8 +43,8 @@ test('40 distinct review assignments, worked examples and follow-ups map to eigh
 test('each project checks distinct inputs and explanations, rejects mutated inputs and detects a nonrepeatable answer',async()=>{
   for(const [id,p] of Object.entries(projects)){
     assert.equal(p.keys.length,5);
-    assert.equal(new Set(p.tests.map(t=>JSON.stringify(t[0]))).size,4);
-    assert.equal(new Set(p.tests.map(t=>t[2])).size,4);
+    assert.equal(new Set(p.tests.map(t=>JSON.stringify(t[0]))).size,id==='strategy'?5:4);
+    assert.equal(new Set(p.tests.map(t=>t[2])).size,p.tests.length);
     for(const [input,expected] of p.tests){
       assert.equal(normalizeAnswer(JSON.stringify(expected)),JSON.stringify(expected));
       await compare(reference[id],input,expected);
