@@ -85,6 +85,11 @@ try {
   ]) {
     await page.goto(new URL(hash,base).href);
     await page.getByRole('heading',{level:1,name:new RegExp(title)}).waitFor();
+    if (hash === '#academy/europe/field/craft') {
+      await page.getByRole('button',{name:'Run reference checks',exact:true}).click();
+      await page.getByText(/^Reference passed ·/).waitFor();
+      console.log('Verified live fieldwork reference and defect comparison');
+    }
     if (hash === '#academy/europe/nl/1') await page.getByText(/^A0-01 ·/).waitFor();
     if (hash === '#academy/europe/docker') await page.getByRole('link',{name:'Laravel Compose · three-day lab'}).waitFor();
     if (hash === '#security/course/appsec/1') await page.getByRole('button',{name:'Run 5 checks'}).waitFor();

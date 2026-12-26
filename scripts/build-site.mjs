@@ -55,7 +55,12 @@ console.log('Project series '+seminarBytes+' / 11000 bytes');
 const writingBytes=compressed(javascript.filter(([name])=>name===writingPath));
 if (!writingBytes || writingBytes>10000) throw Error('Check the on-demand writing workshop bundle.');
 console.log('Writing workshops '+writingBytes+' / 10000 bytes');
-const limits = {'europe-views.mjs':12000,'workshops/desk.mjs':6200,
+const limits = {
+  'workshops/practical.mjs':3200,'workshops/editor.mjs':3400,
+  'data/workshop/engine/registry.mjs':2000,'data/workshop/engine/original.mjs':4800,
+  'data/workshop/engine/foundations.mjs':10500,'data/workshop/engine/systems.mjs':11000,
+  'data/workshop/engine/controls.mjs':11500,'data/workshop/engine/stretch.mjs':6400,
+  'europe-views.mjs':12000,'workshops/desk.mjs':6200,
   'data/workshop/profile.mjs':5000,'data/workshop/fieldwork.mjs':22500,'data/europe/practice.mjs':27000,'data/europe/launch.mjs':9200};
 const optional=javascript.filter(([name])=>workshop(name));
 if (optional.length!==Object.keys(limits).length) throw Error('Unexpected workshop inventory');

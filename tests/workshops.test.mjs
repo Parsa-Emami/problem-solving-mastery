@@ -24,7 +24,7 @@ test('independent problems match every audited course, reference and alternate c
     assert.equal(resolveCurriculumRoute('academy/europe/field/'+x.id).view,'practice');
   }
   const pass=execFileSync(process.execPath,['labs/fieldwork/check.mjs'],{encoding:'utf8'});
-  assert.equal(pass.match(/^PASS /gm).length,6);
+  assert.equal(pass.match(/^PASS /gm).length,40);
 });
 
 test('60 starters and 120 dialogues survive as original standalone material in the offline book',()=>{

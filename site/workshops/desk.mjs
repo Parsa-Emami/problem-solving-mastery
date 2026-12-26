@@ -18,9 +18,8 @@ const head=(...args)=>pageHeading('specialization-practice-title',...args);
 const sample=(text,lang)=>Object.assign(el('p',text,'eu-sample'),{dir:'ltr',lang});
 const blank=()=>el('div','','eng-form');
 const stored=ok=>ok?'ذخیره شد.':'فقط در همین برگه ماند. نسخهٔ پشتیبان بگیر.';
-const examples=new Set(['craft','ops','node','mastery-24','interview-90','reverse-90']);
 
-function fieldworkDesk(root,store,key,{fieldwork}){
+function fieldworkDesk(root,store,key,{fieldwork,fieldReport,executablePanel}){
   root.dir='ltr';
   root.lang='en';
   const back=go('All independent cases','field');
@@ -35,7 +34,7 @@ function fieldworkDesk(root,store,key,{fieldwork}){
       const shown=fieldwork.filter(x=>[x.id,focusAreas[x.id],x.title,x.brief].join(' ').toLowerCase().includes(q));
       msg.textContent=shown.length+' cases shown';
       list.replaceChildren(...shown.map(x=>card(focusAreas[x.id],p(x.title),
-        el('small',(rows['field/'+x.id]?.note?.done?'Recorded':'Open')+' · '+(examples.has(x.id)?'Executable example':'Review guide')),
+        el('small',(rows['field/'+x.id]?.note?.done?'Recorded':'Open')+' · Executable checks'),
         go('Open · '+x.title,'field/'+x.id))));
     }
     search.addEventListener('input',render);
@@ -43,15 +42,16 @@ function fieldworkDesk(root,store,key,{fieldwork}){
     render();
     root.append(head('Independent cases',total+' of 40 with self-reported evidence. Keep the changed case independent.',
       jump('Course catalog','#academy/studies'),external('راهنمای فارسی تصمیم‌های مهندسی',repo+'blob/main/docs/decision-studio-fa.md')),
-      card('Choose one problem',p('Start with a prediction. Run a small experiment and change one constraint. Save the observed difference. Ask a peer to reproduce it next week. Only synthetic data belongs here.'),filter),list);
+      card('Choose one problem',p('Start with a prediction. Run a small experiment and change one constraint. Save the observed difference. Ask a peer to reproduce it next week. Only synthetic data belongs here.'),filter),fieldReport(),list);
     return;
   }
   root.append(head(c.title,focusAreas[c.id],back,jump('Study the topic',studyHref(c.id))),
     card('1 · Make a prediction',p(c.brief),p(c.task),external('Primary reference',c.source)),
     card('2 · Change the conditions',p(c.change),p('Keep your original result. Identify one observation that would disprove your approach.'),
       journal(store,'field/'+c.id,'Prediction, command or method, observed output and failure boundary',true)),
-    card('3 · Compare and defend',fold('Review after attempting the change',p(c.review),
-      ...(examples.has(c.id)?[p('From the lab kit root with Node 24, run the reference checks. Read the assertions and add a counterexample to your own implementation.'),code('node labs/fieldwork/check.mjs '+c.id)]:[])),
+    executablePanel(c.id),
+    card('4 · Compare and defend',fold('Review after attempting the change',p(c.review),
+      p('Run the reference and deliberately faulty versions from the extracted kit. Save a smaller counterexample.'),code('node labs/fieldwork/check.mjs '+c.id)),
       p('A recorded note is a self-assessment. Take the independent transfer test and document feedback separately.'),
       actions(jump('Transfer test',transferHref(c.id)),jump('Professional review',reviewHref(c.id)),go('Choose another case','field'))));
 }

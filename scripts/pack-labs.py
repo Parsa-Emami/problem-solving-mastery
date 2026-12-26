@@ -6,6 +6,13 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 root = Path(__file__).resolve().parent.parent
 paths = [
+    "site/fieldwork-editor.html", "site/workshops/editor.mjs",
+    "site/data/workshop/engine/registry.mjs", "site/data/workshop/engine/original.mjs",
+    "site/data/workshop/engine/foundations.mjs", "site/data/workshop/engine/systems.mjs",
+    "site/data/workshop/engine/controls.mjs", "site/data/workshop/engine/stretch.mjs",
+    "labs/fieldwork/regressions.mjs", "labs/fieldwork/student.mjs", "labs/fieldwork/README.md",
+    "labs/fieldwork/preview.rs", "tests/test_fieldwork_native.py",
+    "tests/fieldwork-wire.test.mjs", "tests/fieldwork-controls.test.mjs", "tests/fieldwork-foundations.test.mjs", "tests/fieldwork-systems.test.mjs",
     "site/data/workshop/fieldwork.mjs", "labs/fieldwork/check.mjs",
     "docs/audit-principal-90.md", "docs/principal-90-verification.md",
     "docs/learning-evidence.md", "site/data/principal/catalog.mjs",
