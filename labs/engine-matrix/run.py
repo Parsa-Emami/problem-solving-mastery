@@ -12,7 +12,7 @@ FIXTURE = Path(__file__).resolve().parents[1] / "europe" / "commerce.sql"
 IMAGES = {
     "mariadb": "mariadb:11.8",
     "sqlserver": "mcr.microsoft.com/mssql/server:2022-latest",
-    "oracle": "container-registry.oracle.com/database/free:latest",
+    "oracle": "container-registry.oracle.com/database/free:latest-lite",
     "db2": "icr.io/db2_community/db2:latest",
 }
 VERSIONS = {
@@ -172,28 +172,42 @@ def run(engine):
     docker("pull", image, timeout=750)
     digest = docker("image", "inspect", "--format", "{{index .RepoDigests 0}}", image)
     print(f"Running {digest}", flush=True)
-    docker("create", "--name", name, "--hostname", "ledger", "--network=none",
-           "--add-host=ledger:127.0.0.1", "--shm-size=1g", *options, *variables(init), digest, env=init)
+    # The Oracle listener needs a non-loopback address, but no external network.
+    isolated = engine == "oracle"
+    if isolated:
+        docker("network", "create", "--internal", name)
     try:
-        docker("start", name)
-        deadline = time.monotonic() + 650
-        while True:
-            if docker("inspect", "--format", "{{.State.Running}}", name) != "true":
-                raise RuntimeError("Database container stopped before readiness")
-            try:
-                verify(engine, execute(True), probe=True)
-                break
-            except (RuntimeError, ValueError, subprocess.TimeoutExpired) as exc:
-                if time.monotonic() >= deadline:
-                    raise RuntimeError(f"Readiness timeout: {exc}") from exc
-                time.sleep(6)
-        output = execute(False)
-        version = verify(engine, output)
-        for line in output.splitlines():
-            if line.lstrip().startswith("LAB_"):
-                print(" ".join(line.split()))
+        network = ["--network", name] if isolated else ["--network=none", "--add-host=ledger:127.0.0.1"]
+        docker("create", "--name", name, "--hostname", "ledger", *network,
+               "--shm-size=1g", *options, *variables(init), digest, env=init)
+        try:
+            docker("start", name)
+            deadline = time.monotonic() + 650
+            while True:
+                if docker("inspect", "--format", "{{.State.Running}}", name) != "true":
+                    state = docker("inspect", "--format", "{{.State.ExitCode}} oom={{.State.OOMKilled}}", name)
+                    tail = docker("logs", "--tail", "60", name)
+                    errors = [line for line in tail.splitlines() if re.search(
+                        r"ORA-|TNS-|LRM-|SP2-|failed|not found|error|denied|no space", line, re.I)
+                        and not re.search(r"password|pwd|identified by", line, re.I)]
+                    raise RuntimeError(f"Database stopped before readiness ({state}): {errors[-8:]}")
+                try:
+                    verify(engine, execute(True), probe=True)
+                    break
+                except (RuntimeError, ValueError, subprocess.TimeoutExpired) as exc:
+                    if time.monotonic() >= deadline:
+                        raise RuntimeError(f"Readiness timeout: {exc}") from exc
+                    time.sleep(6)
+            output = execute(False)
+            version = verify(engine, output)
+            for line in output.splitlines():
+                if line.lstrip().startswith("LAB_"):
+                    print(" ".join(line.split()))
+        finally:
+            docker("rm", "--force", "--volumes", name)
     finally:
-        docker("rm", "--force", "--volumes", name)
+        if isolated:
+            docker("network", "rm", name)
     print(f"PASS {engine} {version} {digest} | 7 balances | EUR -10 SEK +10 | rollback restored 7")
 
 
