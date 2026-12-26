@@ -41,6 +41,8 @@ try {
     ['#academy/europe/sv/test5','B2'],
     ['#academy/europe/jobs/be','بلژیک'],
     ['#academy/europe/docker','Dockerize'],
+    ['#academy/europe/java','Java & Spring'],
+    ['#academy/europe/fullstack','Full-stack project'],
     ['#academy/review','Professional reviews'],
     ['#academy/review/craft','Measure a change without rewarding busywork'],
     ['#academy/project/evaluation','Price an AI-assisted engineering pilot'],

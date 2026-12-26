@@ -1,5 +1,8 @@
+import {specialties} from './specialties.mjs';
+
 // Every row is a separate worked lesson, an independent change and a review key.
 export const bridges={
+  ...specialties,
   database:{name:'Database',next:'#principal/roadmap',route:'Then run Principal week 4 and the Backend 90 concurrency labs.',units:[
     ['Identify the unit of storage','A row represents one office, one time slot or one receipt. Two slots may start at 09:00, so the time alone cannot identify a booking. Draw offices 1→many slots and slots 1→many receipts.','Run python3 labs/europe/lab.py --mine. Read the first mismatch. Predict the effect of inserting a slot for office 88 and a row with remaining = -1.','Prove both inserts fail on this connection. Foreign keys require PRAGMA foreign_keys=ON before the transaction. The CHECK on remaining protects a different invariant.'],
     ['Keep empty groups','An inner join loses Oslo. A left join produces a synthetic null row for Oslo, so COUNT(*) would return one. COUNT(s.id) ignores it. SUM with no values needs a defined fallback.','Write TOTALS in student.py. Add an office with no slots, then a slot with zero capacity. Move a positive-capacity filter between ON and WHERE and compare.','Oslo,0,0 differs from Ghent,1,0. Filtering the right side in WHERE drops unmatched rows. A row count and a capacity sum answer different questions.'],

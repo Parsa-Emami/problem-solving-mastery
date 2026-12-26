@@ -1,6 +1,6 @@
 # Europe · language, work and engineering
 
-[Open the workspace](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe) · [Compare destinations](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/jobs) · [Six practical paths](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/skills) · [Local lab](../labs/europe/README.md)
+[Open the workspace](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe) · [Compare destinations](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/jobs) · [Eight practical paths](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/skills) · [Local lab](../labs/europe/README.md)
 
 ## What the audit established
 
@@ -17,7 +17,7 @@ The 26 December 2026 repository snapshot contained 40 technical study areas and 
 | Software Architect | Q1 architecture, system design and evolution | [Four design defenses](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/architecture) linking authority, capacity, reversibility and recovery | A reviewed decision record and a changed constraint |
 | Dockerize | DevOps 60, Compose and networking | [Eight sessions](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/docker) from WSL2 setup to packaging and failure rehearsal | A clean build, a negative run and rollback in the learner’s environment |
 
-These 32 additional sessions, destination cases and languages have their own inventory. Their IDs remain separate from the existing 40-area technical catalogue, daily calendar, principal assessments and transfer scores. They do not increase those counts. The weekly planner links to the companion. Its budget remains the engineering budget.
+The companion inventory tracks 55 additional technical and personal development sessions across eight paths. It also lists the four destination cases and five languages. Their IDs remain separate from the existing 40-area technical catalogue, daily calendar, principal assessments and transfer scores. They do not increase those counts. The weekly planner links to the companion. Its budget remains the engineering budget.
 
 ## برنامهٔ شروع و ادامه
 
@@ -68,3 +68,20 @@ These 32 additional sessions, destination cases and languages have their own inv
 Speech playback reads only the supplied course text through system voices, which vary by device and may require connectivity. The site does not record the microphone or grade accents. Use real speakers for independent listening. Practice exact dictation as one task. A correct alternate phrasing can differ from the model. Notes, attempts and assessment evidence use the existing browser store and progress backup. Export privately before switching devices. Enter no passport, permit code, employer correspondence or identifying details.
 
 Run `node scripts/europe-audit.mjs` for sources, review age and separate counts. Run `node scripts/europe-audit.mjs --book` for the offline companion included as EUROPE.md in the downloaded kit. Review migration figures, scope, exemptions and effective dates at the official links on each destination page before relying on them. The date warning is a reminder, never automatic legal validation. The wider technical inventory and its existing review cadence remain separate.
+## Two additional paths from the engineering skills review
+
+[Java and Spring](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/java) contains eight sessions on a reservation service. [Full-stack project](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/fullstack) contains 15 original sessions mapped to the public IBM program outline. [Examples and source exercises](../labs/europe/README.md) cover a Java concurrency model, a local HTML parser, a notebook, service boundaries and cloud decisions. Staff-level responsibility needs actual organizational evidence. Track what is observed separately from what is planned.
+
+### برنامهٔ پیشنهادی شش‌ماهه
+
+| هفته | تحویل مهندسی | زبان و فرصت شغلی |
+| --- | --- | --- |
+| ۱–۲ | آزمون پایه، Java و دادهٔ رابطه‌ای، ثبت نتیجهٔ اولین تلاش | یک زبان اصلی، تعیین سطح، غربال یک آگهی برای هر کشور |
+| ۳–۶ | قرارداد HTTP، تراکنش و مجوز دسترسی در یک پروژهٔ محلی | معرفی فنی کوتاه، تمرین درخواست شفاف‌سازی، کنترل زبان نقش و حمایت مجوز |
+| ۷–۱۰ | نمونهٔ وب با دادهٔ واقعی‌نما، آزمون دادهٔ ناقص و پیام تکراری | توضیح خطا با دو سطح رسمی و محاوره‌ای، اصلاح رزومه با نتیجهٔ قابل بازتولید |
+| ۱۱–۱۳ | کانتینر، بازگردانی، مستند تصمیم معماری و جلسهٔ ارزیابی مستقل | مصاحبهٔ آزمایشی، مقایسهٔ هزینه‌ها و پیگیری موارد نامعلوم |
+| ۱۴–۱۸ | آزمایش خرابی، ظرفیت، تصمیم سرویس ابری و تمرین برآورد هزینه | سنجش تازه در سطح فعلی، گزارش نقاط ضعف و یک مذاکرهٔ کتبی |
+| ۱۹–۲۲ | یک تغییر با بازبینی همکار، اصلاح مستند و اندازه‌گیری اثر | گفت‌وگو با دو گوینده و ارائهٔ یک پروژه برای مخاطب غیرفنی |
+| ۲۳–۲۶ | بازآزمون مستقل، تحویل به نفر دوم و دفاع از نتیجهٔ ۳۰روزه | دو مصاحبه با شرایط تغییرکرده و کنترل دوبارهٔ منابع رسمی قبل از تصمیم |
+
+اگر زودتر از انتظار به مصاحبه رسیدی، زمان تمرین تازه را به همان نیاز نقش اختصاص بده. اگر روند عادی بود، هر هفته یک محدودیت را عوض کن و روی یک پروژه بمان. اگر بعد از دو چرخه دعوتی نداشتی، اول وضعیت پذیرش متقاضی از خارج و کیفیت شواهد رزومه را بررسی کن. اگر مصاحبه می‌گیری اما عبور نمی‌کنی، مرحلهٔ شکست را جدا تمرین کن. این هفته‌ها یک پیشنهاد برای تقسیم کارند. پیشرفت زبانی، ارتقای شغلی و اجازهٔ کار هر کدام ارزیابی مستقل می‌خواهند.

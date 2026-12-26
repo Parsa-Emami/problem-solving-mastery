@@ -72,6 +72,8 @@ test('role screens, language models, technical routes and level exams fit 320px'
   for(const [code,title] of Object.entries({se:'سوئد',nl:'هلند',be:'بلژیک',no:'نروژ'}))await visit(page,'/jobs/'+code,title);
   await audit(page);
   await visit(page,'/skills','Engineering');
+  await visit(page,'/java','Java & Spring');
+  await visit(page,'/fullstack','Full-stack project');
   await visit(page,'/docker','Dockerize');
   await visit(page,'/database','Database');
   await audit(page);

@@ -90,7 +90,7 @@ function homePage(root,rows,today){
   }
   root.append(list,card('پروندهٔ شغلی',countryLinks(),p('در هر کشور یک فرصت واقعی انتخاب کن. تناسب فنی، امکان اقدام برای مجوز و نیاز به مسکن سه تصمیم جداگانه‌اند.')),
     card('برنامهٔ پیشنهادی ۲۰ ساعت در هفته',p('۱۰ ساعت مهندسی، ۶ جلسهٔ یک‌ساعتهٔ زبان، ۲ ساعت بررسی آگهی و ۲ ساعت بازخورد و جبران. زمان زبان را از سقف هفتگی کم کن. این پیشنهاد برنامهٔ فنی ذخیره‌شده را تغییر نمی‌دهد.'),
-      go('شش مسیر فنی و فردی','skills'),external('راهنما و جدول پوشش',repo+'blob/main/docs/europe.md')),
+      go('هشت مسیر فنی و فردی','skills'),external('راهنما و جدول پوشش',repo+'blob/main/docs/europe.md')),
     card('روش و محدودیت',p('A0 اینجا نقطهٔ شروع پیش از A1 است. برچسب سطح نشان می‌دهد برای چه کاری تمرین می‌کنی. آزمون‌های داخلی جای مدرک رسمی یا ارزیابی مستقل را نمی‌گیرند. سرعت پیشرفت را با نمونهٔ تازه و بازخورد بسنج.'),sourceLinks(method)));
 }
 
@@ -253,7 +253,7 @@ function skills(root,store,key){
   const track=Object.hasOwn(bridges,key)?bridges[key]:null;
   root.dir='ltr';root.lang='en';
   root.append(head(track?.name??'Engineering & personal development',track?.route??'Start with one problem. Submit a change, a check and a limitation.',
-    go('Europe'),go('All six paths','skills'),external('Lab instructions',repo+'tree/main/labs/europe')));
+    go('Europe'),go('All eight paths','skills'),external('Lab instructions',repo+'tree/main/labs/europe'),external('Six-month plan',repo+'blob/main/docs/europe.md')));
   if(!track){
     root.append(box('eng-phases',...Object.entries(bridges).map(([k,b])=>card(b.name,p(b.route),
       p(b.units.filter((_,i)=>store.value.europe[k+'/'+(i+1)]?.note?.done).length+' / '+b.units.length+' practiced'),go('Open '+b.name,k)))));

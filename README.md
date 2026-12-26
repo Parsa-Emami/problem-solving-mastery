@@ -11,7 +11,7 @@ A training lab for independent problem solving, engineering judgment and technic
 
 Practise work and everyday situations in Dutch with a Flanders supplement, Swedish, French, German or Norwegian Bokmål. Each path includes Persian guidance, 24 units, 76 recall cards and five practice assessments from Pre-A1 through B2. Select one primary language, practise with real speakers and revisit weak skills on an unseen task. Assessment records stay in the private progress backup. Course completion alone does not certify a language level.
 
-[Six practical paths](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/skills) add 32 sessions spanning problem solving, personal development, database engineering, Docker, architecture and principal-level decisions. [Run the ledger and container labs](labs/europe/README.md). Weekly planner links to the language review queue and includes EUROPE.md in its offline kit. These companion activities are counted separately from the original 40 areas.
+[Eight practical paths](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/skills) add 55 sessions spanning Java and Spring, a full-stack skills crosswalk, problem solving, personal development, database engineering, Docker, architecture and principal-level decisions. [Run the ledger and container labs](labs/europe/README.md). Weekly planner links to the language review queue and includes EUROPE.md in its offline kit. These companion activities are counted separately from the original 40 areas.
 
 ## Put your work through a professional review
 

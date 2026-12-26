@@ -61,7 +61,7 @@ test('the build produces a revision manifest and rotates asset paths when static
 import sys, zipfile
 with zipfile.ZipFile(sys.argv[1]) as archive:
     assert archive.testzip() is None
-    assert {'labs/europe/.dockerignore','labs/europe/compose.yaml','labs/europe/README.md',
+    assert {'labs/europe/.dockerignore','labs/europe/Booking.java','labs/europe/metrics.py','labs/europe/metrics.ipynb','labs/europe/compose.yaml','labs/europe/README.md',
             'labs/europe/lab.py','labs/europe/student.py','labs/europe/serve.py',
             'labs/europe/Dockerfile','tests/test_europe.py','docs/europe.md'} <= set(archive.namelist())
     for path in ['labs/europe/lab.py','labs/europe/windows.py']:

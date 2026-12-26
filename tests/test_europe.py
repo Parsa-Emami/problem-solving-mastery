@@ -1,5 +1,6 @@
-import os
 import importlib.util
+import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -11,6 +12,24 @@ LAB = Path(__file__).resolve().parents[1] / 'labs' / 'europe'
 
 
 class Ledger(unittest.TestCase):
+    def test_data_bounds(self):
+        result = subprocess.run([sys.executable, 'metrics.py'], cwd=LAB, check=True,
+                                text=True, capture_output=True)
+        self.assertEqual(json.loads(result.stdout),
+                         {"mean_ms": {"Lund": 100, "Gent": 200}, "rejected": 2})
+        notebook = json.loads((LAB / 'metrics.ipynb').read_text())
+        self.assertEqual(notebook['nbformat'], 4)
+        for cell in notebook['cells']:
+            if cell['cell_type'] == 'code':
+                compile(''.join(cell['source']), 'metrics.ipynb', 'exec')
+                self.assertEqual(cell['outputs'], [])
+
+    @unittest.skipUnless(shutil.which("java"), "requires JDK 17+")
+    def test_concurrent_ledger(self):
+        result = subprocess.run(['java','Booking.java'], cwd=LAB, check=True,
+                                text=True, capture_output=True, timeout=40)
+        self.assertIn('9 receipts, 9 events, 0 free, 7 new claims', result.stdout)
+
     def test_reference_and_starter(self):
         for option in ('--reference', '--mine'):
             result = subprocess.run([sys.executable, 'lab.py', option], cwd=LAB,
