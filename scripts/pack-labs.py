@@ -7,6 +7,8 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 root = Path(__file__).resolve().parent.parent
 paths = [
     "site/data/workshop/fieldwork.mjs", "labs/fieldwork/check.mjs",
+    "docs/audit-principal-90.md", "docs/principal-90-verification.md",
+    "docs/learning-evidence.md", "site/data/principal/catalog.mjs",
     "docs/principal-90.md", "docs/docker-practicum-fa.md", "docs/decision-studio-fa.md", "docs/relocation-workshop-fa.md",
     "labs/engine-matrix/README.md", "labs/engine-matrix/run.py", "labs/engine-matrix/test_runner.py",
     "labs/europe/laravel/README.md", "labs/europe/laravel/.dockerignore", "labs/europe/laravel/run.sh",

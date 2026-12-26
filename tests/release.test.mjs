@@ -70,7 +70,14 @@ with zipfile.ZipFile(sys.argv[1]) as archive:
     assert workbook.count("### شروع ۱۲ روزه") == 5 and workbook.count("**مکالمه**") == 120
     assert "Professional evidence · Q1 2027" in workbook and "26–31 Mar · Independent review" in workbook
     assert "Turn a rounding complaint into a regression test" in workbook
-    assert archive.read("docs/principal-90.md")
+    import posixpath, re
+    for doc in ("docs/principal-90.md","docs/decision-studio-fa.md","docs/docker-practicum-fa.md",
+                "docs/relocation-workshop-fa.md","docs/europe.md","labs/engine-matrix/README.md"):
+        for href in re.findall(r"\\]\\(([^)]+)\\)", archive.read(doc).decode()):
+            link = href.split("#",1)[0]
+            if link and "://" not in link:
+                target = posixpath.normpath(posixpath.join(posixpath.dirname(doc),link))
+                assert target in archive.namelist(), (doc,target)
     assert archive.read("docs/decision-studio-fa.md").count(b"](../LESSONS.md") == 4
     assert archive.read("docs/docker-practicum-fa.md") and archive.read("docs/relocation-workshop-fa.md")
     for path in ("labs/fieldwork/check.mjs","site/data/workshop/fieldwork.mjs","labs/engine-matrix/run.py",
