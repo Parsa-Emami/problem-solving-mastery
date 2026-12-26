@@ -86,7 +86,7 @@ A posting is one signed amount expressed in the minor units of a single currency
 4. Design a durable posting interface. Record an operation ID and its payload, validate a full balanced batch atomically, and replay an identical request without a second posting. An operation with no lines cannot be found by grouping postings alone. Include the parent operation table in that check.
 5. Ask someone to introduce a second fee, an empty operation or the same line key twice. Compare the statement results, the invariant and the error behavior.
 
-These tests demonstrate one fixture on three engines. MariaDB, SQL Server, Oracle and Db2 are separate comparison assignments. Record the actual version, configuration and execution evidence before claiming results on them. The simplified integer exercise omits conversion, tax rules, durable settlement, policy approval and the operational controls required by a financial system.
+The local and delivery checks above cover SQLite, PostgreSQL and MySQL. The [native comparison laboratory](../engine-matrix/README.md) extends the same fixture to MariaDB and Oracle Free, including concurrent readers and lock contention. SQL Server and Db2 are separate unverified exercises that require explicit license acceptance. Record versions, configuration and execution evidence for each run. The simplified integer exercise omits conversion, tax rules, durable settlement, policy approval and the operational controls required by a financial system.
 
 ## 8. Laravel and Docker Compose
 

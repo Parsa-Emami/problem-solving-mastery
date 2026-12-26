@@ -1,0 +1,27 @@
+name: Ledger transactions
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'labs/europe/commerce.sql'
+      - 'labs/engine-matrix/**'
+      - '.github/workflows/engine-matrix.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ledger:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [mariadb, oracle]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Reject broken transcripts and unauthorized starts
+        run: python3 labs/engine-matrix/test_runner.py
+      - name: Verify the transaction and its rollback
+        run: python3 labs/engine-matrix/run.py ${{ matrix.engine }}

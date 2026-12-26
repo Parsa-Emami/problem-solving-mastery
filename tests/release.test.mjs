@@ -67,6 +67,22 @@ with zipfile.ZipFile(sys.argv[1]) as archive:
     for path in ['labs/europe/lab.py','labs/europe/windows.py']:
         archive.extract(path, sys.argv[2])
     workbook = archive.read('EUROPE.md').decode()
+    assert workbook.count("### شروع ۱۲ روزه") == 5 and workbook.count("**مکالمه**") == 120
+    assert "Professional evidence · Q1 2027" in workbook and "26–31 Mar · Independent review" in workbook
+    assert "Turn a rounding complaint into a regression test" in workbook
+    import posixpath, re
+    for doc in ("docs/principal-90.md","docs/decision-studio-fa.md","docs/docker-practicum-fa.md",
+                "docs/relocation-workshop-fa.md","docs/europe.md","labs/engine-matrix/README.md"):
+        for href in re.findall(r"\\]\\(([^)]+)\\)", archive.read(doc).decode()):
+            link = href.split("#",1)[0]
+            if link and "://" not in link:
+                target = posixpath.normpath(posixpath.join(posixpath.dirname(doc),link))
+                assert target in archive.namelist(), (doc,target)
+    assert archive.read("docs/decision-studio-fa.md").count(b"](../LESSONS.md") == 4
+    assert archive.read("docs/docker-practicum-fa.md") and archive.read("docs/relocation-workshop-fa.md")
+    for path in ("labs/fieldwork/check.mjs","site/data/workshop/fieldwork.mjs","labs/engine-matrix/run.py",
+                 "labs/engine-matrix/test_runner.py","labs/engine-matrix/README.md","labs/europe/commerce.sql"):
+        archive.extract(path,sys.argv[2])
     assert workbook.count("#### کارگاه نوشتن") == 25 and "Geachte leden" in workbook
     assert workbook.count("### A0-01") == 5
     assert all(key in workbook for key in ["الفبای هلندی","Software architecture · 24 weeks","Relational databases · 16 weeks","European engineering profile · first 48 hours"])
@@ -113,6 +129,8 @@ with zipfile.ZipFile(sys.argv[1]) as archive:
         assert text in guide, text
 `,kit,join(scratch,'offline')]);
     const offline = {cwd:join(scratch,'offline'),encoding:'utf8'};
+    assert.equal(execFileSync(process.execPath,['labs/fieldwork/check.mjs'],offline).match(/^PASS /gm).length,6);
+    execFileSync('python3',['labs/engine-matrix/test_runner.py'],offline);
     assert.match(execFileSync('python3',['labs/europe/lab.py','--reference'],offline),/ledger verified/);
     assert.match(execFileSync('python3',['labs/europe/windows.py'],offline),/2186 input cases verified/);
     const replay = execFileSync(process.execPath,['labs/appsec/check.mjs','all','--reference'],{

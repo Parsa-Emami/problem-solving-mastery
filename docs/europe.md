@@ -2,9 +2,25 @@
 
 [Open the workspace](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe) · [Compare destinations](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/jobs) · [Eight practical paths](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/skills) · [Local lab](../labs/europe/README.md)
 
+## چطور تمرین را شروع کنی
+
+| زبان | تمرین‌های کوتاه | تمرین مکالمه |
+| --- | --- | --- |
+| هلندی و کاربرد بلژیکی | [۱۲ روز آغازین](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/start/nl) | [۲۴ موقعیت](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/talk/nl) |
+| سوئدی | [۱۲ روز آغازین](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/start/sv) | [۲۴ موقعیت](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/talk/sv) |
+| فرانسوی برای بلژیک | [۱۲ روز آغازین](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/start/fr) | [۲۴ موقعیت](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/talk/fr) |
+| آلمانی برای شرق بلژیک | [۱۲ روز آغازین](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/start/de) | [۲۴ موقعیت](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/talk/de) |
+| نروژی بوکمول | [۱۲ روز آغازین](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/start/nb) | [۲۴ موقعیت](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/talk/nb) |
+
+از یک زبان شروع کن. در روز اول به نمونه گوش بده و سپس آن را از حافظه بنویس. در صفحهٔ «شروع ۱۲ روزه» خطا و موعد مرور بعدی ثبت می‌شود. روز پنجم و دهم مطالب قبلی را با یک موقعیت جدید ترکیب کن. سراغ درس‌های ۱ تا ۲۴ برو و کنار هر درس، پیش از باز کردن پاسخ نمونه، یک جواب شفاهی بساز. بعد از اصلاح، متن را ببند و یک جزئیات را تغییر بده. پاسخ اولیه و بازنویسی را ذخیره کن. ارزیابی هر سطح را با یک گوینده و نمونه‌ای که قبلاً ندیده‌ای تکرار کن.
+
+برای بخش فنی [یک مسئلهٔ مستقل](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/field) بردار. ۴۰ مسئله به فهرست ۴۰ حوزه وصل‌اند. شش مورد اجرای مرجع با Node دارند. برای بقیه، راهنمای مقایسه و معیار بررسی وجود دارد. تکمیل فرم شواهد به معنی قبولی خودکار نیست. [راهنمای تصمیم‌های فنی](decision-studio-fa.md)، [کارگاه داکر](docker-practicum-fa.md) و [آزمون تراکنش و قفل](../labs/engine-matrix/README.md) مراحل اجرا را توضیح می‌دهند.
+
+برای سه‌ماههٔ اول ۲۰۲۷، [۱۳ نوبت ساخت پروندهٔ حرفه‌ای](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/profile13) و [راهنمای جست‌وجوی کار](relocation-workshop-fa.md) دو روش تقسیم همان زمان‌اند. اگر اولویتت تمرین مهندسی است، تاریخ‌های مسیر ۱۳نوبتی را انتخاب کن. اگر دنبال فرصت‌های فعال هستی، تقویم کارگاه استخدام را دنبال کن و از همان شواهد فنی برای رزومه استفاده کن.
+
 ## What the audit established
 
-The 26 December 2026 repository snapshot contained 40 technical study areas and 1,852 primary entries including the reserved benchmarks. The inventory counts material, not demonstrated mastery. This comparison uses the named learning goals, recoverable requirements and the checked-in curriculum. It cannot certify the contents of unobserved conversations. No private chat transcripts, job applications or personal identifiers belong in this public repository.
+The 26 December 2026 repository snapshot contained 40 technical study areas and 1,852 primary entries including the reserved benchmarks. The inventory counts material, not demonstrated mastery. The supplementary material maps eight learning goals to practice, observable outcomes and explicit limits. No private chat transcripts, job applications or personal identifiers belong in this public repository.
 
 | Goal | Earlier coverage | Added practice | Evidence still needed |
 | --- | --- | --- | --- |

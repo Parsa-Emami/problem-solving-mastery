@@ -5,11 +5,19 @@ A training lab for independent problem solving, engineering judgment and technic
 [**Open Mastery Lab**](https://parsa-emami.github.io/problem-solving-mastery/) · [Practice library](https://parsa-emami.github.io/problem-solving-mastery/#practice) · [Roadmap](ROADMAP.md) · [Daily exercises](daily/) · [Progress and scoring](PROGRESS.md) · [Skill matrix](SKILL-MATRIX.md)
 
 
+## Practice and prove a result
+
+[Independent cases for all 40 areas](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/field) · [Q1 2027 evidence portfolio](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/profile13) · [Native ledger verification](labs/engine-matrix/README.md)
+
+Choose one course, solve a case and keep the failing example before opening the review. Run `node labs/fieldwork/check.mjs` for the six executable reference cases. Use a new input and a reviewer to demonstrate transfer. The [Persian decision guide](docs/decision-studio-fa.md) maps 24 architecture weeks, problem-solving practice and a Principal project to observable results. The [Docker practicum](docs/docker-practicum-fa.md) includes a three-day route and two schedules for eight weeks.
+
 ## Language, relocation and engineering practice
 
 [**Open Europe**](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe) · [Start Dutch](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/nl/1) · [Start Swedish](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/sv/1) · [Choose a language for Belgium](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/jobs/be) · [Compare four destinations](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/jobs) · [Coverage and guide](docs/europe.md)
 
-Practise work and everyday situations in Dutch with a Flanders supplement, Swedish, French, German or Norwegian Bokmål. Each path includes Persian guidance, 24 units, 76 recall cards, five [writing workshops](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/nl/write1) and five practice assessments from Pre-A1 through B2. Select one primary language, practise with real speakers and revisit weak skills on an unseen task. Assessment records stay in the private progress backup. Course completion alone does not certify a language level.
+Practise work and everyday situations in Dutch with a Flanders supplement, Swedish, French, German or Norwegian Bokmål. Each path includes Persian guidance, [12 short starter sessions](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/start/nl), 24 units with [spoken reply practice](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/talk/nl), 76 recall cards, five [writing workshops](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/nl/write1) and five practice assessments from Pre-A1 through B2. Select one primary language, practise with real speakers and revisit weak skills on an unseen task. Assessment records stay in the private progress backup. Course completion alone does not certify a language level.
+
+[Use the Persian relocation workbook](docs/relocation-workshop-fa.md) to compare roles and official guidance for Sweden, the Netherlands, Belgium and Norway.
 
 [Eight practical paths](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/skills) add 58 sessions spanning Java and Spring, a full-stack skills crosswalk, problem solving, personal development, database engineering, Docker, architecture and principal-level decisions. [Run the ledger and container labs](labs/europe/README.md). Weekly planner links to the language review queue and includes EUROPE.md in its offline kit. These companion activities are counted separately from the original 40 areas.
 

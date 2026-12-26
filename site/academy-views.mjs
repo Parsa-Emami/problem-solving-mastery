@@ -253,7 +253,7 @@ export function createAcademyViews(store){
         total('count')+' of '+lessons.length+' recorded · '+total('independent')+' independent'+(view==='progress'?' across Academy courses. Other workshops appear below.':''),
         view==='practice'?jump('Choose a route','#academy/roadmap'):jump('Browse courses',home)));
     }
-    root.append(actions(jump('Project workshops · '+catalog.length+' areas','#academy/studies'),jump('Transfer labs · 40 study areas',transferHref()),jump('Professional reviews',reviewHref()),jump('Europe · language & work','#academy/europe')));
+    root.append(actions(jump('Project workshops · '+catalog.length+' areas','#academy/studies'),jump('Transfer labs · 40 study areas',transferHref()),jump('Professional reviews',reviewHref()),jump('Independent cases','#academy/europe/field'),jump('Europe · language & work','#academy/europe')));
     if(view==='progress') return portfolio(root,state,reports,store.value.transfer,today);
     if(view==='roadmap') return roadmap(root,reports);
     if(route.startsWith('course/')) root.append(el('p','That Academy course or lesson is unavailable. Choose a course below.','notice'));

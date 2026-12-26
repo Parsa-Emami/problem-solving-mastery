@@ -1,10 +1,11 @@
+import {isStudyArea} from './academy-state.mjs';
 import {isDate,addDays} from './data/calendar.mjs';
 
 export const intervals=[1,3,7,14,30];
 const valid = id => /^(?:(?:nl|sv|fr|de|nb)\/(?:[1-9]|1\d|2[0-4]|test[1-5]|w(?:[1-9]|[1-6]\d|7[0-6]))|fullstack\/(?:[1-9]|1[0-5])|(?:java|database|docker)\/[1-8]|(?:growth|principal|solving|architecture)\/[1-4]|jobs\/(?:nl|be|se|no))$/.test(id);
 const stamp=t=>Number.isSafeInteger(t)&&t>0&&t<=8640000000000000;
-const writingId=/^(nl|sv|fr|de|nb)\/(draft|revision|feedback)[1-5]$/;
-const seriesId=/^(db16\/([1-9]|1[0-6])|design24\/([1-9]|1\d|2[0-4])|career48\/[1-8]|docker\/(9|10|11))$/;
+const writingId=/^(nl|sv|fr|de|nb)\/(?:(draft|revision|feedback)[1-5]|(talk|retry)([1-9]|1\d|2[0-4]))$/;
+const seriesId=/^(profile13\/([1-9]|1[0-3])|(nl|sv|fr|de|nb)\/start([1-9]|1[0-2])|db16\/([1-9]|1[0-6])|design24\/([1-9]|1\d|2[0-4])|career48\/[1-8]|docker\/(9|10|11))$/;
 const day=d=>isDate(d)&&d>='2000-01-01'&&d<'2200-01-01';
 const clean=(s,n=160)=>typeof s==='string'?s.trim().slice(0,n):'';
 const pick=(a,b,first=false)=>{
@@ -35,7 +36,7 @@ export function readEurope(...snapshots){
       }
       continue;
     }
-    if(!valid(id)&&!seriesId.test(id))continue;
+    if(!valid(id)&&!seriesId.test(id)&&!(id.startsWith('field/')&&isStudyArea(id.slice(6))))continue;
     const row=rows[id]??{};
     for(const kind of ['first','last','miss']){
       const e=data[kind];
