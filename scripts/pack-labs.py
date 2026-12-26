@@ -7,7 +7,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 root = Path(__file__).resolve().parent.parent
 paths = [
     "site/data/workshop/fieldwork.mjs", "labs/fieldwork/check.mjs",
-    "docs/docker-practicum-fa.md", "docs/decision-studio-fa.md", "docs/relocation-workshop-fa.md",
+    "docs/principal-90.md", "docs/docker-practicum-fa.md", "docs/decision-studio-fa.md", "docs/relocation-workshop-fa.md",
     "labs/engine-matrix/README.md", "labs/engine-matrix/run.py", "labs/engine-matrix/test_runner.py",
     "labs/europe/laravel/README.md", "labs/europe/laravel/.dockerignore", "labs/europe/laravel/run.sh",
     "labs/europe/laravel/Dockerfile", "labs/europe/laravel/compose.yml", "labs/europe/laravel/nginx.conf",
@@ -52,5 +52,11 @@ europe = subprocess.check_output(["node", "scripts/europe-audit.mjs", "--book"],
 with ZipFile(sys.stdout.buffer, "w") as kit:
     kit.writestr(ZipInfo("EUROPE.md"), europe, compress_type=ZIP_DEFLATED)
     for name in paths:
-        kit.writestr(ZipInfo(name), (root / name).read_bytes(), compress_type=ZIP_DEFLATED)
+        data = (root / name).read_bytes()
+        if name == "docs/decision-studio-fa.md":
+            # Link to readable lessons in the kit instead of shipping source-only modules.
+            for module, section in [("practice", "#problem-solving"), ("principal/index", "#principal-90"),
+                                    ("quarter/index", ""), ("quarter/architecture", "")]:
+                data = data.replace(f"](../site/data/{module}.mjs)".encode(), f"](../LESSONS.md{section})".encode())
+        kit.writestr(ZipInfo(name), data, compress_type=ZIP_DEFLATED)
     kit.writestr(ZipInfo("LESSONS.md"), sys.stdin.buffer.read(), compress_type=ZIP_DEFLATED)
