@@ -93,6 +93,7 @@ function course(root,c,r){
     modules.append(jump(name+' · '+items[0].n+'–'+items.at(-1).n,items[0].href));
   how.append(modules);
   if(c.group) how.append(el('p',scope),external(...vendorSources[c.group===1?0:2]));
+  if(c.key==='pen200') how.append(external(...vendorSources.at(-1)));
   root.append(heading('practice',c.title,groupLabel(c)+' · '+r.count+'/'+c.items.length+' recorded',
     jump(c.extension?'Project workshops':'All courses',c.extension?'#academy/studies':home),next?jump('Start lesson '+next.n,next.href,true):jump('Review evidence','#academy/progress',true)),
     how,agenda(c,r),sources());

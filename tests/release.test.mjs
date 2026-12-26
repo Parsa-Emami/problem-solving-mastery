@@ -105,7 +105,7 @@ with zipfile.ZipFile(sys.argv[1]) as archive:
     const offline = {cwd:join(scratch,'offline'),encoding:'utf8'};
     assert.match(execFileSync(process.execPath,['labs/quarter/check.mjs','--reference'],offline),/18\/18 checks/);
     assert.match(execFileSync(process.execPath,['labs/engineering/run.mjs','all'],offline),/PASS 12 service/);
-    assert.match(execFileSync(process.execPath,['labs/reviews/check.mjs','all','--reference'],offline),/32\/32 project cases passed/);
+    assert.match(execFileSync(process.execPath,['labs/reviews/check.mjs','all','--reference'],offline),/33\/33 project cases passed/);
     assert.match(execFileSync(process.execPath,['labs/reviews/practice.mjs','all','42','--reference','5'],offline),/40\/40 generated cases passed/);
     assert.match(execFileSync(process.execPath,['labs/academy/check.mjs','all','--reference'],offline),/102\/102 checks passed/);
     assert.match(execFileSync(process.execPath,['labs/academy/release.mjs'],offline),/canary-rollback/);
