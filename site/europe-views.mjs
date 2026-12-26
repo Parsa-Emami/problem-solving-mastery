@@ -24,7 +24,7 @@ const rights='اطلاعات حساس وارد نکن. یادداشت در مر�
 const courses=Object.entries(languages);
 const criteria=['شنیدن و بازیابی جزئیات','خواندن و تشخیص منظور','گفتار و تعامل','نوشتن منسجم','انتقال پیام به مخاطب دیگر'];
 
-function listen(text,lang){
+export function listen(text,lang){
   const controls=box('eng-form'),msg=status();
   const locale=field(controls,'گویش نمونه','select');
   for(const code of ({'nl-NL':['nl-NL','nl-BE'],'fr-BE':['fr-BE','fr-FR']}[lang]??[lang])) choice(locale,code,code);
@@ -49,7 +49,7 @@ function listen(text,lang){
   return controls;
 }
 
-function journal(store,id,label,english=false){
+export function journal(store,id,label,english=false){
   const saved=store.value.europe[id]?.note;
   const form=box('eng-form'),msg=status();
   const note=field(form,label,'textarea',{maxLength:1800,dir:'auto',rows:4,value:saved?.text??''});
@@ -72,7 +72,7 @@ function countryLinks(){
 }
 function homePage(root,rows,today){
   root.append(head('زبان و مهاجرت کاری','سوئد، هلند، بلژیک و نروژ · از شروع زبان تا دفاع از یک تصمیم حرفه‌ای',
-    go('مقایسهٔ مقصدها','jobs'),go('تمرین مهندسی','skills'),link('Academy','#academy/practice','button secondary')));
+    go('مقایسهٔ مقصدها','jobs'),go('تمرین مهندسی','skills'),go('۴۰ مسئلهٔ مستقل','field'),link('Academy','#academy/practice','button secondary')));
   const due=courses.flatMap(([key,c])=>queue(c.lessons,key,rows,today).due.map(i=>go(c.name+' · '+i.title,key+'/'+i.n)));
   root.append(card('امروز از کجا شروع کنم؟',
     p('یک زبان اصلی انتخاب کن. اگر از صفر شروع می‌کنی، ابتدا معرفی و درخواست تکرار را تمرین کن. اگر قبلاً خوانده‌ای، بدون دیدن پاسخ‌ها آزمون سطح احتمالی را انجام بده و از اولین مهارتی شروع کن که هنوز مستقل انجام نمی‌دهی.'),
@@ -105,7 +105,7 @@ function overview(root,lang,c,rows,today){
   const q=queue(c.lessons,lang,rows,today);
   const target=q.due[0]??q.next;
   root.append(head(c.name+' · A0 تا B2',c.region+' · '+q.completed.length+' از ۲۴ واحد تمرین شده',go('همهٔ زبان‌ها'),target?go('ادامهٔ درس '+target.n,lang+'/'+target.n,true):go('ارزیابی B2',lang+'/test5')),
-    card('یک هفتهٔ تمرین',primer(lang,c),p(c.sound),go('واژگان و مرور · ۷۶ کارت',lang+'/words'),
+    card('یک هفتهٔ تمرین',primer(lang,c),p(c.sound),go('شروع ۱۲ روزه','start/'+lang),go('تمرین مکالمه','talk/'+lang),go('واژگان و مرور · ۷۶ کارت',lang+'/words'),
       p('روز اول یک متن جدید، روز دوم بازسازی و تغییر نقش، روز سوم شنیدن یک گویندهٔ دیگر، روز چهارم خواندن و خلاصه، روز پنجم گفت‌وگو با بازخورد و روز ششم بازنویسی بدون الگو. برای هر واحد تا تسلط روی تکلیف وقت بگذار.'),
       p('روزانه ۱۰ دقیقه مرور، ۱۵ دقیقه شنیدن و تقلید، ۱۰ دقیقه خواندن، ۱۵ دقیقه صحبت و ۱۰ دقیقه نوشتن. برای شروع کوتاه، یک فایل ۳۰ثانیه‌ای را دو بار بشنو، سه عبارت را از حافظه بساز و یک پیام بفرست یا برای خودت ضبط کن.'),
       p('بعد از پاسخ درست، فاصله‌های پیشنهادی ۱، ۳، ۷، ۱۴ و ۳۰ روز است. خطا مرور را به فردا برمی‌گرداند. تمرین زودتر از موعد فاصله را افزایش نمی‌دهد.'),
@@ -191,7 +191,7 @@ function lesson(root,store,lang,c,i){
       p('با یک نفر نقش‌ها را عوض کن. بخواه فقط یک ایراد مؤثر را نشان دهد. خودت جمله را اصلاح کن و فردا بدون دیدن متن همان معنا را با مثال تازه بگو.'),
       journal(store,id,'سه عبارت تازه، پاسخ خودت و یک اصلاح با دلیل')),
     actions(first?go('فهرست درس‌ها',lang):go('درس قبلی',lang+'/'+(i.n-1)),
-      go('کارگاه نوشتن',lang+'/write'+(levels.indexOf(i.level)+1)),
+      go('مکالمهٔ این درس','talk/'+lang+'/'+i.n),go('کارگاه نوشتن',lang+'/write'+(levels.indexOf(i.level)+1)),
       go(next.startsWith('test')?'آزمون سطح':'درس بعد',lang+'/'+next,true)));
 }
 
@@ -266,6 +266,7 @@ function exam(root,store,lang,c,k,today){
 }
 
 function jobs(root,store,id,today){
+  root.append(external('برنامهٔ ۲۴ هفته‌ای و مقایسهٔ کارفرماها',repo+'blob/main/docs/relocation-workshop-fa.md'));
   const c=Object.hasOwn(destinations,id)?destinations[id]:null;
   root.append(head(c?.name??'مقایسهٔ مقصدها',c?.route??'سوئد، هلند، بلژیک و نروژ',go('همهٔ مسیرها'),go('مقایسهٔ مقصدها','jobs')),
     countryLinks(),p('مرور آموزشی مسیر متداول استخدام نیروی متخصص از خارج اروپا · تاریخ بررسی '+checked+' · تابعیت، اقامت، نوع قرارداد و تاریخ مؤثر را با مرجع رسمی تطبیق بده. اطلاعات این صفحه تصمیم حقوقی یا تضمین صدور مجوز نیست.'));
@@ -283,8 +284,11 @@ function skills(root,store,key,series){
   root.dir='ltr';root.lang='en';
   root.append(head(track?.name??'Engineering & personal development',track?.route??'Start with one problem. Submit a change, a check and a limitation.',
     go('Europe'),go('All paths','skills'),external('Lab instructions',repo+'tree/main/labs/europe'),external('Six-month plan',repo+'blob/main/docs/europe.md')));
+  if(['skills','growth','career48','principal'].includes(key))root.append(go('Professional evidence · Q1 2027','profile13'));
   if(series)root.append(sourceLinks(track.sources));
   else root.append(actions(go('Database · 16 weeks','db16'),go('Architecture · 24 weeks','design24'),go('Career · 48 hours','career48')));
+  if(key==='docker')root.append(external('کارگاه سه‌روزه و برنامهٔ هشت‌هفته‌ای',repo+'blob/main/docs/docker-practicum-fa.md'));
+  if(key==='db16'||key==='database')root.append(external('Transaction and rollback lab',repo+'tree/main/labs/engine-matrix'));
   if(key==='docker')root.append(external('Laravel Compose · three-day lab',repo+'tree/main/labs/europe/laravel'));
   if(!track){
     root.append(box('eng-phases',...Object.entries(bridges).map(([k,b])=>card(b.name,p(b.route),

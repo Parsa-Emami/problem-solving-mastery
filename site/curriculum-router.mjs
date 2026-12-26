@@ -38,7 +38,20 @@ export function createCurriculumRuntime(store,workbench,notify) {
     const { createEngineeringViews } = await import('./engineering-views.mjs');
     return createEngineeringViews(track,store);
   };
+  const workshop=load=>async()=>{
+    const [desk,materials]=await Promise.all([import('./workshops/desk.mjs'),load()]);
+    return desk.createDesk(store,materials);
+  };
   const loaders = {
+    field:workshop(()=>import('./data/workshop/fieldwork.mjs')),
+    start:workshop(()=>import('./data/europe/launch.mjs')),
+    talk:workshop(()=>import('./data/europe/practice.mjs')),
+    profile13:async () => {
+      const [{createEuropeViews},{profile13}]=await Promise.all([
+        import('./europe-views.mjs'),import('./data/workshop/profile.mjs'),
+      ]);
+      return createEuropeViews(store,null,{profile13});
+    },
     seminars:async () => {
       const [{createEuropeViews},{seminars}]=await Promise.all([
         import('./europe-views.mjs'),import('./data/europe/seminars.mjs'),

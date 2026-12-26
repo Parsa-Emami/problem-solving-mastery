@@ -37,6 +37,10 @@ try {
   await page.keyboard.press('Escape');
   for (const [hash,title] of [
     ['#academy/europe','زبان و مهاجرت کاری'],
+    ['#academy/europe/profile13','Professional evidence'],
+    ['#academy/europe/start/nl/1','روز 1'],
+    ['#academy/europe/talk/sv/24','مکالمه'],
+    ['#academy/europe/field/craft','rounding complaint'],
     ['#academy/europe/nl/1','اولین برخورد'],
     ['#academy/europe/sv/test5','B2'],
     ['#academy/europe/nl/write5','کارگاه نوشتن'],

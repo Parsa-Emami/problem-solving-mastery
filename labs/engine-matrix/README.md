@@ -36,3 +36,20 @@ The Db2 experiment adds only `IPC_OWNER` to the standard Docker capabilities. IB
 In a private copy, remove currency from the audit grouping while retaining valid SQL. Predict which assertion will fail. Repeat with the rollback changed to a commit. Finally add a transfer that leaves each currency balanced globally while two distinct operations are wrong. Write its expected rows independently and verify that grouping by currency alone misses the defect. Revert the experiment and capture the clean result again.
 
 Passing this lab establishes these single-session semantics for the recorded builds. To study overlapping writers, continue with [the contention lab](../delivery/contend.php) and document lock order, isolation and observed retries separately.
+
+## Observe two concurrent sessions
+
+After verifying the ledger, the MariaDB and Oracle Free jobs hold a write open in session A. Session A sees its change to SEK. An independent session tries to lock the same row with `FOR UPDATE NOWAIT`. The synchronization point is a real lock failure, never a fixed wait. A plain reader must still see EUR. Once A rolls back, another locking read must return EUR. The experiment has bounded client and synchronization timeouts. The [MariaDB NOWAIT syntax](https://mariadb.com/docs/server/reference/sql-statements/transactions/wait-and-nowait) and [Oracle lock error](https://docs.oracle.com/error-help/db/ora-00054/) explain what to expect.
+
+### Recorded trial on 26 December 2026
+
+The following results used [revision 8761603](https://github.com/Parsa-Emami/problem-solving-mastery/commit/87616037cc72d0a8302dcfe48734f8ca7fcc3236) and synthetic inputs.
+
+| Server | Observed lock conflict | After rollback | Image digest and job |
+| --- | --- | --- | --- |
+| MariaDB 11.8.10 | ERROR 1205 | EUR locked, seven ordered balances restored | [2b25eed044d8a905fc485627cd479a424b44561ae5f5a39b63cc3e89edbb20d8](https://github.com/Parsa-Emami/problem-solving-mastery/actions/runs/51922231856/job/160531987987) |
+| Oracle Free Lite 23.26.4.0.0 | ORA-00054 | EUR locked, seven ordered balances restored | [0d714311690f0481b49819ff6f35f756441ca165ad3d757c90a8e351fbf567da](https://github.com/Parsa-Emami/problem-solving-mastery/actions/runs/51922231856/job/160531988311) |
+
+Each server reported a global total of zero during the deliberate error and two imbalanced groups for operation 10, EUR −10 and SEK +10. Both audits were empty after rollback. SQL Server and Db2 were excluded from this run. No vendor acceptance variables are submitted in the automated jobs.
+
+For a harder variation, change the target to another operation. Predict whether the lock must conflict and explain why a changed key or an absent supporting index could alter the result. Compare the observed access path and isolation setting. This trial covers a single primary-key conflict and read visibility. It does not measure all isolation phenomena or production performance.

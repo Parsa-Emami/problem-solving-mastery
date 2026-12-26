@@ -27,7 +27,9 @@ const bundle = await Promise.all(staticFiles.map(async name =>
 const archive = execFileSync('python3',[fileURLToPath(new URL('./pack-labs.py',import.meta.url))],{input:lessonBook()});
 bundle.push(['lab-kit.zip',archive]);
 const javascript = bundle.filter(([name]) => name.endsWith('.mjs'));
-const application = javascript.filter(([name]) => !name.startsWith('data/'));
+const workshop = name => name==='europe-views.mjs'||name.startsWith('workshops/')||name.startsWith('data/workshop/')||
+  ['data/europe/launch.mjs','data/europe/practice.mjs'].includes(name);
+const application = javascript.filter(([name]) => !name.startsWith('data/')&&!workshop(name));
 const interview = javascript.filter(([name]) => name.startsWith('data/interview/'));
 const devops = javascript.filter(([name]) => name.startsWith('data/devops/'));
 const specializations = javascript.filter(([name]) => name.startsWith('data/specializations/'));
@@ -46,14 +48,23 @@ const social = javascript.filter(([name]) => name.startsWith('data/social/'));
 const compressed = files => files.reduce((bytes,[,source]) => bytes+gzipSync(source).length,0);
 const writingPath = 'data/europe/writing.mjs';
 const seminarPath = 'data/europe/seminars.mjs';
-const europe = javascript.filter(([name]) => name.startsWith('data/europe/') && name!==writingPath && name!==seminarPath);
+const europe = javascript.filter(([name]) => name.startsWith('data/europe/') && !workshop(name) && name!==writingPath && name!==seminarPath);
 const seminarBytes=compressed(javascript.filter(([name])=>name===seminarPath));
 if (!seminarBytes || seminarBytes>11000) throw Error('Check the optional project series bundle.');
 console.log('Project series '+seminarBytes+' / 11000 bytes');
 const writingBytes=compressed(javascript.filter(([name])=>name===writingPath));
 if (!writingBytes || writingBytes>10000) throw Error('Check the on-demand writing workshop bundle.');
 console.log('Writing workshops '+writingBytes+' / 10000 bytes');
-const content = javascript.filter(([name]) => name.startsWith('data/') && !['europe','interview','devops','specializations','studio','social','field','appsec','engineering','quarter','academy','depth','transfer','studies','drills','reviews'].some(dir => name.startsWith('data/'+dir+'/')));
+const limits = {'europe-views.mjs':12000,'workshops/desk.mjs':6200,
+  'data/workshop/profile.mjs':5000,'data/workshop/fieldwork.mjs':22500,'data/europe/practice.mjs':27000,'data/europe/launch.mjs':9200};
+const optional=javascript.filter(([name])=>workshop(name));
+if (optional.length!==Object.keys(limits).length) throw Error('Unexpected workshop inventory');
+for(const [name,source] of optional){
+  const size=gzipSync(source).length;
+  if(!Object.hasOwn(limits,name)||size>limits[name])throw Error(name+' exceeds its on-demand budget');
+  console.log(name+' '+size+' / '+limits[name]+' bytes');
+}
+const content = javascript.filter(([name]) => !workshop(name) && name.startsWith('data/') && !['europe','interview','devops','specializations','studio','social','field','appsec','engineering','quarter','academy','depth','transfer','studies','drills','reviews'].some(dir => name.startsWith('data/'+dir+'/')));
 const europeBytes=compressed(europe);
 if (europeBytes>65000) throw Error('Language and relocation courses exceed budget.');
 console.log('Europe '+europeBytes+' / 65000 bytes');
