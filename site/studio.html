@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#101014">
+  <title>استودیوی کدنویسی · Mastery Lab</title>
+  <link rel="stylesheet" href="./studio.css">
+  <script type="module" src="./studio.mjs"></script>
+</head>
+<body>
+  <header>
+    <div class="bar frame">
+      <a href="https://parsa-emami.github.io/problem-solving-mastery/" dir="ltr" class="logo" lang="en"><span aria-hidden="true">&lt;/&gt;</span> Mastery Lab</a>
+      <nav aria-label="بخش‌ها">
+        <button id="workspace" aria-pressed="true">کدنویسی</button>
+        <button id="dashboard" aria-pressed="false">پیشرفت من</button>
+      </nav>
+      <span id="connection" role="status">بارگیری…</span>
+    </div>
+  </header>
+  <main class="frame">
+    <div id="bridge" hidden role="status">این پنجره را تا پایان تمرین باز نگه دار. می‌توانی به صفحهٔ دوره برگردی یا همین‌جا کد بنویسی.</div>
+    <div class="line heading">
+      <h1 id="title">استودیوی کدنویسی</h1>
+      <a id="direct" target="_blank" rel="noopener noreferrer" hidden>ورود مستقیم به استودیوی خصوصی</a>
+    </div>
+    <p id="status" role="status"></p>
+    <section id="work" aria-label="محیط تمرین" hidden>
+      <div class="selectors">
+        <label>مسیر یادگیری<select id="track" dir="ltr" lang="en"></select></label>
+        <label>درس عملی<select id="lesson"></select></label>
+        <label>فهرست ۴۰ پروژه<select id="area" dir="ltr" lang="en"></select></label>
+      </div>
+      <div class="panes">
+        <section class="panel brief" aria-label="راهنمای پروژه">
+          <div class="panelbar">
+            <span id="project" dir="ltr"></span>
+            <span id="best"></span>
+          </div>
+          <div class="scroll">
+            <div id="spec" lang="en" dir="ltr"></div>
+            <details id="teaching" open>
+              <summary id="lessonTitle"></summary>
+              <div id="lessonText"></div>
+              <label class="tick"><input id="done" type="checkbox"> تمرین تکمیلی را خودم بررسی کردم</label>
+            </details>
+            <div id="rules" lang="en" dir="ltr"></div>
+            <details open><summary>ورودی نمونه</summary><pre id="sample" dir="ltr"></pre></details>
+          </div>
+        </section>
+        <section class="panel editor" aria-label="ویرایش و اجرا">
+          <div class="panelbar">
+            <div class="line">
+              <label for="lang" class="sr">زبان برنامه‌نویسی</label>
+              <select id="lang" dir="ltr" lang="en">
+                <option value="js">JavaScript</option><option value="py">Python · MicroPython</option>
+              </select>
+              <button id="reset">بازنشانی</button>
+            </div>
+            <span id="saved"></span>
+          </div>
+          <div class="source" dir="ltr">
+            <pre id="numbers" aria-hidden="true"></pre>
+            <textarea id="code" aria-label="کد راه‌حل" aria-describedby="keys" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" wrap="off"></textarea>
+          </div>
+          <div class="line meta"><span id="keys">اجرای نمونه با <bdi>Ctrl + Enter</bdi> · خروج از ویرایشگر با <bdi>Esc</bdi> و <bdi>Tab</bdi></span><span id="cursor" dir="ltr"></span></div>
+          <div class="actions">
+            <button id="run" class="sample">اجرای نمونه</button>
+            <button id="grade" class="primary">ارزیابی با ۲۰ آزمون مخفی</button>
+          </div>
+          <details class="custom">
+            <summary>آزمون با ورودی دلخواه</summary>
+            <label>ورودی JSON<textarea id="input" dir="ltr" rows="5" spellcheck="false"></textarea></label>
+            <button id="try">اجرای ورودی من</button>
+          </details>
+          <div id="feedback" aria-live="polite"></div>
+        </section>
+      </div>
+      <div class="line lessonNav"><button id="prev">درس قبل</button><span id="focus"></span><button id="next">درس بعد</button></div>
+    </section>
+    <section id="progress" hidden>
+      <div id="summary"></div>
+      <h2>مسیرها و تمرین‌های تکمیلی</h2>
+      <p>ستون آزمون، پروژه‌های پذیرفته‌شدهٔ مشترک را هم می‌شمارد. علامت تمرین تکمیلی را خودت روی همین دستگاه ثبت می‌کنی.</p>
+      <div id="tracks"></div>
+      <div class="line">
+        <h2>عملکرد هر پروژه</h2>
+        <label>نمایش<select id="filter"><option value="all">همه</option><option value="todo">باقی‌مانده</option><option value="retry">نیاز به تمرین</option><option value="passed">پذیرفته‌شده</option></select></label>
+      </div>
+      <div id="projects"></div>
+    </section>
+    <details class="help">
+      <summary>راهنمای داوری، حریم خصوصی و محدودیت‌ها</summary>
+      <p>تابع همگام <bdi>solve(data)</bdi> باید مقدار قابل تبدیل به JSON برگرداند. چیزی چاپ نکن. در JavaScript از QuickJS و در Python از MicroPython استفاده می‌شود. فایل، شبکه، کتابخانه‌های Node.js و بخشی از کتابخانه‌های CPython در دسترس نیستند.</p>
+      <p>هر سؤال ۵ امتیاز دارد. برای قبولی فنی دست‌کم ۹۵، هر ۸ مورد تعارض و بازیابی و خروجی پایدار بدون خطای اجرا لازم است. نمونه و ورودی دلخواه فقط برای اشکال‌زدایی‌اند. امتیاز آزمون، رتبهٔ جهانی یا ارزیابی مدیریت تیم و کار در محیط واقعی نیست.</p>
+      <p>متن کد فقط هنگام اجرا به داور خصوصی فرستاده می‌شود. کد و علامت تمرین در همین مرورگر و همین دامنه می‌مانند. سرور، شناسهٔ حساب و نتیجهٔ ارزیابی را برای داشبورد ذخیره می‌کند. از دادهٔ واقعی یا محرمانه استفاده نکن.</p>
+      <p>هر دقیقه حداکثر ۱۲ اجرا. سقف کد ۲۴ کیبی‌بایت، ورودی ۱۶ و خروجی ۳۲ کیبی‌بایت است. برای هر مورد بودجهٔ محاسباتی و حافظهٔ محدود در نظر گرفته شده است.</p>
+    </details>
+  </main>
+</body>
+</html>

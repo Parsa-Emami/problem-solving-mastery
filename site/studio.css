@@ -1,0 +1,103 @@
+:root{color-scheme:dark;--base:#101014;--panel:#19191f;--soft:#22222c;--ink:#f5f4fb;--dim:#bfbece;--line:#373743;--mint:#86e9ca;--iris:#c3abff;--warn:#ffc19e}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--base);color:var(--ink);font:1rem/1.85 Tahoma,Arial,sans-serif}
+.frame{width:min(1460px,95%);margin:auto}
+header{border-bottom:1px solid var(--line);background:#15151b}
+.bar,.line,.panelbar,.actions,nav,.logo,.tick{display:flex;align-items:center;flex-wrap:wrap;gap:.7rem}
+.bar,.line,.panelbar{justify-content:space-between}
+.bar{min-height:4.5rem;direction:ltr;padding-block:.55rem}
+nav{direction:rtl;gap:.25rem}
+.logo{font:700 1.1rem system-ui;text-decoration:none;color:white}
+.logo span{color:var(--mint);font:700 1.2rem monospace}
+button,select,a,summary{touch-action:manipulation}
+button,select,textarea{color:inherit;font:inherit}
+select,button{border:1px solid var(--line);font-size:.93rem;min-height:42px;border-radius:9px;padding:.46rem .85rem;cursor:pointer;background:var(--soft);line-height:1.6}
+button:hover,select:hover,button[aria-pressed=true]{background:#30303c;border-color:#757488}
+button[aria-pressed=true]{color:var(--mint)}
+button:disabled{opacity:.55;cursor:default}
+a,summary{color:var(--mint);text-underline-offset:.3rem}
+a:hover,summary:hover{color:white}
+:focus-visible{outline:3px solid var(--iris);outline-offset:2px}
+h1,h2,h3,p,ol{margin:0}
+h1{font-size:clamp(1.4rem,2vw,1.85rem)}
+h2{font-size:1.2rem;line-height:1.55}
+h3{font-size:1rem;color:var(--iris)}
+.heading{margin-top:1.15rem}
+p,#focus,#connection,.meta,#saved,#best{color:var(--dim)}
+#connection,#direct,#best,#saved,.tick,small{font-size:.9rem}
+#connection{direction:rtl}
+#connection.on,#best,.ok{color:var(--mint)}
+#status:not(:empty),#bridge,.warn{color:var(--warn)}
+#status:not(:empty),#bridge{padding:.55rem 0}
+.selectors{display:grid;grid-template-columns:.85fr 1fr 1.15fr;gap:1rem;margin:1rem 0 1.25rem}
+label{font-size:.92rem;color:var(--dim)}
+select{display:block;width:100%;max-width:100%;margin-top:.3rem;color:var(--ink);text-overflow:ellipsis;appearance:none;padding-inline-end:2rem;background-image:linear-gradient(45deg,transparent 50%,var(--dim) 50%),linear-gradient(135deg,var(--dim) 50%,transparent 50%);background-position:16px center,21px center;background-size:5px 5px;background-repeat:no-repeat}
+select[dir=ltr]{background-position:calc(100% - 20px) center,calc(100% - 15px) center}
+select:hover{background-color:#2b2b35}
+.panes{display:grid;grid-template-columns:minmax(0, .87fr) minmax(0,1.25fr);gap:1rem;align-items:start}
+.panel,.help,.entry,#bridge{border:1px solid var(--line);border-radius:15px;background:var(--panel);overflow:hidden}
+.panelbar{padding:.7rem 1rem;min-height:4.25rem;border-bottom:1px solid var(--line);background:#1e1e27}
+#lang{margin:0;width:auto}
+#project{color:var(--iris);font:600 .96rem monospace}
+.scroll{padding:1.2rem;max-height:68vh;overflow:auto;scrollbar-gutter:stable}
+#spec,#rules{font:1rem/1.65 system-ui;overflow-wrap:anywhere}
+#spec p,#rules p,ol{margin:.55rem 0 1rem}
+ol{padding-left:1.5rem}
+li+li,#lessonText>*{margin-top:.6rem}
+summary{cursor:pointer;font-weight:bold;padding:.4rem 0}
+#teaching{background:#242131;border-inline-start:3px solid var(--iris);padding:.65rem 1rem;margin-block:1rem}
+#teaching summary{color:#e5daff}
+.tick{margin-top:.7rem;cursor:pointer}
+input{accent-color:var(--mint);width:1.1rem;height:1.1rem}
+pre,textarea{font:1rem/1.65 ui-monospace,Consolas,monospace;white-space:pre;tab-size:4}
+pre{margin:.5rem 0;overflow:auto}
+.source{display:grid;grid-template-columns:3.3rem minmax(0,1fr);background:#101116;height:clamp(320px,41vh,650px)}
+#numbers,#code{margin:0;height:100%;padding:1.05rem .8rem;border:0;background:transparent;border-radius:0;resize:none;white-space:pre}
+#numbers{overflow:hidden;text-align:right;user-select:none;color:#9595a8;border-right:1px solid var(--line)}
+textarea{border:1px solid var(--line);padding:.6rem;background:var(--base);color:var(--ink);display:block;width:100%;caret-color:var(--mint)}
+#code:focus{outline:2px solid var(--iris);outline-offset:-2px}
+.meta{font-size:.84rem;padding:.5rem 1rem;border-block:1px solid var(--line)}
+.actions,.custom,#feedback,#bridge{padding:.75rem 1rem}
+.primary{background:var(--mint);color:#0f251f;font-weight:bold}
+.primary:hover{background:#acf9e0}
+.sample{border-color:#8476aa;color:#e3d6ff}
+.custom{padding-block:.1rem .5rem}
+#feedback{border-top:1px solid var(--line);min-height:5rem;overflow-wrap:anywhere}
+.result,.stat{font-size:1.22rem;font-weight:bold}
+.bands,#summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:.6rem;margin:.6rem 0}
+.bands div,#summary div{padding:.6rem;background:var(--soft);border-radius:9px;text-align:center}
+.bands span,.stat{display:block}
+.lessonNav,.help{margin:1.2rem 0}
+#focus{font-size:.95rem;flex:1;text-align:center}
+.help{padding:1rem 1.25rem;margin-bottom:3rem}
+.help p{margin-top:.55rem;max-width:100ch}
+#tracks,#projects{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:.85rem;margin:1rem 0 2rem}
+.entry{padding:1rem;overflow-wrap:anywhere}
+.entry h3{margin-bottom:.45rem}
+.entry button{margin-block:.75rem 0;text-align:start}
+.entry progress{width:100%;accent-color:var(--mint)}
+#summary{margin:1rem 0 2rem;grid-template-columns:repeat(auto-fit,minmax(125px,1fr))}
+#summary div{padding:1rem}
+.stat{color:var(--mint);font-size:1.65rem}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:900px){
+ .panes,.selectors{grid-template-columns:minmax(0,1fr)}
+ .selectors{gap:.45rem}
+ .scroll{max-height:38vh}
+ .bar{justify-content:center}
+ .line .line,.panelbar .line{max-width:100%}
+ .lessonNav{display:grid;grid-template-columns:1fr 1fr}
+ #focus{grid-column:1/-1;grid-row:1}
+}
+@media(max-width:540px){
+ .bar{gap:.35rem 1rem}
+ .bar .logo{margin:auto}
+ nav{width:100%;justify-content:center;order:3}
+ .actions button{flex:1 0 100%}
+ .scroll,.panelbar{padding:.75rem}
+ .source{grid-template-columns:2.5rem minmax(0,1fr)}
+ .panelbar .line{gap:.3rem}
+ #lang{max-width:100%}
+ #numbers,#code{padding-inline:.5rem}
+}

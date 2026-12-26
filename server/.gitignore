@@ -1,0 +1,11 @@
+node_modules/
+raw.mjs
+qjs.mjs
+python/exam-python.wasm
+python/interpreter.mjs
+python/runtime.mjs
+private/
+dist/
+*.sqlite*
+*.jsonl
+*.local.json

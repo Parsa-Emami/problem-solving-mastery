@@ -47,7 +47,8 @@ function fieldworkDesk(root,store,key,{fieldwork,fieldReport,executablePanel,fin
     return;
   }
   root.append(head(c.title,focusAreas[c.id],back,jump('Study the topic',studyHref(c.id))),
-    actions(jump('Practice without answers',new URL('../practice40.html#'+c.id,import.meta.url).href,true)),
+    actions(jump('Practice without answers',new URL('../practice40.html#'+c.id,import.meta.url).href,true),
+      jump('Open project in studio',new URL('../studio.html?area='+c.id,import.meta.url).href)),
     card('1 · Make a prediction',p(c.brief),p(c.task),external('Primary reference',c.source)),
     card('2 · Change the conditions',p(c.change),p('Keep your original result. Identify one observation that would disprove your approach.'),
       journal(store,'field/'+c.id,'Prediction, command or method, observed output and failure boundary',true)),

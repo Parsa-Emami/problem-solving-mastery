@@ -1,0 +1,18 @@
+{
+  "name": "mastery-private-judge",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "runtimes": "node prepare-js.mjs && cd python && node build-python.mjs && node build-esm.mjs",
+    "check": "node --disallow-code-generation-from-strings python/check-python.mjs ./python/runtime.mjs && node --disallow-code-generation-from-strings check-js.mjs",
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@jitl/quickjs-wasmfile-release-sync": "0.32.0",
+    "@micropython/micropython-webassembly-pyscript": "1.29.0-6",
+    "binaryen": "134.0.0",
+    "esbuild": "0.28.2",
+    "quickjs-emscripten-core": "0.32.0",
+    "wabt": "1.0.39"
+  }
+}

@@ -27,6 +27,8 @@ function task(focus=false){
     return;
   }
   const spec=specs[key];
+  const studio=make('a','تمرین در محیط کدنویسی');
+  studio.href='./studio.html?area='+key;
   const intro=make('div'),rules=make('ol');
   intro.dir='ltr';
   intro.lang='en';
@@ -46,7 +48,7 @@ function task(focus=false){
   }
   lang.onchange=commands;
   commands();
-  panel.replaceChildren(intro,make('h3','کد خودت را اجرا کن'),label,file,
+  panel.replaceChildren(studio,intro,make('h3','کد خودت را اجرا کن'),label,file,
     make('p','فقط کد مورد اعتمادت را به‌صورت محلی اجرا کن. فرمان دوم بانک خصوصی تمرین را لازم دارد.'),command);
   if(focus)panel.focus();
 }

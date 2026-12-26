@@ -103,6 +103,14 @@ try {
       const download=await page.request.get(url);
       if(!download.ok()||(await download.body()).readUInt32LE(0)!==0x04034b50)throw Error('Missing practice ZIP');
       console.log('Verified 40 answer-free exams and live practice ZIP');
+      await page.getByRole('link',{name:'تمرین در محیط کدنویسی'}).click();
+      await page.locator('#area option[value="craft"]').waitFor({state:'attached'});
+      if(await page.locator('#area').inputValue()!=='craft'||await page.locator('#area option').count()!==40||
+         await page.locator('#track option').count()!==17)throw Error('Incomplete online workspace');
+      await page.locator('#lang').selectOption('py');
+      if(!(await page.locator('#code').inputValue()).includes('def solve'))throw Error('Missing Python template');
+      await page.locator('#direct').waitFor();
+      console.log('Verified live coding studio, 17 learning tracks, 40 projects and language switching');
     }
     if (hash === '#academy/europe/nl/1') await page.getByText(/^A0-01 ·/).waitFor();
     if (hash === '#academy/europe/docker') await page.getByRole('link',{name:'Laravel Compose · three-day lab'}).waitFor();

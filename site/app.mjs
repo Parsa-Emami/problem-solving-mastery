@@ -137,6 +137,7 @@ function render() {
   const devops = track === devopsTrack;
   const specialization = engineeringTrack(track) || track === securityTrack || isSpecialization(track);
   curriculumTabs.select(track);
+  $('#track-studio').href = new URL('./studio.html?track='+(interviewMode?'interview':track),import.meta.url).href;
   refreshPlan();
   for (const name of views) {
     const nav = $('[data-view="'+name+'"]');
