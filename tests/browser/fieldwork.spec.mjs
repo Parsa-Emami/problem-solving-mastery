@@ -1,8 +1,11 @@
 import {test,expect} from '@playwright/test';
 import {ids,getSuite} from '../../site/data/workshop/engine/registry.mjs';
 import {stretch} from '../../site/data/workshop/engine/stretch.mjs';
+import {readFile} from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 
+const finals=Object.assign({},...await Promise.all(['delivery','assurance','platform'].map(async name=>
+  JSON.parse(await readFile(new URL('../../site/data/workshop/finals/'+name+'.json',import.meta.url),'utf8')))));
 const button=(page,name)=>page.getByRole('button',{name,exact:true});
 const open=(page,id='')=>page.goto('/#academy/europe/field'+(id?'/'+id:''));
 test.beforeEach(async({page})=>{await page.setViewportSize({width:320,height:820});});
@@ -26,6 +29,8 @@ test('run every browser suite and check its separate transfer assignment on mobi
     const {contract,fixtures}=getSuite(id);
     await expect(page.getByText('python3 labs/projects/run.py '+id,{exact:true})).toBeVisible();
     await expect(page.getByRole('link',{name:'Open project guide'})).toHaveAttribute('href',/labs\/projects\/[-a-z_]+\.md$/);
+    await expect(page.getByText('python3 labs/finals/run.py '+id+' --report tests.json',{exact:true})).toBeVisible();
+    for(const text of Object.values(finals[id]))await expect(page.getByText(text,{exact:true})).toBeVisible();
     await expect(page.getByText(contract,{exact:true})).toBeVisible();
     await expect(page.getByLabel('Test input').locator('option')).toHaveCount(fixtures.length);
     await button(page,'Run reference checks').click();
@@ -68,4 +73,28 @@ test('predict before revealing evidence, switch inputs, and open the native edit
   await button(page,'Run reference checks').click();
   const audit=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
   expect(audit.violations.map(v=>[v.id,v.nodes.map(n=>n.target)])).toEqual([]);
+});
+
+test('find the final, score examples offline and download a private brief without granting credit',async({page,context})=>{
+  await open(page);
+  await page.getByLabel('Find an area or problem').fill(finals.architecture.title);
+  await page.locator('.eu-course .eng-phases article').getByRole('link').click();
+  await page.getByText('Top 1% target · practice rubric',{exact:true}).click();
+  const levels=page.getByLabel(/^Practice level ·/);
+  await expect(levels).toHaveCount(5);
+  await context.setOffline(true);
+  for(let i=0;i<5;i++)await levels.nth(i).selectOption(i===4?'3':'4');
+  await expect(page.getByText(/^Practice estimate · 95\/100/)).toContainText('No credit recorded.');
+  await fits(page,'expanded assessment');
+  const saved=page.waitForEvent('download');
+  await button(page,'Download final brief').click();
+  const file=await saved;
+  expect(file.suggestedFilename()).toBe('final-architecture.md');
+  const body=await readFile(await file.path(),'utf8');
+  expect(body).toContain(finals.architecture.metric);
+  expect(body).toContain('Independent transfer · practice level 3');
+  await expect(page.locator('.eu-course input[type=checkbox]')).not.toBeChecked();
+  await context.setOffline(false);
+  await page.reload();
+  await expect(levels.first()).toHaveValue('0');
 });

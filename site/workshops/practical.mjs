@@ -3,6 +3,8 @@ import {panelCard as card} from '../curriculum-ui.mjs';
 import {actions,code,external,fold,status,download} from '../session-view.mjs';
 import {audit,getSuite,ids,matches} from '../data/workshop/engine/registry.mjs';
 import {stretch} from '../data/workshop/engine/stretch.mjs';
+import {finalIntro} from './finals.mjs';
+export {finals,finalPanel} from './finals.mjs';
 export {fieldwork} from '../data/workshop/fieldwork.mjs';
 
 const projects=await fetch(new URL('../data/workshop/projects.json',import.meta.url)).then(r=>{
@@ -32,7 +34,7 @@ export function fieldReport(){
         ['# Fieldwork · reference only',new Date().toISOString(),result.textContent,...lines].join('\n\n'))));
   },'button primary');
   return card('Check the workshop',p('Each suite runs a reference function and a version with one deliberate defect. This tests the examples. Your own results and peer reviews stay separate.'),
-    actions(run,kit(),guide()),result,report,
+    actions(run,kit(),guide()),result,report,finalIntro(),
     fold('Run the integration projects',p('Download the kit. Start from its root and choose one ID. Each project checks real local effects with fictional inputs. The full suite also starts a disposable Kubernetes cluster. See prerequisites before running.'),
       code('python3 labs/projects/run.py --list\npython3 labs/projects/run.py architecture backend'),projectGuide('README')));
 }

@@ -33,26 +33,51 @@ jobs:
           cd "$RUNNER_TEMP/kit/labs/projects"
           npm ci --ignore-scripts
           node_modules/.bin/playwright install --with-deps chromium
-      - name: Execute every project including a disposable kind cluster
+      - name: Execute all projects and their final challenges from the archive
         run: |
           cd "$RUNNER_TEMP/kit"
-          python3 labs/projects/run.py --all --report "$RUNNER_TEMP/project-report.json"
+          python3 labs/finals/run.py --all --report "$RUNNER_TEMP/project-report.json"
       - name: Check the execution inventory and record evidence
         if: always()
         run: |
+          cd "$RUNNER_TEMP/kit"
           python3 - <<'PY'
           import json, os
           from pathlib import Path
           report = json.loads((Path(os.environ['RUNNER_TEMP'])/'project-report.json').read_text())
           print(json.dumps(report['summary']))
+          expected = json.loads(Path('site/data/workshop/projects.json').read_text())
+          if len(expected) != 40 or [r['area'] for r in report['areas']] != list(expected):
+              raise SystemExit('Incomplete course inventory')
           with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as out:
               print('## Installed lab kit', os.environ['GITHUB_SHA'], file=out)
-              print('| Area | Executed | Expected | Passed |\n| --- | --- | --- | --- |',file=out)
+              print('| Area | Project tests | Final tests | Passed |\n| --- | --- | --- | --- |',file=out)
               for row in report['areas']:
-                  print('| {area} | {tests} | {planned} | {passed} |'.format(**row),file=out)
-          if len({row['area'] for row in report['areas']}) != 40 or not all(
-              row['passed'] and row['tests'] == row['planned'] >= 2 and not row['skipped']
-              for row in report['areas']
-          ):
-              raise SystemExit('Project coverage incomplete')
+                  print('| {area} | {project[tests]} | {final[tests]} | {passed} |'.format(**row),file=out)
+          for row in report['areas']:
+              for group, minimum in [('project',2), ('final',1)]:
+                  r = row[group]
+                  if not (r['passed'] and r['tests'] == r['planned'] >= minimum and not r['skipped']):
+                      raise SystemExit('Incomplete execution for '+row['area'])
+          PY
+      - name: Exercise traffic shifts, storage recovery and private Git reviews
+        run: |
+          cd "$RUNNER_TEMP/kit"
+          python3 -m unittest discover -s labs/finals -p 'check_*.py' -v
+      - name: Verify a real rollout, readiness rejection and rollback in a fresh kind cluster
+        run: |
+          cd "$RUNNER_TEMP/kit"
+          python3 labs/finals/cluster.py --report "$RUNNER_TEMP/cluster.json"
+          python3 labs/finals/production.py all --report "$RUNNER_TEMP/rollout.json"
+          cd labs/finals
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          from catalog import FINALS, read
+          from team import reports
+          root = Path(os.environ['RUNNER_TEMP'])
+          artifacts = [read(root/f'{name}.json') for name in ('project-report','rollout','cluster')]
+          for key in FINALS:
+              reports(key, *artifacts)
+          print('Validated technical evidence for all 40 finals against the installed kit')
           PY

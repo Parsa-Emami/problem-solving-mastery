@@ -19,7 +19,7 @@ const sample=(text,lang)=>Object.assign(el('p',text,'eu-sample'),{dir:'ltr',lang
 const blank=()=>el('div','','eng-form');
 const stored=ok=>ok?'ذخیره شد.':'فقط در همین برگه ماند. نسخهٔ پشتیبان بگیر.';
 
-function fieldworkDesk(root,store,key,{fieldwork,fieldReport,executablePanel}){
+function fieldworkDesk(root,store,key,{fieldwork,fieldReport,executablePanel,finals,finalPanel}){
   root.dir='ltr';
   root.lang='en';
   const back=go('All independent cases','field');
@@ -31,9 +31,9 @@ function fieldworkDesk(root,store,key,{fieldwork,fieldReport,executablePanel}){
     const search=field(filter,'Find an area or problem','input',{type:'search',maxLength:80});
     function render(){
       const q=search.value.trim().toLowerCase();
-      const shown=fieldwork.filter(x=>[x.id,focusAreas[x.id],x.title,x.brief].join(' ').toLowerCase().includes(q));
+      const shown=fieldwork.filter(x=>[x.id,focusAreas[x.id],x.title,x.brief,finals[x.id].title].join(' ').toLowerCase().includes(q));
       msg.textContent=shown.length+' cases shown';
-      list.replaceChildren(...shown.map(x=>card(focusAreas[x.id],p(x.title),
+      list.replaceChildren(...shown.map(x=>card(focusAreas[x.id],p(x.title),p('Final · '+finals[x.id].title),
         el('small',(rows['field/'+x.id]?.note?.done?'Recorded':'Open')+' · Executable checks'),
         go('Open · '+x.title,'field/'+x.id))));
     }
@@ -53,7 +53,7 @@ function fieldworkDesk(root,store,key,{fieldwork,fieldReport,executablePanel}){
     card('4 · Compare and defend',fold('Review after attempting the change',p(c.review),
       p('Run the reference and deliberately faulty versions from the extracted kit. Save a smaller counterexample.'),code('node labs/fieldwork/check.mjs '+c.id)),
       p('A recorded note is a self-assessment. Take the independent transfer test and document feedback separately.'),
-      actions(jump('Transfer test',transferHref(c.id)),jump('Professional review',reviewHref(c.id)),go('Choose another case','field'))));
+      actions(jump('Transfer test',transferHref(c.id)),jump('Professional review',reviewHref(c.id)),go('Choose another case','field'))),finalPanel(c.id));
 }
 
 function conversation(root,store,key,c,n,today,{practice}){

@@ -90,7 +90,12 @@ try {
       await page.getByText(/^Reference passed ·/).waitFor();
       await page.getByText('python3 labs/projects/run.py craft',{exact:true}).waitFor();
       await page.getByRole('link',{name:'Open project guide'}).waitFor();
-      console.log('Verified live fieldwork reference, defect comparison and integration project');
+      await page.getByText('python3 labs/finals/run.py craft --report tests.json',{exact:true}).waitFor();
+      await page.getByRole('button',{name:'Download final brief'}).waitFor();
+      await page.getByText('Top 1% target · practice rubric',{exact:true}).click();
+      await page.getByLabel('Practice level · Team leadership').selectOption('3');
+      await page.getByText(/^Practice estimate · 15\/100/).waitFor();
+      console.log('Verified live fieldwork reference, defect comparison, integration project and final rubric');
     }
     if (hash === '#academy/europe/nl/1') await page.getByText(/^A0-01 ·/).waitFor();
     if (hash === '#academy/europe/docker') await page.getByRole('link',{name:'Laravel Compose · three-day lab'}).waitFor();

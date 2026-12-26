@@ -24,7 +24,7 @@ const validationIndex = Buffer.from([
 const bundle = await Promise.all(staticFiles.map(async name =>
   [name,name==='study-index.mjs' ? Buffer.from('export const studyIndex='+JSON.stringify(studyIndex)+';\n')
     : name === 'data/curriculum-refs.mjs' ? validationIndex : await readFile(join(source,name))]));
-const archive = execFileSync('python3',[fileURLToPath(new URL('./pack-labs.py',import.meta.url))],{input:lessonBook()});
+const archive = execFileSync('python3',[fileURLToPath(new URL('./pack-labs.py',import.meta.url))],{input:lessonBook(),maxBuffer:4 * 1024 * 1024});
 bundle.push(['lab-kit.zip',archive]);
 const javascript = bundle.filter(([name]) => name.endsWith('.mjs'));
 const workshop = name => name==='europe-views.mjs'||name.startsWith('workshops/')||name.startsWith('data/workshop/')||
@@ -56,7 +56,7 @@ const writingBytes=compressed(javascript.filter(([name])=>name===writingPath));
 if (!writingBytes || writingBytes>10000) throw Error('Check the on-demand writing workshop bundle.');
 console.log('Writing workshops '+writingBytes+' / 10000 bytes');
 const limits = {
-  'workshops/practical.mjs':3200,'workshops/editor.mjs':3400,
+  'workshops/practical.mjs':3200,'workshops/finals.mjs':2800,'workshops/editor.mjs':3400,
   'data/workshop/engine/registry.mjs':2000,'data/workshop/engine/original.mjs':4800,
   'data/workshop/engine/foundations.mjs':10500,'data/workshop/engine/systems.mjs':11000,
   'data/workshop/engine/controls.mjs':11500,'data/workshop/engine/stretch.mjs':6400,

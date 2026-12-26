@@ -72,7 +72,8 @@ with zipfile.ZipFile(sys.argv[1]) as archive:
     assert "Turn a rounding complaint into a regression test" in workbook
     import posixpath, re
     for doc in ("docs/principal-90.md","docs/decision-studio-fa.md","docs/docker-practicum-fa.md",
-                "docs/relocation-workshop-fa.md","docs/europe.md","labs/engine-matrix/README.md"):
+                "docs/relocation-workshop-fa.md","docs/europe.md","labs/engine-matrix/README.md",
+                "labs/finals/README.md","labs/finals/leadership-fa.md","labs/finals/production-fa.md"):
         for href in re.findall(r"\\]\\(([^)]+)\\)", archive.read(doc).decode()):
             link = href.split("#",1)[0]
             if link and "://" not in link:
@@ -81,10 +82,15 @@ with zipfile.ZipFile(sys.argv[1]) as archive:
     assert archive.read("docs/decision-studio-fa.md").count(b"](../LESSONS.md") == 4
     assert archive.read("docs/docker-practicum-fa.md") and archive.read("docs/relocation-workshop-fa.md")
     for path in archive.namelist():
-        if path == 'site/data/workshop/projects.json' or path.startswith(("labs/projects/","labs/fieldwork/","site/data/workshop/engine/","tests/fieldwork-")):
+        if path == 'site/data/workshop/projects.json' or path.startswith(("labs/finals/","site/data/workshop/finals/","labs/projects/","labs/fieldwork/","site/data/workshop/engine/","tests/fieldwork-")):
             archive.extract(path,sys.argv[2])
     assert workbook.count("**Independent challenge · day 7**") == 40
     assert workbook.count("**Executable contract**") == 40
+    assert workbook.count("**Final deliverable**") == workbook.count("**Acceptance metric**") == 40
+    for path in ('labs/finals/README.md','labs/finals/leadership-fa.md','labs/finals/production-fa.md',
+                 'labs/finals/Dockerfile','labs/finals/check_production.py','labs/finals/check_team.py',
+                 'labs/projects/final-probe.mjs'):
+        assert len(archive.read(path)) > 100
     for path in ("site/fieldwork-editor.html","site/workshops/editor.mjs","tests/test_fieldwork_native.py","site/data/workshop/fieldwork.mjs","labs/engine-matrix/run.py",
                  "labs/engine-matrix/test_runner.py","labs/engine-matrix/README.md","labs/europe/commerce.sql"):
         archive.extract(path,sys.argv[2])
@@ -144,6 +150,22 @@ with zipfile.ZipFile(sys.argv[1]) as archive:
       assert.ok(manual.length>500,guide);
     }
     assert.match(execFileSync('python3',['labs/projects/run.py','network'],offline),/"passed": 1/);
+    const finals=execFileSync('python3',['labs/finals/run.py','--list'],offline).trim().split('\n');
+    assert.deepEqual(finals.map(row=>row.split('\t')[0]),Object.keys(projects));
+    assert.ok(finals.every(row=>Number(row.split('\t')[2])>=1));
+    const capstone=JSON.parse(execFileSync('python3',['labs/finals/run.py','craft','--report','trial.json'],offline));
+    assert.equal(capstone.selected,1);
+    assert.equal(capstone.passed,1);
+    assert.equal(capstone.skipped,0);
+    assert.ok(capstone.finals>=1);
+    for(const args of [['craft','craft'],['unknown'],['craft','--report','trial.json']]){
+      assert.notEqual(spawnSync('python3',['labs/finals/run.py',...args],offline).status,0);
+    }
+    execFileSync('python3',['labs/finals/team.py','init','private-packet','craft'],offline);
+    const packet=JSON.parse(await readFile(join(offline.cwd,'private-packet/submission.json'),'utf8'));
+    assert.equal(packet.area,'craft');
+    assert.equal(Object.keys(packet.rubric).length,5);
+    assert.equal(spawnSync('python3',['labs/finals/team.py','check','private-packet'],offline).status,2);
     const mine=()=>spawnSync(process.execPath,['labs/fieldwork/check.mjs','--mine','--json','interview-90'],offline);
     const student=join(offline.cwd,'labs/fieldwork/student.mjs');
     const empty=mine();

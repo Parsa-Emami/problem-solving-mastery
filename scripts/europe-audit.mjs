@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs';
 import {profile13} from '../site/data/workshop/profile.mjs';
 import {practice} from '../site/data/europe/practice.mjs';
 import {launch} from '../site/data/europe/launch.mjs';
@@ -15,6 +16,8 @@ import {destinations,journey,checked} from '../site/data/europe/destinations.mjs
 import {bridges} from '../site/data/europe/bridges.mjs';
 import {localDate,daysBetween} from '../site/data/calendar.mjs';
 
+const finals=Object.assign({},...['assurance','delivery','platform'].map(name=>
+  JSON.parse(readFileSync(new URL('../site/data/workshop/finals/'+name+'.json',import.meta.url),'utf8'))));
 const links=rows=>rows.filter(Boolean).map(([label,url])=>'['+label+']('+url+')').join(' · ');
 const matchCount=set=>Object.fromEntries(Object.entries(set).map(([id,list])=>[id,list.length]));
 const courses=Object.entries(languages);
@@ -63,6 +66,13 @@ for(const c of fieldwork)out.push('### '+c.title+' · '+c.id,c.brief,c.task,c.ch
   '**Independent challenge · day 7**',stretch[c.id],
   '**Day 30** · Have a peer change the input and reproduce the result from a clean copy. Record the first failure and your correction.',
   '**Review**',c.review,'[Source]('+c.source+')');
+out.push('## Final projects','[Start here](labs/finals/README.md) · [Lead a team](labs/finals/leadership-fa.md) · [Rehearse a release](labs/finals/production-fa.md)');
+for (const {id} of fieldwork){
+  const {title,mission,deliverable,metric,handoff,incident,rollback,defense}=finals[id];
+  out.push('### '+title+' · '+id,mission,'**Final deliverable**',deliverable,'**Acceptance metric**',metric,
+    '**Handoff**',handoff,'**Incident**',incident,'**Recovery**',rollback,'**Defense**',defense,
+    '`python3 labs/finals/run.py '+id+' --report tests.json`');
+}
 if(process.argv.includes('--book')) console.log(out.join('\n\n'));
 else console.log(JSON.stringify({checked,ageDays:daysBetween(checked,localDate()),
   languages:courses.map(([id,c])=>({id,lessons:c.lessons.length,cards:words[id].length,assessments:probes[id].length,sources:[c.input,c.more,c.model].filter(Boolean)})),

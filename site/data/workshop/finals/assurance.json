@@ -1,0 +1,142 @@
+{
+  "ceh": {
+    "title": "Audit a disputed access attestation",
+    "mission": "Reconcile two synthetic departure tickets across shifts. Measure elapsed minutes from opening to independent confirmation and preserve the original owner.",
+    "deliverable": "Submit the immutable intake sequence, before and after bounds, rejected batch evidence and a release decision for the cohort.",
+    "handoff": "Give the access owner the unresolved ticket and ask the audit lead to verify the final confirmation against its opening time.",
+    "incident": "A valid late-arriving confirmation is bundled with an edit to a previously confirmed ticket. A partial import would hide the discrepancy.",
+    "rollback": "Reject the entire update, reopen the original register and resubmit only the uncontested confirmation.",
+    "defense": "Why does counting confirmations instead of unique tickets make a replay dangerous to this audit?",
+    "metric": "Release only when 2 of 2 unique tickets have confirmed removal within 240 minutes. A rejected batch adds 0 rows."
+  },
+  "pen200": {
+    "title": "Reconcile successive custody holds",
+    "mission": "Trace one fictional exhibit through two independent preservation orders. Derive the earliest permissible disposal day after each release.",
+    "deliverable": "Produce a dated authority chain, the final receipt decision and a reviewer summary containing only aggregate dispositions.",
+    "handoff": "Pass the release chronology to the records custodian and have the scope owner verify that the reviewer copy excludes private identifiers.",
+    "incident": "A receipt dated after the first release arrives after a second hold has expired. Its date falls inside that second hold.",
+    "rollback": "Quarantine the disputed assertion, keep disposal pending and recheck the replacement receipt against the most recent release.",
+    "defense": "Which evidence would distinguish a late delivery of a valid receipt from disposal during an active hold?",
+    "metric": "For releases on days 8 and 12, reject day 11 and accept day 12. Expose 0 exhibit identifiers in the 3-line summary."
+  },
+  "pen210": {
+    "title": "Resolve competing asset claims",
+    "mission": "Reconcile a training-room transfer with a retirement record from the same synthetic inventory export. Separate custody, assignment and export completeness.",
+    "deliverable": "Submit three successive register snapshots with per-asset blockers and a signed-off reconciliation checklist.",
+    "handoff": "Assign the transfer discrepancy to the custody reviewer and the missing export coverage to the inventory owner before the next shift.",
+    "incident": "The transfer is signed and correctly assigned, yet a disposal receipt also exists. A different retirement is supported only by a partial export.",
+    "rollback": "Withdraw the batch claim, correct the conflicting custody assertion and wait for a complete replacement export before reissuing it.",
+    "defense": "Why can a matching handover and management destination still leave physical custody unresolved?",
+    "metric": "Close 2 of 2 assets only after both independent blockers clear. A single incomplete export must still block publication."
+  },
+  "soc200": {
+    "title": "Rebuild a disputed event window",
+    "mission": "Track two services that reuse an event ID across the five-minute boundary. Preserve the cutoff report while each owner resolves a different timestamp conflict.",
+    "deliverable": "Submit the arrival transcript, provisional and corrected totals, separate owner decisions and the original publication.",
+    "handoff": "Give each source owner their service-specific versions and ask the reporting lead to verify both decisions before release.",
+    "incident": "One event moves into the window and another moves out. An unchanged aggregate can conceal two disputed identities.",
+    "rollback": "Freeze publication, reject a proposed timestamp absent from the log and restore the earlier report for comparison.",
+    "defense": "How can two reports with equal counts describe different incidents, and what audit information proves the difference?",
+    "metric": "At minute 7 count 1 event. Hold while either of 2 conflicts remains and retain both corrections even when the final count is 1."
+  },
+  "th200": {
+    "title": "Certify recall at the boundary",
+    "mission": "Decide whether a fixed synthetic batch can meet its recall floor without assuming a prevalence among unreviewed records.",
+    "deliverable": "Submit the confusion table, best and worst assignments, one reviewed silent record and a reproducible threshold decision.",
+    "handoff": "Give the review lead the remaining unknown IDs and ask the assurance owner to verify the worst-case denominator.",
+    "incident": "A reviewer proposes changing a confirmed relevant alert to benign as part of a batch that also resolves a silent record.",
+    "rollback": "Discard the mixed batch, verify the original labels remain intact and replay only the admissible silent review.",
+    "defense": "Why can a claim become provable with unknown records still outstanding, and which denominator supports it?",
+    "metric": "Hold at a lower bound of 6/9. Permit release at 6/8 exactly, with 2 unknown records remaining and 0 revised known labels."
+  },
+  "ir200": {
+    "title": "Reopen an incident after closure",
+    "mission": "Reconstruct a checkout incident whose reconciled zero balance is contradicted by a later order import. Issue a carefully scoped correction.",
+    "deliverable": "Produce the first closure, the corrected public update and a private chronology that distinguishes superseded checks from current evidence.",
+    "handoff": "Return the new count to the ledger owner and give payment and checkout owners separate verification tasks before declaring recovery again.",
+    "incident": "Three pending orders appear after sign-off. An earlier payment check is submitted again with a timestamp before the correction.",
+    "rollback": "Preserve the original closure as history, reject the backdated check and reopen verification from the latest order count.",
+    "defense": "Which statements in the earlier bulletin remain defensible after the new import and which require fresh evidence?",
+    "metric": "Reopen all 3 owner checks and release a correction of at most 65 words. Close again only at 0 pending with 3 fresh confirmations."
+  },
+  "detection": {
+    "title": "Qualify a mixed-schema exporter",
+    "mission": "Validate a fictional exporter that sometimes emits both schema fields and sometimes serializes Boolean values as numbers. Keep verified review jobs available.",
+    "deliverable": "Submit the normalized rows, distinct review queue and a clean replay in a separate run with a cutover recommendation.",
+    "handoff": "Give the schema maintainer the two malformed encodings and give the review lead only unambiguous denied jobs.",
+    "incident": "A dual-field row appears consistent and a numeric zero resembles false. Accepting either would mask an undocumented contract change.",
+    "rollback": "Keep the previous mapping active, preserve the rejected feed and requalify corrected producer output on a fresh run.",
+    "defense": "What could go wrong if the adapter silently chose a preferred field or relied on truthiness?",
+    "metric": "Flag 2 malformed jobs while retaining 1 definite review. Cut over only after 3 valid schema pairs produce exactly 2 distinct denials."
+  },
+  "social-90": {
+    "title": "Detect silent under-reporting",
+    "mission": "Run three fictional paper rounds with the same class balance. Evaluate whether falling queue demand conceals missed escalations.",
+    "deliverable": "Produce per-round confusion matrices, a decision for the no-escalation round and a coaching note without individual rankings.",
+    "handoff": "Give the facilitator a matched replacement deck and ask the desk lead to preserve a separate channel for uncertainty.",
+    "incident": "A quiet round is described as perfectly precise. A replacement deck then repeats a card, invalidating the comparison.",
+    "rollback": "Reject the duplicated deck, retain the prior score and rerun a balanced round with unique card identifiers.",
+    "defense": "How would you distinguish improved judgment from a reluctance to raise concerns when review demand falls?",
+    "metric": "Use 8 relevant and 12 routine cards per round. With zero escalations, report precision as unavailable. Require at least 7 hits within 12 reviews."
+  },
+  "ai300": {
+    "title": "Budget ambiguity across language groups",
+    "mission": "Fit a small balanced text classifier on fictional examples. Compare a known-word tie with an unseen message and inspect review demand by group.",
+    "deliverable": "Submit the training CSV, held-out CSV, fitted model and two evaluation revisions with confidence and review files.",
+    "handoff": "Give the review manager both deferred IDs and ask the model owner to document group coverage before expanding the queue.",
+    "incident": "A permissive score threshold still leaves a tied prediction and a vocabulary gap. The desk loses one review slot.",
+    "rollback": "Block promotion under reduced capacity, retain the prior policy evidence and rerun with sufficient staffing before reconsidering.",
+    "defense": "Why should a tied score and a message with no known terms both defer even though their confidence fields differ?",
+    "metric": "At threshold 0.5 answer 4 of 6 records with 2 answers per group. Two review slots suffice and 1 slot must block promotion."
+  },
+  "response": {
+    "title": "Budget a second recovery attempt",
+    "mission": "Stage an isolated fast restore, force a post-copy health failure and determine the last safe minute to begin a second independent validation.",
+    "deliverable": "Submit both recovery journals, the reopened live rows after rollback and validator evidence for two retry schedules.",
+    "handoff": "Give the recovery lead the last feasible retry start and have an independent validator verify the candidate before traffic approval.",
+    "incident": "The first validation succeeds but the health check rolls back the copy. A shift change threatens the remaining recovery budget.",
+    "rollback": "Keep the original live rows, preserve the staged candidate and verify both after a process restart before authorizing a retry.",
+    "defense": "Why must a successful first validation be repeated, and how does that affect the latest safe retry time?",
+    "metric": "Preserve 2 live rows after rollback. An 8-minute retry starting at minute 52 may promote 3 rows by minute 60. Starting at 53 must hold."
+  },
+  "red-readiness-90": {
+    "title": "Separate safety release from readiness",
+    "mission": "Use offline role cards and a local recovery journal to separate timely acknowledgement, safety authority and the operational recovery deadline.",
+    "deliverable": "Submit a recorder timeline, the restart decision and a separate deadline assessment after reopening the exercise.",
+    "handoff": "Give the safety lead both acknowledgement times and ask the recovery coordinator to recompute the remaining validation window independently.",
+    "incident": "Both owners acknowledge on time. The coordinator attempts a restart before the safety lead releases the exercise, which delays validation.",
+    "rollback": "Keep the checkpoint paused through unauthorized attempts. After safety release, retain the old live state if validation finishes too late.",
+    "defense": "How can every communication objective pass while the recovery team must still refuse promotion?",
+    "metric": "Require 2 acknowledgements within 2 minutes. A safety release at minute 53 allows validation but completion at 61 exceeds the 60-minute limit."
+  },
+  "node": {
+    "title": "Publish a multilingual archive safely",
+    "mission": "Import a UTF-8 archive containing an intentional replacement character, split separators and a final unterminated record. Distinguish valid text from malformed bytes.",
+    "deliverable": "Provide a byte fixture, decoded JSON, results at several chunk sizes and a byte-for-byte comparison after rejected imports.",
+    "handoff": "Give the archive steward the failed input offset and ask the platform owner to verify source and target file identity.",
+    "incident": "A damaged tail follows valid records. During recovery a second pathname points to the source file itself.",
+    "rollback": "Preserve the last complete publication, remove temporary output and retry with repaired bytes and a distinct destination.",
+    "defense": "Why do character replacement policies and path-string equality both fail to protect this archive?",
+    "metric": "Match all 4 records at 3 chunk sizes under a 4-byte limit. Reject malformed input and hard-linked output with 0 source changes."
+  },
+  "interview-90": {
+    "title": "Reconcile rankings across partitions",
+    "mission": "Demonstrate how a globally frequent label disappears from every local winner list. Recover a deterministic ranking from the complete ordered stream.",
+    "deliverable": "Provide the two partition reports, the combined ranking, a tie-breaking proof and a cost argument for the exact count map.",
+    "handoff": "Give the analytics owner the smallest counterexample and ask the ingestion owner to preserve global order for tied labels.",
+    "incident": "A partition loses its runner-up during aggregation. A later oversized record threatens the corrected publication.",
+    "rollback": "Keep the last complete ranking, discard the failed merge and reconstruct from valid ordered raw partitions.",
+    "defense": "Why is merging only local winners insufficient, and which state still grows with distinct label count?",
+    "metric": "Across 2 partitions the local runner-up wins globally with 4 occurrences. Break a 3-to-3 tie by first position and preserve the report on rejection."
+  },
+  "mastery-24": {
+    "title": "Verify a mandatory route checkpoint",
+    "mission": "Build a rectangular weighted grid with one opening in a barrier. Derive an exact route count from independent path segments and test the transpose.",
+    "deliverable": "Submit both rectangular inputs, a combinatorial oracle, a sealed-barrier control and the exact decimal results from the rolling solver.",
+    "handoff": "Give the route planner an explanation of the checkpoint toll and ask the data owner to reject nonintegral cost tokens before publication.",
+    "incident": "Closing the only opening disconnects the destination. A second export also contains a decimal cost that rounds to an integer.",
+    "rollback": "Retain the previous valid batch when parsing fails. Reopen the checkpoint and compare both orientations before publishing again.",
+    "defense": "Why do segment counts multiply at a mandatory checkpoint, and which cost would be counted twice if the segments were summed naively?",
+    "metric": "Both orientations must agree exactly on a route count above 2^53 and a cost of 7. The sealed barrier must yield 0 routes and null cost."
+  }
+}

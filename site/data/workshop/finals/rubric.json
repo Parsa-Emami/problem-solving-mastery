@@ -1,0 +1,32 @@
+{
+  "result": [
+    "Correctness and scope",
+    "State the user outcome and trace the decision to the acceptance metric.",
+    "Provide a reproducible before/after diff. Cover the boundary and reconcile every affected record.",
+    "A reviewer changes the workload without warning. The solution still meets the metric and explains discrepancies."
+  ],
+  "design": [
+    "Engineering judgment",
+    "Specify invariants, dependencies, cost and failure assumptions.",
+    "Measure two viable designs on the same input and reject one using a stated budget.",
+    "Show a measured crossover or counterexample and a reversible migration for affected consumers."
+  ],
+  "operations": [
+    "Production operations",
+    "Name a service owner, signal, sample window, threshold and stop condition.",
+    "Show candidate and baseline traces, a blocked release, recovery time and proof of intact data.",
+    "A different operator restores service from the runbook within the agreed budget and proves user impact stopped."
+  ],
+  "leadership": [
+    "Team leadership",
+    "Agree on scope, roles, constraints and a review time.",
+    "Delegate a real work item, resolve a disagreement and obtain a read-back during handover.",
+    "Show a teammate delivering independently after feedback. Verify an improvement with follow-up evidence."
+  ],
+  "transfer": [
+    "Independent transfer",
+    "Predict the outcome of an unseen change before inspection.",
+    "Record a blind replay, first failure, repair and oral defense under changed conditions.",
+    "A peer reruns the changed case from a clean checkout at day 30, challenges the decision and closes a follow-up."
+  ]
+}
