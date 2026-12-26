@@ -146,6 +146,55 @@ def config(engine, password, name):
              '. ~db2inst1/sqllib/db2profile && exec db2 +p +c -stx'])
 
 
+def two_sessions(engine, docker, args, login):
+    """The B lock conflict is the synchronization point. A never commits."""
+    oracle = engine == "oracle"
+    table = "ledger.shop_posting" if oracle else "shop_posting"
+    prefix = ("WHENEVER SQLERROR EXIT FAILURE ROLLBACK\nSET PAGESIZE 0\nSET FEEDBACK OFF\n"
+              "ALTER SESSION SET CONTAINER=FREEPDB1;\n" if oracle else "START TRANSACTION;\n")
+    end = "ROLLBACK;\n" + ("EXIT SUCCESS ROLLBACK\n" if oracle else "")
+    target = f"{table} WHERE operation_id=10 AND line_no=3"
+    ordinary = f"SELECT 'LAB_VISIBLE', currency_code FROM {target};\n"
+    lock = f"SELECT 'LAB_LOCK', currency_code FROM {target} FOR UPDATE NOWAIT;\n"
+
+    def observe(query, expected):
+        out = docker(*args, stdin=prefix + query + end, env=login, timeout=15)
+        rows = [" ".join(s.split()) for s in out.splitlines() if s.lstrip().startswith("LAB_")]
+        if rows != [expected]:
+            raise ValueError(f"Unexpected reader response {rows!r}")
+
+    command = ["docker", *args]
+    writer = subprocess.Popen(command, env={**os.environ, **login}, text=True,
+                              stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    try:
+        writer.stdin.write(prefix + f"UPDATE {table} SET currency_code='SEK' WHERE operation_id=10 AND line_no=3;\n"
+                           + ordinary)
+        writer.stdin.flush()
+        deadline = time.monotonic() + 35
+        while True:
+            try:
+                observe(lock, "LAB_LOCK EUR")
+            except RuntimeError as error:
+                conflict = "ORA-00054" if oracle else "ERROR 1205"
+                if conflict not in str(error):
+                    raise
+                break
+            if writer.poll() is not None or time.monotonic() >= deadline:
+                raise RuntimeError("Did not observe an active row lock")
+            time.sleep(0.3)
+        observe(ordinary, "LAB_VISIBLE EUR")
+        out, _ = writer.communicate(end, timeout=20)
+        if writer.returncode or not re.search(r"(?m)^\s*LAB_VISIBLE\s+SEK\s*$", out):
+            raise RuntimeError("Writer did not observe the tentative posting or cleanly roll back")
+    finally:
+        if writer.poll() is None:
+            writer.kill()
+        writer.wait()
+    observe(lock, "LAB_LOCK EUR")
+    print(f"CONCURRENCY {engine} | writer SEK | NOWAIT {conflict} | reader EUR | after rollback locked EUR")
+
+
+
 def run(engine):
     if engine in ("sqlserver", "db2"):
         flag = "LAB_ACCEPT_" + engine.upper()
@@ -207,6 +256,8 @@ def run(engine):
             for line in output.splitlines():
                 if line.lstrip().startswith("LAB_"):
                     print(" ".join(line.split()))
+            if engine in ("mariadb", "oracle"):
+                two_sessions(engine, docker, ["exec", "-i", *variables(login), *cli], login)
         finally:
             docker("rm", "--force", "--volumes", name)
     finally:
