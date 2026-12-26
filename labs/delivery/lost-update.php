@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__.'/../europe/commerce.php';
 
 // Reproduce BFA-002 with two sessions and explicit barriers. Each statement autocommits.
 $password = getenv('LAB_PASSWORD') ?: throw new RuntimeException('Use the disposable Compose lab.');
@@ -9,6 +10,7 @@ foreach (['mysql' => 33941, 'pgsql' => 54941] as $driver => $port) {
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_EMULATE_PREPARES => false,
     ]);
     [$a, $b] = [$open(), $open()];
+    checkCommerce($a, $driver);
     $table = 'counter_'.bin2hex(random_bytes(6));
     $a->exec("CREATE TABLE $table (id INT PRIMARY KEY, units INT NOT NULL)");
     try {

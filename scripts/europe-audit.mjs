@@ -2,6 +2,8 @@ import {languages,method,flemish} from '../site/data/europe/languages.mjs';
 import {levels} from '../site/data/europe/units.mjs';
 import {words} from '../site/data/europe/words.mjs';
 import {prompts,models} from '../site/data/europe/writing.mjs';
+import {starters,dictation} from '../site/data/europe/letters.mjs';
+import {seminars} from '../site/data/europe/seminars.mjs';
 import {question,solutions,synthesis,probes,reading} from '../site/data/europe/probes.mjs';
 import {destinations,journey,checked} from '../site/data/europe/destinations.mjs';
 import {bridges} from '../site/data/europe/bridges.mjs';
@@ -13,7 +15,9 @@ const out=['# Language and work · تمرین آفلاین','تاریخ بررس
   'هر هفته یک واحد را با شنیدن، بازگویی، متن تازه، گفت‌وگو، بازخورد و بازنویسی تمرین کن. عبارت را بپوشان و فردا دوباره بساز. پس از موفقیت در مرور، فاصله را از یک روز به ۳، ۷، ۱۴ و ۳۰ روز برسان. بعد از خطا فردا دوباره تمرین کن.',
   'در تکلیف مستقل، شنیدن، خواندن، گفت‌وگو، نوشتن و انتقال پیام را جدا بسنج. امتیاز ۰ انجام نشد، ۱ با کمک، ۲ مستقل با خطای جزئی، ۳ دقیق در موقعیت تازه. برای تمرین در هر مهارت دست‌کم ۲ و در مجموع حداقل ۱۲ از ۱۵ در دو نوبت با فاصلهٔ حداقل یک هفته هدف بگیر. مدرک رسمی نیاز به سنجش جداگانه دارد.',links(method)];
 for(const [key,c] of courses){
-  out.push('## '+c.name+' · '+c.native,c.region,c.sound,links([c.input,c.more,c.model]),'### واژگان و عبارت‌ها',
+  const a=starters[key];
+  out.push('## '+c.name+' · '+c.native,c.region,'### '+a.name,dictation,a.alphabet,a.extra,a.ask,a.meaning,
+    a.spelling,a.names,a.hint,c.sound,links([[a.name,a.source],c.input,c.more,c.model]),'### واژگان و عبارت‌ها',
     words[key].map(item=>'- '+item.hint+' — '+item.word).join('\n'));
   for(const [i,l] of levels.entries()){
     out.push('### '+l.name,l.goal,c.path[i],l.output);
@@ -32,13 +36,15 @@ for(const [key,c] of courses){
 out.push('## پروندهٔ شغلی','اطلاعات آموزشی است. مسیر، حقوق و تاریخ اجرا را پیش از اقدام در منابع اصلی دوباره بررسی کن.');
 for(const [title,task] of journey)out.push('### '+title,task);
 for(const d of Object.values(destinations))out.push('### '+d.name,d.route,d.focus,...d.steps,d.question,d.challenge,d.key,links(d.links));
-for(const t of Object.values(bridges)){
-  out.push('## '+t.name,t.route);
+for(const t of Object.values({...bridges,...seminars})){
+  out.push('## '+t.name,t.route,links(t.sources??[]));
   for(const [name,example,task,answer] of t.units)out.push('### '+name,example,task,'**Review after your attempt**',answer);
 }
 if(process.argv.includes('--book')) console.log(out.join('\n\n'));
 else console.log(JSON.stringify({checked,ageDays:daysBetween(checked,localDate()),
   languages:courses.map(([id,c])=>({id,lessons:c.lessons.length,cards:words[id].length,assessments:probes[id].length,sources:[c.input,c.more,c.model].filter(Boolean)})),
   writing:Object.fromEntries(courses.map(([id])=>[id,models[id].length])),
+  alphabet:Object.fromEntries(courses.map(([id])=>[id,starters[id].source])),
+  series:Object.fromEntries(Object.entries(seminars).map(([id,t])=>[id,{sessions:t.units.length,sources:t.sources}])),
   sources:method,destinations:Object.entries(destinations).map(([id,d])=>({id,sources:d.links})),
   bridges:Object.fromEntries(Object.entries(bridges).map(([id,t])=>[id,t.units.length]))},null,2));

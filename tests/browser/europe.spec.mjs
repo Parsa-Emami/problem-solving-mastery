@@ -128,3 +128,30 @@ test('writing stays on demand, works offline and retains a private edit after re
     for(let n=1;n<=5;n++)await visit(page,'/'+lang+'/write'+n,c.name+' · '+['Pre-A1','A1','A2','B1','B2'][n-1]);
   }
 });
+
+test('spelling, extended tracks and their journals work on mobile',async({page})=>{
+  test.setTimeout(50000);
+  await page.setViewportSize({width:320,height:812});
+  for(const lang of Object.keys(languages)){
+    await visit(page,'/'+lang+'/1','اولین برخورد');
+    await page.locator(area+' summary').filter({hasText:'A0 ·'}).click();
+    await page.getByText('کلید هجی',{exact:true}).click();
+    await expect(page.locator(area+' summary').filter({hasText:'A0 ·'})).toContainText('الفبای');
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  }
+  await audit(page);
+  await visit(page,'/skills','Engineering');
+  await page.getByRole('link',{name:'Database · 16 weeks',exact:true}).click();
+  await expect(page.locator(area+' h1')).toContainText('Relational databases');
+  await expect(page.locator(area+' textarea')).toHaveCount(16);
+  await page.locator(area+' textarea').last().fill('Synthetic ledger reproduced by a peer.');
+  await page.getByRole('button',{name:'Save evidence',exact:true}).last().click();
+  await expect(page.getByText('Saved.',{exact:true})).toBeVisible();
+  await page.reload();
+  await expect(page.locator(area+' textarea').last()).toHaveValue('Synthetic ledger reproduced by a peer.');
+  await visit(page,'/design24','Software architecture');
+  await expect(page.locator(area+' textarea')).toHaveCount(24);
+  await visit(page,'/career48','European engineering profile');
+  await expect(page.locator(area+' textarea')).toHaveCount(8);
+  await audit(page);
+});

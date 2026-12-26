@@ -73,3 +73,17 @@ The [15 full-stack sessions](https://parsa-emami.github.io/problem-solving-maste
 | 12–15 | Rehearse a failed release, use [a professional review](../../docs/professional-reviews.md), compare two independent solutions and defend your case in the [interview program](../../docs/interview-mastery-90.md). |
 
 The notebook and the Java ledger are executable references. Web frameworks, identity providers, public cloud deployments and broker exercises are learner projects. Keep credentials out of the training tree.
+
+## 7. Commerce and currency reconciliation
+
+Use the [16-week course](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/db16) alongside the booking lab. The first four weeks use [commerce.sql](commerce.sql) on SQLite. Run `python3 -m unittest discover -s tests -p test_europe.py -k test_commerce` from the project root. The [existing isolated delivery rehearsal](../delivery/rehearse.sh) also invokes [commerce.php](commerce.php) against its disposable PostgreSQL and MySQL sessions. Its command is `bash labs/delivery/rehearse.sh` and requires Docker Compose, PHP with both PDO drivers, Composer, Node and the browser dependencies. Use a disposable local environment with the lab ports free. Teardown removes the rehearsal containers and volumes.
+
+A posting is one signed amount expressed in the minor units of a single currency. In operation 10 the payer loses 100 EUR units, the seller receives 90 and the fee account receives 10. Operation 11 returns 20. Operation 12 is in SEK. The two EUR operations deliberately share an integer time. Before running the query, draw account 1 in two columns by currency. In EUR the successive balances must be −100 and −80. In SEK the only balance is −30.
+
+1. Run the first SELECT. The expected result is zero rows because each operation balances within each currency.
+2. In a transaction change only line 3 of operation 10 from EUR to SEK. The global SUM still looks right. Explain why the first SELECT now yields two rows. Roll back and check the original balances.
+3. Replace the running window with one ordered only by time. Explain which rows can tie. A particular execution can appear correct even when the requested order is incomplete.
+4. Design a durable posting interface. Record an operation ID and its payload, validate a full balanced batch atomically, and replay an identical request without a second posting. An operation with no lines cannot be found by grouping postings alone. Include the parent operation table in that check.
+5. Ask someone to introduce a second fee, an empty operation or the same line key twice. Compare the statement results, the invariant and the error behavior.
+
+These tests demonstrate one fixture on three engines. MariaDB, SQL Server, Oracle and Db2 are separate comparison assignments. Record the actual version, configuration and execution evidence before claiming results on them. The simplified integer exercise omits conversion, tax rules, durable settlement, policy approval and the operational controls required by a financial system.

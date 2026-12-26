@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import sqlite3
 import subprocess
 import sys
 import unittest
@@ -12,6 +13,25 @@ LAB = Path(__file__).resolve().parents[1] / 'labs' / 'europe'
 
 
 class Ledger(unittest.TestCase):
+    def test_commerce(self):
+        setup, seed, audit, balances = (LAB / 'commerce.sql').read_text().strip().rstrip(';').split(';')
+        db = sqlite3.connect(':memory:')
+        self.addCleanup(db.close)
+        db.execute(setup)
+        db.execute(seed)
+        db.commit()
+        expected = [(1,'EUR',10,-100),(1,'EUR',11,-80),(1,'SEK',12,-30),
+                    (2,'EUR',10,90),(2,'EUR',11,70),(2,'SEK',12,30),(3,'EUR',10,10)]
+        self.assertEqual(list(db.execute(audit)), [])
+        self.assertEqual(list(db.execute(balances)), expected)
+        db.execute("UPDATE shop_posting SET currency_code='SEK' WHERE operation_id=10 AND line_no=3")
+        self.assertEqual(db.execute('SELECT SUM(units) FROM shop_posting').fetchone(), (0,))
+        self.assertEqual(list(db.execute(audit)), [(10,'EUR',-10),(10,'SEK',10)])
+        db.rollback()
+        self.assertEqual(list(db.execute(balances)), expected)
+        with self.assertRaises(sqlite3.IntegrityError):
+            db.execute(seed)
+
     def test_data_bounds(self):
         result = subprocess.run([sys.executable, 'metrics.py'], cwd=LAB, check=True,
                                 text=True, capture_output=True)
