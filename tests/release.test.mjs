@@ -81,7 +81,7 @@ with zipfile.ZipFile(sys.argv[1]) as archive:
     assert archive.read("docs/decision-studio-fa.md").count(b"](../LESSONS.md") == 4
     assert archive.read("docs/docker-practicum-fa.md") and archive.read("docs/relocation-workshop-fa.md")
     for path in archive.namelist():
-        if path.startswith(("labs/fieldwork/","site/data/workshop/engine/","tests/fieldwork-")):
+        if path == 'site/data/workshop/projects.json' or path.startswith(("labs/projects/","labs/fieldwork/","site/data/workshop/engine/","tests/fieldwork-")):
             archive.extract(path,sys.argv[2])
     assert workbook.count("**Independent challenge · day 7**") == 40
     assert workbook.count("**Executable contract**") == 40
@@ -135,6 +135,15 @@ with zipfile.ZipFile(sys.argv[1]) as archive:
 `,kit,join(scratch,'offline')]);
     const offline = {cwd:join(scratch,'offline'),encoding:'utf8'};
     assert.equal(execFileSync(process.execPath,['labs/fieldwork/check.mjs'],offline).match(/^PASS /gm).length,40);
+    const projects = JSON.parse(await readFile(join(offline.cwd,'site/data/workshop/projects.json'),'utf8'));
+    const inventory = execFileSync('python3',['labs/projects/run.py','--list'],offline).trim().split('\n');
+    assert.equal(inventory.length,40);
+    assert.deepEqual(inventory.map(row=>row.split('\t')[0]),Object.keys(projects));
+    for(const [guide] of Object.values(projects)){
+      const manual = await readFile(join(offline.cwd,'labs/projects',guide+'.md'),'utf8');
+      assert.ok(manual.length>500,guide);
+    }
+    assert.match(execFileSync('python3',['labs/projects/run.py','network'],offline),/"passed": 1/);
     const mine=()=>spawnSync(process.execPath,['labs/fieldwork/check.mjs','--mine','--json','interview-90'],offline);
     const student=join(offline.cwd,'labs/fieldwork/student.mjs');
     const empty=mine();

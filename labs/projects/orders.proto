@@ -1,0 +1,20 @@
+syntax = "proto3";
+package lab;
+
+message Old {
+  string order_id = 1;
+  string total = 2;
+}
+
+message Bridge {
+  string order_id = 1;
+  string total = 2;
+  optional int64 total_cents = 3;
+}
+
+message Retired {
+  string order_id = 1;
+  reserved 2;
+  reserved "total";
+  optional int64 total_cents = 3;
+}

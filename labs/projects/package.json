@@ -1,0 +1,8 @@
+{
+  "name": "mastery-storage-lab",
+  "devDependencies": {
+    "@playwright/test": "1.65.1"
+  },
+  "private": true,
+  "type": "module"
+}

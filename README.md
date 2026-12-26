@@ -9,6 +9,8 @@ A training lab for independent problem solving, engineering judgment and technic
 
 [Independent cases for all 40 areas](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/field) · [Q1 2027 evidence portfolio](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/profile13) · [Native ledger verification](labs/engine-matrix/README.md)
 
+[Integration projects for all 40 areas](labs/projects/README.md) · Run `python3 labs/projects/run.py architecture backend` from the extracted lab kit. Each course links to an observable integration task, setup steps, failure drill and repeatable test. Read the prerequisites before starting the complete suite, which creates a disposable Kubernetes cluster.
+
 Choose one course, solve a case and keep the failing example before opening the review. Run `node labs/fieldwork/check.mjs` for all 40 reference suites and their deliberately faulty variants. Run `node labs/fieldwork/check.mjs --mine craft` to grade your own code. See the [Persian guide to executable fieldwork](labs/fieldwork/README.md). Use a new input and a reviewer to demonstrate transfer. The [Persian decision guide](docs/decision-studio-fa.md) maps 24 architecture weeks, problem-solving practice and a Principal project to observable results. The [Docker practicum](docs/docker-practicum-fa.md) includes a three-day route and two schedules for eight weeks.
 
 ## Language, relocation and engineering practice

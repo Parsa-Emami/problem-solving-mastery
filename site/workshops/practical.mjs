@@ -5,6 +5,12 @@ import {audit,getSuite,ids,matches} from '../data/workshop/engine/registry.mjs';
 import {stretch} from '../data/workshop/engine/stretch.mjs';
 export {fieldwork} from '../data/workshop/fieldwork.mjs';
 
+const projects=await fetch(new URL('../data/workshop/projects.json',import.meta.url)).then(r=>{
+  if(!r.ok)throw Error('Project catalog unavailable');
+  return r.json();
+});
+const projectGuide=file=>external(file==='README'?'راهنمای پروژه‌های اجرایی':'Open project guide',
+  'https://github.com/Parsa-Emami/problem-solving-mastery/blob/main/labs/projects/'+file+'.md');
 const p=text=>el('p',text);
 const pretty=value=>JSON.stringify(value,null,2);
 const kit=()=>Object.assign(link('Download offline lab kit',new URL('../lab-kit.zip',import.meta.url).href,'button secondary'),{download:'lab-kit.zip'});
@@ -26,7 +32,9 @@ export function fieldReport(){
         ['# Fieldwork · reference only',new Date().toISOString(),result.textContent,...lines].join('\n\n'))));
   },'button primary');
   return card('Check the workshop',p('Each suite runs a reference function and a version with one deliberate defect. This tests the examples. Your own results and peer reviews stay separate.'),
-    actions(run,kit(),guide()),result,report);
+    actions(run,kit(),guide()),result,report,
+    fold('Run the integration projects',p('Download the kit. Start from its root and choose one ID. Each project checks real local effects with fictional inputs. The full suite also starts a disposable Kubernetes cluster. See prerequisites before running.'),
+      code('python3 labs/projects/run.py --list\npython3 labs/projects/run.py architecture backend'),projectGuide('README')));
 }
 
 export function executablePanel(id){
@@ -68,8 +76,14 @@ export function executablePanel(id){
       p('Reproduce this input. Explain which rule the second output breaks and try to make the input smaller.'),
       code(pretty({input:mismatch.input,expected:mismatch.expected,observed:mismatch.actual??(mismatch.error||null)}))));
   });
+  const [manual,objective]=projects[id];
+  const project=el('div','','eng-form');
+  project.append(el('h3','Integration project'),p(objective),
+    code('python3 labs/projects/run.py '+id),
+    actions(projectGuide(manual),projectGuide('README')),
+    p('From the extracted kit, follow the setup and run this command. Keep the first failure, repair and evidence. The browser comparison below tests the short model only.'));
   const extra=id==='stacklab'?[external('Open local editor',new URL('../fieldwork-editor.html',import.meta.url).href)]:[];
-  return card('3 · Test the behavior',p(contract),...extra,form,
+  return card('3 · Test the behavior',project,...extra,el('h3','Predict a model output'),p(contract),form,
     p('You can run the examples here. To check your code, edit labs/fieldwork/student.mjs in the extracted kit and use Node 24.'),
     actions(run,kit()),msg,detail,code('node labs/fieldwork/check.mjs --contract '+id+'\nnode labs/fieldwork/check.mjs --mine '+id),
     guide(),fold('Day 7 · Independent challenge',p(stretch[id]),

@@ -56,6 +56,7 @@ for(const t of Object.values({...bridges,...seminars,profile13})){
 }
 out.push('## Independent fieldwork','Record a prediction, run or trace it, change the case and compare with the review. Preserve independent evidence before opening the reference.');
 for(const c of fieldwork)out.push('### '+c.title+' · '+c.id,c.brief,c.task,c.change,
+  '**Integration project**', '`python3 labs/projects/run.py '+c.id+'`', '[Project setup and evidence](labs/projects/README.md)',
   '**Executable contract**',getSuite(c.id).contract,
   '`node labs/fieldwork/check.mjs --contract '+c.id+'`',
   'Implement the function in labs/fieldwork/student.mjs. Run `node labs/fieldwork/check.mjs --mine '+c.id+'`.',

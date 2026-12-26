@@ -88,7 +88,9 @@ try {
     if (hash === '#academy/europe/field/craft') {
       await page.getByRole('button',{name:'Run reference checks',exact:true}).click();
       await page.getByText(/^Reference passed ·/).waitFor();
-      console.log('Verified live fieldwork reference and defect comparison');
+      await page.getByText('python3 labs/projects/run.py craft',{exact:true}).waitFor();
+      await page.getByRole('link',{name:'Open project guide'}).waitFor();
+      console.log('Verified live fieldwork reference, defect comparison and integration project');
     }
     if (hash === '#academy/europe/nl/1') await page.getByText(/^A0-01 ·/).waitFor();
     if (hash === '#academy/europe/docker') await page.getByRole('link',{name:'Laravel Compose · three-day lab'}).waitFor();
