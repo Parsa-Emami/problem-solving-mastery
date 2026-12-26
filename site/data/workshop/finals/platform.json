@@ -1,0 +1,122 @@
+{
+  "appsec": {
+    "title": "Transfer a ticket across active shifts",
+    "mission": "Move synthetic ticket T1 from U2 to U4 and from the east queue to the west queue. Keep all five client sessions open through a desk restart.",
+    "deliverable": "Submit the before and after HTTP field sets for each caller, the assignment transaction and the response bodies seen by the departing shift.",
+    "handoff": "Ask the incoming shift lead to verify the new internal note access while the routing owner independently checks both queue responses.",
+    "incident": "A new private margin column arrives during the transfer. The former assignee still belongs to the same team and the original worker still has an active session.",
+    "rollback": "Freeze further transfers, restore the last authorized assignee and queue together, then replay both shifts against the stored assignment before reopening.",
+    "defense": "Why would a cache keyed by ticket and team alone fail even if the service correctly hides the new margin field?",
+    "metric": "Check 10 responses across 2 snapshots. Require 4 denials, exact role fields on 6 successful reads and 0 exposed margin values."
+  },
+  "identity": {
+    "title": "Recover a failed factor invalidation",
+    "mission": "Report a lost factor, record fresh verification and inject a handler exception during invalidation at minute 2. Restart the local service and retry inside the verification window.",
+    "deliverable": "Provide a transaction timeline correlating factor state, a sibling session, registered notices and the audit sequence before failure and after recovery.",
+    "handoff": "Send the recovery lead a synthetic state comparison and have the notification owner reconcile committed changes before approving enrollment.",
+    "incident": "The handler fails after preparing a notice and revoking sibling sessions. The client receives an error without knowing whether either change committed.",
+    "rollback": "Keep the loss report intact. Reopen storage to verify the failed transaction left enrollment closed, then retry only with a still-valid verification.",
+    "defense": "Which durable observations distinguish a rolled-back invalidation from a committed invalidation whose acknowledgement was lost?",
+    "metric": "The failed attempt leaves 0 notices and the sibling active. A successful retry and rejected replay leave exactly 1 notice and 1 successful invalidation."
+  },
+  "web200": {
+    "title": "Separate two clocks for one account",
+    "mission": "Start sessions at minutes 0 and 8. Alternate accepted actions at 14, 20 and 28, then refresh the later session at 34 and restart the desk.",
+    "deliverable": "Produce the persisted deadline pairs, HTTP status timeline and a reason for each expiry decision, including equality at a boundary.",
+    "handoff": "Give support the two independent expiry explanations and ask the service owner to reproduce them with the same virtual clock schedule.",
+    "incident": "A background refresh succeeds one minute before the later session expires. The older session remains usable even though both belong to one account.",
+    "rollback": "Remove any account-wide deadline update, restore the independent session records from the lab checkpoint and replay the final six minutes.",
+    "defense": "How can the older session outlive the newer one while still expiring before its own idle deadline?",
+    "metric": "The later session must expire at minute 35. The first must refresh at 39 and expire at 40. Allow 0 deadline extensions from background refreshes."
+  },
+  "web300": {
+    "title": "Account for rejected HTTP bodies",
+    "mission": "Exercise the loopback event collector with one valid 4096-byte ticket body, one 4097-byte body, incomplete JSON and an invalid UTF-8 sequence.",
+    "deliverable": "Submit the byte lengths, response status and cache headers alongside the four serialized terminal events and a check for synthetic marker leakage.",
+    "handoff": "Give the telemetry maintainer a sanitized event sample and ask the API owner to reproduce the exact size boundary using whitespace padding.",
+    "incident": "The request parser refuses three bodies before business logic completes. Operators suspect missing events and propose logging the original payload.",
+    "rollback": "Remove body capture, restore the fixed event fields and replay the four local requests into an empty log before allowing further ingestion.",
+    "defense": "Where should terminal accounting run so a decoding failure cannot bypass it or trigger two records for one request?",
+    "metric": "Require 1 success and 3 invalid responses, exactly 4 events with 3 fields each, no-store on every response and 0 copies of the marker."
+  },
+  "cloud": {
+    "title": "Prove the effect of each policy layer",
+    "mission": "Enumerate all combinations of the local identity, boundary and organization Delete grants plus explicit denial. Reset the synthetic banner to away before every trial.",
+    "deliverable": "Submit the 16-row decision table with expected reasons, HTTP outcomes and independently queried storage values for every combination.",
+    "handoff": "Ask the policy reviewer to verify denial precedence and the banner maintainer to confirm actual row preservation using the same fixture.",
+    "incident": "A proposed boundary change appears sufficient to permit deletion. Some requests also lack an organizational grant and carry an explicit denial.",
+    "rollback": "Restore the initial policy layers and banner fixture, then rerun the previously allowed combination under the restored restrictions.",
+    "defense": "Why must a reviewer compare persisted state with the reported reason when an explicit denial and a missing grant coincide?",
+    "metric": "Exactly 1 of 16 combinations deletes the banner. The other 15 preserve it, including all 8 combinations with an explicit denial."
+  },
+  "agents": {
+    "title": "Reconcile a draft after source drift",
+    "mission": "Save J1 with a timeout after commit, change the selected deadline from Friday to Monday, then retry after a restart. Prepare a separate corrected draft as J2.",
+    "deliverable": "Provide the two saved texts, per-job dispatch history and a decision explaining when a changed source requires a new job identifier.",
+    "handoff": "Give the draft owner both dated versions. Ask the selection reviewer to restore the three approved notes before permitting the new job.",
+    "incident": "A fourth note joins the selection during recovery. The first draft already exists, and its remaining retry reads different content under the same job ID.",
+    "rollback": "Preserve the committed Friday draft, stop retries when the job budget is exhausted and remove the extra selection before creating the Monday draft.",
+    "defense": "Why is a matching job ID insufficient evidence that a retry still represents the same requested output?",
+    "metric": "Keep exactly 2 drafts with distinct deadlines. Require 1 content conflict, 1 exhausted retry budget, 1 blocked four-note selection and 0 external actions."
+  },
+  "privacy": {
+    "title": "Publish at the minimum group boundary",
+    "mission": "Set fictional groups A and B to five each and C to one. Assume A and B are at least five and C ranges from zero through four. Release total and A separately.",
+    "deliverable": "Enumerate compatible integer populations, then submit release decisions for B, A plus C and B plus C against the durable publication history.",
+    "handoff": "Give the disclosure reviewer both feasible populations and ask the reporting owner to justify the utility of the remaining safe aggregate.",
+    "incident": "A restart separates two publication requests. A proposed aggregate looks large enough in isolation but may reveal the small group when combined with earlier facts.",
+    "rollback": "Withhold the revealing candidates without changing the release ledger. Retain earlier disclosures as public knowledge and recheck the redundant aggregate.",
+    "defense": "How do known lower bounds narrow the possible values of C even before an exact count for B is published?",
+    "metric": "Preserve 2 possible values for C. Block both revealing proposals and leave exactly 3 accepted ledger entries after the restart."
+  },
+  "archlab": {
+    "title": "Trace field loss through a legacy relay",
+    "mission": "Encode zero and 807 cents with and without the legacy decimal. Compare forwarding each binary message unchanged with a relay that reconstructs only declared Old fields.",
+    "deliverable": "Provide four original and rebuilt fixture pairs, compiler versions, decoded field presence and exit codes for the bridge and retired readers.",
+    "handoff": "Give the relay maintainer the failing byte pairs and require billing approval of the reader matrix before retiring the decimal field.",
+    "incident": "A relay upgrade rebuilds messages from its known schema. Zero-value orders appear indistinguishable from missing amounts downstream.",
+    "rollback": "Restore byte-preserving forwarding and dual writing while old readers remain. Replay archived zero and nonzero orders before promoting the relay again.",
+    "defense": "Why does explicitly storing zero in the optional field still fail to protect an order passing through a known-fields-only relay?",
+    "metric": "Both readers accept all 4 original messages. The retired reader rejects all 4 rebuilt messages and the bridge recovers exactly 2 from retained decimals."
+  },
+  "containers": {
+    "title": "Validate container overrides before handoff",
+    "mission": "In a disposable kind cluster, dry-run a review helper and an initialization container. Vary the helper non-root setting and the initializer seccomp profile independently against compliant Pod defaults.",
+    "deliverable": "Submit the two field-level diffs, server rejection reasons, corrected dry-run responses and a comparison of persisted Pod identities.",
+    "handoff": "Have the workload owner verify each corrected container setting and the cluster custodian confirm the original Pod UID and teardown result.",
+    "incident": "A manifest generator writes container-specific values over accepted Pod defaults. The top-level review still looks compliant.",
+    "rollback": "Restore non-root execution and RuntimeDefault on the affected containers. Repeat server dry runs under the same Restricted namespace and dispose of the isolated cluster.",
+    "defense": "What can a successful admission response establish about an override, and what runtime behavior still needs separate evidence?",
+    "metric": "Require 2 field-specific denials and 2 successful corrected dry runs. Keep exactly 1 original Pod UID and persist 0 trial Pods."
+  },
+  "reverse-90": {
+    "title": "Recover a partially written worksheet",
+    "mission": "Use only invented six-byte rows. Give channel 9 readings 513 and 255 with adjustments 32767 and −32768. Append a channel 12 reading of 1024 with zero adjustment in successive partial trials.",
+    "deliverable": "Submit the fictional bytes, signed adjusted values, failure offsets, prior report comparison and the repacked complete batch.",
+    "handoff": "Give the worksheet producer the first incomplete row offset and have the classroom reviewer reconcile both channel 9 observations independently.",
+    "incident": "A writer stops at each possible interior byte of the third row. A tempting recovery counts the complete prefix as a new successful publication.",
+    "rollback": "Keep the previous report untouched, reject the entire partial batch and rebuild from the complete synthetic rows once the final bytes are available.",
+    "defense": "Why could a plausible aggregate conceal a missing observation or a signed adjustment decoded with the wrong width?",
+    "metric": "Reject all 5 partial tails at byte 12 without changing the old report. The complete batch must contain 3 rows, sum to 1791 and repack exactly."
+  },
+  "exp301": {
+    "title": "Preserve exact Unicode word history",
+    "mission": "Prepend 8191 spaces to a note beginning with å. Follow it with the decomposed spelling, another composed spelling and a blank note. Compare preview, archive and intern modes.",
+    "deliverable": "Provide the UTF-8 fixture, exact output bytes, logical copy counts and the process result after adding an incomplete multibyte character at the end.",
+    "handoff": "Give the import maintainer the failing suffix and ask the notebook owner to decide whether visually equivalent spellings should remain distinct.",
+    "incident": "Two displayed words look identical despite different byte sequences. A final incomplete character arrives after all earlier words have been read.",
+    "rollback": "Withhold the failed interned history, restore the previous input snapshot and reprocess only complete UTF-8 before publishing a replacement.",
+    "defense": "How do shared ownership and Unicode normalization affect different guarantees when a reusable input buffer is cleared?",
+    "metric": "Preserve 4 output rows with 0, 3 and 2 owned nonempty copies in preview, archive and intern modes respectively. The malformed intern run emits 0 output bytes."
+  },
+  "stacklab": {
+    "title": "Resolve a stale tab after revision reuse",
+    "mission": "Open two local browser tabs at Blue revision 4. Prepare Copper in one tab, save Green in the other and reset it to Blue revision 4 before submitting Copper.",
+    "deliverable": "Capture the pre-reset queue, stale-save conflict, explicit merge and reopened IndexedDB state after saving Blue and Copper followed by Cobalt.",
+    "handoff": "Give the editor maintainer the tab sequence and ask the delivery owner to reconcile pending keys against the final stored revision.",
+    "incident": "Resetting the exercise reuses a revision number still held by another tab. Comparing only that number could authorize an edit from the previous run.",
+    "rollback": "Retain the stale proposal as a conflict copy, leave the reset draft unchanged and require a deliberate merge against the latest base before creating new deliveries.",
+    "defense": "Why must the transaction check the run identity as well as the revision when the displayed title has also returned to its original value?",
+    "metric": "The stale save creates 1 conflict copy and 0 deliveries. A fresh tab must later show revision 6, exactly 2 pending entries and the original Copper copy."
+  }
+}

@@ -1,0 +1,142 @@
+{
+  "craft": {
+    "title": "Reconcile a maximum-value rebate",
+    "mission": "Allocate the maximum signed 64-bit total across A, B, C and Z with weights 5, 4, 3 and 0. Reverse the rows and multiply every weight by 10^18.",
+    "deliverable": "Provide an integer quotient and remainder worksheet, both HTTP allocation responses and the invoice retrieved after reopening the store.",
+    "handoff": "Give the finance controller a line-by-line comparison and identify the two beneficiaries of the residual cents.",
+    "incident": "A pricing importer changes weight units and a second batch exceeds the accepted money limit by one cent.",
+    "rollback": "Reject the oversized receipt before appending evidence. Verify an empty ledger and reprocess only the bounded total.",
+    "defense": "How could every basket balance while the wrong beneficiaries receive the rounding cents?",
+    "metric": "Both scales must allocate exactly 9223372036854775807 cents. Award the 2 residual cents to A and C and record 0 rejected rows."
+  },
+  "architecture": {
+    "title": "Resolve conflicting delivery beneficiaries",
+    "mission": "Reconcile warehouse and carrier evidence for one parcel. Preserve the warehouse invoice while the carrier corrects an ambiguous delivery status.",
+    "deliverable": "Show the raw revisions, unresolved holds and invoice ownership before conflict, after restart and after accepting the corrected receipt.",
+    "handoff": "Give the integration owner the rejected carrier revision. Ask billing to verify the original invoice event and both beneficiary amounts.",
+    "incident": "The carrier reverses a 600 and 300 cent split without changing the gross amount, then attempts to move the revision to another parcel.",
+    "rollback": "Keep the carrier record on hold through both rejected transactions. Replay the corrected revision against the original parcel.",
+    "defense": "Why must a conflicting invoice roll back the accepted revision and leave the prior hold visible?",
+    "metric": "Require 2 conflict responses, 3 accepted history rows, 0 final holds and exactly 1 invoice with the original 600 and 300 cent shares."
+  },
+  "design": {
+    "title": "Contain a multilingual cache stampede",
+    "mission": "Warm French and German catalog entries together. Change only the French title at second 59 and synchronize four readers at expiration.",
+    "deliverable": "Trace each client body, validator, age and cache outcome to its upstream request. Separate full transfers from validation responses.",
+    "handoff": "Give the edge team the per-language origin counts and have the catalog editor confirm the visible titles after refresh.",
+    "incident": "A valid French edit and a rejected blank German edit precede a burst of simultaneous readers on the same expiry boundary.",
+    "rollback": "Discard the invalid edit and preserve the German representation. If responses cross locales, suspend shared caching until separate keys pass the replay.",
+    "defense": "What evidence distinguishes request coalescing from accidentally sharing one cached representation across languages?",
+    "metric": "At second 60, serve 4 correct responses with age 0 from exactly 2 origin contacts, one 200 for French and one 304 for German."
+  },
+  "fullstack": {
+    "title": "Preserve pickup location across leap day",
+    "mission": "Book a Brussels pickup for fifteen minutes after midnight on 1 March 2028. Reopen the store and handle an Oslo submission at the same instant.",
+    "deliverable": "Capture the form controls and accessible status area, the offset rejection, the saved UTC instant and the sorted reminder list.",
+    "handoff": "Give the support lead both location labels and the confirmation IDs so staff can distinguish a retry from a separate journey.",
+    "incident": "An outdated client supplies the summer offset, then a different depot reuses the original ID with a different zone.",
+    "rollback": "Retain the Brussels confirmation, reject the changed identity and create the Oslo reminder only under a new ID.",
+    "defense": "Why is equality of UTC instants insufficient evidence that two pickup requests are the same booking?",
+    "metric": "Reject the wrong offset with 422 and the reused ID with 409. Persist 2 distinct locations at 23h15 UTC on 29 February, with 0 duplicate retries."
+  },
+  "backend": {
+    "title": "Detect a stale write after a reversal",
+    "mission": "Change item 12 and restore its original title and quantity through two conditional writes. Restart the service before submitting a delayed inventory change.",
+    "deliverable": "Produce the request sequence, entity tags, rejected replacement responses and the final row read from durable storage.",
+    "handoff": "Give the inventory client owner the fresh tag and reconciliation steps for resolving a stale edit or a lost success response.",
+    "incident": "A client sees the original fields again and assumes its old validator is current. It retries the same replacement after a successful merge.",
+    "rollback": "Reject both stale writes without advancing the revision. Reconcile against the restored representation before applying the quantity once.",
+    "defense": "Which intervening changes would disappear if the validator were derived solely from the visible title and quantity?",
+    "metric": "Reject revision 7 against restored revision 9 and reject the replay after revision 10 with HTTP 412. Finish at quantity 11 and revision 10."
+  },
+  "devsecops": {
+    "title": "Rebuild a disputed policy run",
+    "mission": "Run all three release checks on build 31 with a duplicated order ID. Restore the export and compare a reused attempt number with a fresh attempt.",
+    "deliverable": "Submit the complete ordered job ledger, the conflicting review and policy evidence, and the CSV extracted in memory from the promoted archive.",
+    "handoff": "Assign reconciliation of the reused attempt to the build owner and provide the release manager with the unique passing attempt.",
+    "incident": "A corrected job reports success under the failed attempt number. A dashboard showing only the latest result hides the earlier failure.",
+    "rollback": "Keep promotion blocked while the original attempt is disputed. Restore the committed file and rerun every check under a new attempt.",
+    "defense": "Why does restoring the exact input fail to resolve contradictory evidence under the same attempt identity?",
+    "metric": "Preserve 9 job reports. Attempt 1 must expose 2 conflicts after a 7-of-8 policy result. Promote only the complete attempt 2."
+  },
+  "supply": {
+    "title": "Qualify a replacement build station",
+    "mission": "Create two isolated build stations with independent local signing identities. Ask each to attest the same export request under the primary station's release policy.",
+    "deliverable": "Provide the public identity comparison, matching statement bytes and admission evidence for each candidate without including private key files.",
+    "handoff": "Pass the unapproved station identifier to the release custodian and give operations the byte comparison for the authorized artifact.",
+    "incident": "A standby builder submits a complete matching statement before the primary builder. The standby has no approved signing identity for this release.",
+    "rollback": "Withhold the artifact until a statement validates under the configured identity. Preserve the current trust configuration and discard incomplete staging files.",
+    "defense": "Which decision belongs to the trust owner when two stations issue identical release statements?",
+    "metric": "The standby alone produces 0 artifacts. With both statements, admit exactly 1 byte-identical archive and leave 0 staging files."
+  },
+  "principal-90": {
+    "title": "Stop a misleading export retirement",
+    "mission": "Evaluate retirement when orders A and C exchange their amounts. Compare the financial total, the zero-value list and the full per-order reconciliation.",
+    "deliverable": "Prepare a decision memo with version-specific evidence for all three teams, the legacy read log and the cost of postponing until quarter 3.",
+    "handoff": "Ask the export owner to repair the mapping, team C to confirm every pair and teams A and B to repeat validation on the corrected files.",
+    "incident": "Two consumers approve the corrupted export because the total and zero-value set still match. The third finds the amounts attached to different orders.",
+    "rollback": "Keep legacy reads enabled, regenerate the replacement and reject approvals tied to the superseded snapshot.",
+    "defense": "Why must the two successful consumers repeat their checks even when the repair leaves their reported values unchanged?",
+    "metric": "Require 3 approvals for the corrected version before retirement in quarter 3. Report a 4 engineer-day deficit at quarter 4 and break-even in quarter 5."
+  },
+  "devops-60": {
+    "title": "Recover a cold worker during an outage",
+    "mission": "Start a v2 worker at the edge of its bootstrap allowance. Terminate that lab child, remove its temporary catalog and follow the replacement through recovery.",
+    "deliverable": "Record startup counts, process identities, liveness, readiness and the known-value read after catalog restoration.",
+    "handoff": "Give the platform operator the restart timeline and assign catalog repair to the database owner once the new worker answers local health checks.",
+    "incident": "The child exits just before catalog loss. The replacement must complete its own startup checks while the dependency is still unavailable.",
+    "rollback": "Keep the replacement outside traffic, restore the original catalog and recheck the item on the same v2 process before readmission.",
+    "defense": "Why should the replacement receive a new startup allowance without treating repeated database failures as restart requests?",
+    "metric": "Restart once after 3 missed live probes. Allow 11 startup misses per child and 4 dependency failures on the replacement with 0 extra restarts."
+  },
+  "ops": {
+    "title": "Page correctly across unequal traffic shards",
+    "mission": "Aggregate uneven request logs for a bulk worker and a small worker at second 7200. Include a third stream whose timestamps are ahead of the observer.",
+    "deliverable": "Submit both window numerators and denominators, the burn-rate calculation, the local page contents and the decision after recent telemetry expires.",
+    "handoff": "Give on-call staff the triggering counts and send the telemetry owner a clock-skew case with the future records excluded.",
+    "incident": "The small shard initially fails every request while the bulk shard succeeds. An unweighted mean would trigger an early page.",
+    "rollback": "Recompute from event counts, preserve the first justified page, and mark a later empty short window unknown until collection is verified.",
+    "defense": "How can the short window show recovery or missing data while the hour still exceeds its budget?",
+    "metric": "Observe at 1 failure in 100 recent requests. Page once at 2 in 101 when both windows exceed 14 times budget. Return unknown at second 7500."
+  },
+  "patch": {
+    "title": "Halt a rollout on a bad baseline",
+    "mission": "Prepare a fleet with an incorrect catalog value that still returns success. Prove the initial read halts maintenance, then repair the catalog and rerun with a returning spare.",
+    "deliverable": "Show the failed preflight log, process cleanup evidence and the corrected wave report with a unique membership list for each target.",
+    "handoff": "Give the data owner the unexpected baseline and require the deployment lead to reconcile every target before closing the maintenance window.",
+    "incident": "Version 1 returns a successful HTTP status for the wrong catalog. Updating workers now would obscure the original fault.",
+    "rollback": "Abort before the first replacement, release all child ports and restore the expected catalog value before restarting preflight.",
+    "defense": "What evidence would let you attribute a later incorrect value to a patch instead of a pre-existing catalog fault?",
+    "metric": "Allow 0 version changes on failed preflight. After repair, verify all 11 targets exactly once with at least 9 workers available and 0 residual port files."
+  },
+  "cloudlab": {
+    "title": "Respect a reduced sink quota across restart",
+    "mission": "Send five workers against 101 jobs under a temporary sink budget of 37. Restart the scheduler in the same tick, then add 59 jobs and restore normal capacity.",
+    "deliverable": "Produce a tick ledger with worker claims, sink debits, remaining jobs and an audit-to-result reconciliation after the final drain.",
+    "handoff": "Give the capacity owner the actual bottleneck and hand the scheduler maintainer evidence that reconnecting workers cannot mint additional quota.",
+    "incident": "The scheduler restarts after exhausting a reduced allowance. All workers retry before a new budget is issued.",
+    "rollback": "Retain the persisted budget on recovery, stop dispatch at zero and resume only after the next explicit quota grant.",
+    "defense": "Why can more workers shorten claim latency without increasing the safe completion count in the throttled tick?",
+    "metric": "Complete 37, 80 and 43 jobs in successive ticks. Same-tick retries spend 0 units. Reconcile all 160 jobs and leave 37 unused units."
+  },
+  "pen300": {
+    "title": "Recover a partially delivered service batch",
+    "mission": "Commit one essential job, then interrupt local result storage on the first routine job in the next transaction. Reconcile the queue before allowing a replacement worker.",
+    "deliverable": "Provide the pre-fault receipt, database state after the abort, remaining budget and the final auditable job-to-worker assignment.",
+    "handoff": "Give the duty manager the unaffected receipt and ask the records custodian to confirm that every delivered result retains its audit entry.",
+    "incident": "The recorder accepts entries but result storage fails after several tentative operations. A broad replay could deliver an earlier committed job twice.",
+    "rollback": "Roll back the open claim as a unit. Keep the completed receipt and its debit, restore local result storage and retry only outstanding jobs.",
+    "defense": "Which durable observation identifies the exact boundary between previously committed work and the failed transaction?",
+    "metric": "Retain 1 prior receipt and 10 unspent units after failure. Finish with 5 matched audit and result pairs, 0 duplicate deliveries and 0 remaining units."
+  },
+  "network": {
+    "title": "Plan a negative-cache cutover",
+    "mission": "Run three local UDP resolvers against the private test authority. Reduce the negative lifetime in two steps and publish the record while earlier entries are still cached.",
+    "deliverable": "Build a resolver timeline showing remaining lifetime, source of each answer, publication point and total queries observed by the authority.",
+    "handoff": "Give the DNS operator the last expected negative response and give support a separate verification time for each affected cache.",
+    "incident": "A fresh resolver sees the new address immediately. Earlier resolvers still return negative answers despite the authority now advertising zero negative lifetime.",
+    "rollback": "Hold the dependent cutover, preserve the published record and recheck each resolver at its existing expiration before routing clients.",
+    "defense": "Why can a later change to the authority lifetime affect future lookups without shortening previously cached answers?",
+    "metric": "After publication at second 24, the three resolvers first see the address at seconds 24, 25 and 85. Expect exactly 6 local UDP queries."
+  }
+}

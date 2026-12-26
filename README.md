@@ -9,6 +9,10 @@ A training lab for independent problem solving, engineering judgment and technic
 
 [Independent cases for all 40 areas](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/field) · [Q1 2027 evidence portfolio](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/profile13) · [Native ledger verification](labs/engine-matrix/README.md)
 
+[40 final projects](labs/finals/README.md) · [Team leadership](labs/finals/leadership-fa.md) · [Production infrastructure](labs/finals/production-fa.md)
+
+Open section 5 of any independent case. Use its acceptance metric and incident to plan a release with a team. Run `python3 labs/finals/run.py craft --report tests.json` to check the original project and its new challenge. Keep your own change, operational evidence and two reviews private. The 95/100 target is a course standard. It does not establish a population rank.
+
 [Integration projects for all 40 areas](labs/projects/README.md) · Run `python3 labs/projects/run.py architecture backend` from the extracted lab kit. Each course links to an observable integration task, setup steps, failure drill and repeatable test. Read the prerequisites before starting the complete suite, which creates a disposable Kubernetes cluster.
 
 Choose one course, solve a case and keep the failing example before opening the review. Run `node labs/fieldwork/check.mjs` for all 40 reference suites and their deliberately faulty variants. Run `node labs/fieldwork/check.mjs --mine craft` to grade your own code. See the [Persian guide to executable fieldwork](labs/fieldwork/README.md). Use a new input and a reviewer to demonstrate transfer. The [Persian decision guide](docs/decision-studio-fa.md) maps 24 architecture weeks, problem-solving practice and a Principal project to observable results. The [Docker practicum](docs/docker-practicum-fa.md) includes a three-day route and two schedules for eight weeks.
