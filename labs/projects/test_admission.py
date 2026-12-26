@@ -6,12 +6,21 @@ from pathlib import Path
 import secrets
 import subprocess
 import tempfile
+import time
+import shutil
 import unittest
+
+
+class VersionConflict(RuntimeError):
+    """The kubelet changed the pod status between our GET and dry run."""
 
 
 class Admission(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        for tool in ('kind','kubectl','docker'):
+            if not shutil.which(tool):
+                raise RuntimeError(tool+' is required for the cluster project')
         tmp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(tmp.cleanup)
         cls.name = 'mastery-'+secrets.token_hex(5)
@@ -36,6 +45,8 @@ class Admission(unittest.TestCase):
                                  '--namespace','workshop','--request-timeout=15s',*args],
                                 env=cls.env, text=True, capture_output=True, timeout=30,
                                 input=json.dumps(obj) if obj else None)
+        if result.returncode and 'Error from server (Conflict)' in result.stderr and 'object has been modified' in result.stderr:
+            raise VersionConflict(result.stderr)
         if denied:
             if (not result.returncode or 'violates PodSecurity' not in result.stderr or
                     denied.lower() not in result.stderr.lower()):
@@ -76,13 +87,31 @@ class Admission(unittest.TestCase):
 
     def test_containers__ephemeral_subresource_is_checked_and_never_persisted(self):
         url = '/api/v1/namespaces/workshop/pods/live/ephemeralcontainers?dryRun=All'
-        current = json.loads(self.kube('get','pod','live','-o','json'))
+        def get_pod():
+            return json.loads(self.kube('get','pod','live','-o','json'))
+
+        uid = get_pod()['metadata']['uid']
+
+        def dry_run(helper, denied=None):
+            # Rebase the proposed change on each fresh resourceVersion. Recheck
+            # identity and absence of live diagnostics before every submission.
+            for attempt in range(6):
+                current = get_pod()
+                self.assertEqual(current['metadata']['uid'],uid)
+                self.assertFalse(current['spec'].get('ephemeralContainers'))
+                current['spec']['ephemeralContainers'] = [helper]
+                try:
+                    return self.kube('replace','--raw',url,'-f','-',obj=current,denied=denied)
+                except VersionConflict:
+                    if attempt == 5:
+                        raise
+                    time.sleep(.1 * (attempt+1))
+
         helper = self.container('diagnostic')
-        current['spec']['ephemeralContainers'] = [helper]
-        command = ('replace','--raw',url,'-f','-')
-        result = json.loads(self.kube(*command,obj=current))
+        result = json.loads(dry_run(helper))
         self.assertEqual(result['spec']['ephemeralContainers'][0]['name'],'diagnostic')
         helper['securityContext']['capabilities']['add'] = ['SYS_ADMIN']
-        self.kube(*command,obj=current,denied='capabilities')
-        saved = json.loads(self.kube('get','pod','live','-o','json'))
+        dry_run(helper,denied='capabilities')
+        saved = get_pod()
+        self.assertEqual(saved['metadata']['uid'],uid)
         self.assertFalse(saved['spec'].get('ephemeralContainers'))
