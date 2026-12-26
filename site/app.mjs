@@ -161,7 +161,7 @@ function render() {
   const prefix = specialization ? 'specialization-' : devops ? 'devops-' : interviewMode ? 'interview-' : principal ? 'principal-' : '';
   if (view !== 'workspace') panel.setAttribute('aria-labelledby',prefix+view+'-title');
   const moduleKey=track==='academy' && /^europe(\/|$)/.test(route)
-    ? (/\/write[1-5]$/.test(route)?'writing':'europe') : track;
+    ? (/\/write[1-5]$/.test(route)?'writing':/^europe\/(db16|design24|career48)$/.test(route)?'seminars':'europe') : track;
   const curriculum = runtime.get(moduleKey);
   if (track !== masteryTrack && !curriculum) {
     showCurriculumStatus('Loading curriculum…');

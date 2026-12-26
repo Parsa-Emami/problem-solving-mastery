@@ -1,3 +1,5 @@
+import {starters} from "../site/data/europe/letters.mjs";
+import {seminars} from "../site/data/europe/seminars.mjs";
 import test from 'node:test';
 import {prompts,models,wordCount,edits} from '../site/data/europe/writing.mjs';
 import assert from 'node:assert/strict';
@@ -126,4 +128,23 @@ test('long writing samples and reviewer notes restore separately without changin
   assert.equal(result.europe['fr/revision5'].note.text,'rewritten');
   assert.deepEqual(readEurope({'nl/draft0':note(10,'a'),'en/draft1':note(3,'b'),'nl/revision3':note(5,{})}),{});
   assert.equal(readEurope(result.europe,{'fr/draft5':note(20,'')})['fr/draft5'].note.text,'');
+});
+
+test('alphabet primers and project series use distinct validated journal IDs',()=>{
+  for(const [id,start] of Object.entries(starters)){
+    assert.ok(languages[id]&&start.spelling&&start.ask&&start.names&&start.meaning&&start.hint);
+    assert.equal(new URL(start.source).protocol,'https:');
+    assert.equal(start.audio.split(', ').length,['sv','nb'].includes(id)?29:26);
+  }
+  assert.equal(Object.keys(starters).length,5);
+  for(const [id,count] of Object.entries({db16:16,design24:24,career48:8})){
+    const series=seminars[id];
+    assert.equal(series.units.length,count);
+    assert.equal(new Set(series.units.map(u=>u[0])).size,count);
+    assert.ok(series.units.every(row=>row.length===4&&row.every(s=>s.trim().length>0)));
+    assert.ok(series.sources.every(([,url])=>new URL(url).protocol==='https:'));
+    const note={at:12,text:'a trace and a changed constraint',done:true};
+    const key=id+'/'+count;
+    assert.deepEqual(readEurope({[key]:{note},[id+'/'+(count+1)]:{note},[id+'/0']:{note}}),{[key]:{note}});
+  }
 });

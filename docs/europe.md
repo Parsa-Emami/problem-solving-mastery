@@ -17,7 +17,7 @@ The 26 December 2026 repository snapshot contained 40 technical study areas and 
 | Software Architect | Q1 architecture, system design and evolution | [Four design defenses](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/architecture) linking authority, capacity, reversibility and recovery | A reviewed decision record and a changed constraint |
 | Dockerize | DevOps 60, Compose and networking | [Eight sessions](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/docker) from WSL2 setup to packaging and failure rehearsal | A clean build, a negative run and rollback in the learner’s environment |
 
-The companion inventory tracks 55 additional technical and personal development sessions across eight paths. It also lists the four destination cases and five languages. Their IDs remain separate from the existing 40-area technical catalogue, daily calendar, principal assessments and transfer scores. They do not increase those counts. The weekly planner links to the companion. Its budget remains the engineering budget.
+The companion inventory tracks 55 technical and personal development sessions across eight foundation paths plus 48 activities in three extended series. It also lists the four destination cases and five languages. Their IDs remain separate from the existing 40-area technical catalogue, daily calendar, principal assessments and transfer scores. They do not increase those counts. The weekly planner links to the companion. Its budget remains the engineering budget.
 
 ## برنامهٔ شروع و ادامه
 
@@ -93,3 +93,18 @@ Run `node scripts/europe-audit.mjs` for sources, review age and separate counts.
 | ۲۳–۲۶ | بازآزمون مستقل، تحویل به نفر دوم و دفاع از نتیجهٔ ۳۰روزه | دو مصاحبه با شرایط تغییرکرده و کنترل دوبارهٔ منابع رسمی قبل از تصمیم |
 
 اگر زودتر از انتظار به مصاحبه رسیدی، زمان تمرین تازه را به همان نیاز نقش اختصاص بده. اگر روند عادی بود، هر هفته یک محدودیت را عوض کن و روی یک پروژه بمان. اگر بعد از دو چرخه دعوتی نداشتی، اول وضعیت پذیرش متقاضی از خارج و کیفیت شواهد رزومه را بررسی کن. اگر مصاحبه می‌گیری اما عبور نمی‌کنی، مرحلهٔ شکست را جدا تمرین کن. این هفته‌ها یک پیشنهاد برای تقسیم کارند. پیشرفت زبانی، ارتقای شغلی و اجازهٔ کار هر کدام ارزیابی مستقل می‌خواهند.
+
+## از هدف شغلی تا شاهد قابل بررسی
+
+[برنامهٔ ۴۸ ساعت نخست](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/career48) هشت تمرین کوتاه برای دو روز است. ابتدا نقش اصلی و یک آگهی در هر کشور را انتخاب کن. نام کارفرما، زمان بررسی، زبان تیم، اجازهٔ کار، اسکان و کمک جابه‌جایی را جدا ثبت کن. لینک‌های Spotify، Booking.com، imec و Cognite برای شروع جست‌وجو هستند. هر آگهی و امکان حمایت کارفرما را جداگانه بررسی کن. سپس سه پروژه را طوری معرفی کن که یک نفر دیگر نتیجه را بازتولید کند. روز دوم رزومهٔ انگلیسی را با یک نقش مشخص تطبیق بده و یک مصاحبهٔ کوتاه و پیام استخدام‌کننده را تمرین کن. یادداشت شخصی را در مخزن عمومی قرار نده.
+
+برای شروع زبان در درس اول بخش «A0» را باز کن. نام حروف، جفت بزرگ و کوچک، نکتهٔ تلفظ و سه نمونهٔ هجی را تمرین کن. اگر صدای دستگاه در دسترس نیست، از راهنمای حروف و تمرین با گوینده استفاده کن. هنگام بازآزمون از سه نام جدید استفاده کن.
+
+| دوره | چطور از آن استفاده کنی | تحویل مستقل |
+| --- | --- | --- |
+| [پایگاه داده در ۱۶ هفته](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/db16) | بعد از هشت تمرین مقدماتی، هفته‌ای ۸ تا ۱۲ ساعت. ابتدا نتیجهٔ SQL را روی کاغذ بنویس و سپس با موتور واقعی مقایسه کن. | [دفترکل چندارزی](../labs/europe/commerce.sql)، آزمون هم‌زمانی دو نشست، بازیابی، برنامهٔ اجرای کوئری و مقایسهٔ دو موتور |
+| [معماری در ۲۴ هفته](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/design24) | بعد از چهار تمرین طراحی، هفته‌ای ۱۰ تا ۱۵ ساعت. در هر چهار هفته یک مرور مستقل انجام بده. | طراحی اولیه، اصلاح سامانهٔ موجود، سناریوی خرابی، تصمیم ثبت‌شده و دفاع با فرض تغییرکرده |
+
+برای سقف ۲۰ ساعت در هفته، یکی از دو دوره را مسیر اصلی مهندسی بگیر. بخش‌های مرتبط مسیر دیگر را فقط در زمان باقی‌مانده پیش ببر. در مسیر معماری، هفته‌های ۱ تا ۴ به مسئله، ۵ تا ۸ به طراحی، ۹ تا ۱۲ به داده و API، ۱۳ تا ۱۶ به سیستم توزیع‌شده، ۱۷ تا ۲۰ به امنیت دفاعی و ۲۱ تا ۲۴ به عملیات و رهبری اختصاص دارند. برای ارزیابی نهایی به درستی، شواهد، بررسی گزینه‌ها، قابلیت بازیابی و توضیح تصمیم هر کدام صفر تا دو امتیاز بده. صفر یعنی شاهدی نیست، یک یعنی با راهنمایی و دو یعنی یک بازبین آن را مستقل تکرار کرده است. نقص در درستی یا بازیابی را با امتیاز ارائه جبران نکن. این مقیاس فقط برای تمرین است.
+
+The [CMU database schedule](https://15445.courses.cs.cmu.edu/spring2026/schedule.html) provides further lecture material. Use a lecture to predict one observable database behavior, run a local comparison and document any divergence. The original 55 sessions, the 16 database weeks, the 24 architecture weeks and the eight short career tasks are counted separately. No private transcript is included.

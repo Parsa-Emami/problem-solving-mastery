@@ -13,6 +13,8 @@ Practise work and everyday situations in Dutch with a Flanders supplement, Swedi
 
 [Eight practical paths](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/skills) add 55 sessions spanning Java and Spring, a full-stack skills crosswalk, problem solving, personal development, database engineering, Docker, architecture and principal-level decisions. [Run the ledger and container labs](labs/europe/README.md). Weekly planner links to the language review queue and includes EUROPE.md in its offline kit. These companion activities are counted separately from the original 40 areas.
 
+The first lesson in each language includes a spelling primer. For extended study, choose [16 weeks of relational databases](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/db16), [24 weeks of software architecture](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/design24) or [a two-day European career review](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/career48). The [commerce exercise](labs/europe/commerce.sql) compares ledger invariants on SQLite, PostgreSQL and MySQL.
+
 ## Put your work through a professional review
 
 [Choose from 40 reviews](https://parsa-emami.github.io/problem-solving-mastery/#academy/review) · [Try a migration](https://parsa-emami.github.io/problem-solving-mastery/#academy/project/migration) · [Evaluate an AI pilot](https://parsa-emami.github.io/problem-solving-mastery/#academy/project/evaluation) · [Field guide and books](docs/professional-reviews.md) · [Run the projects](labs/reviews/README.md)

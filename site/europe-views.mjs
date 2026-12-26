@@ -1,4 +1,5 @@
 import {words} from './data/europe/words.mjs';
+import {starters,dictation} from './data/europe/letters.mjs';
 import {el,link,button,field,check,choice} from './dom.mjs';
 import {panelCard as card,pageHeading} from './curriculum-ui.mjs';
 import {actions,external,fold,status,download} from './session-view.mjs';
@@ -94,11 +95,17 @@ function homePage(root,rows,today){
     card('روش و محدودیت',p('A0 اینجا نقطهٔ شروع پیش از A1 است. برچسب سطح نشان می‌دهد برای چه کاری تمرین می‌کنی. آزمون‌های داخلی جای مدرک رسمی یا ارزیابی مستقل را نمی‌گیرند. سرعت پیشرفت را با نمونهٔ تازه و بازخورد بسنج.'),sourceLinks(method)));
 }
 
+function primer(lang,c){
+  const a=starters[lang],say=s=>listen(s,c.locale),line=s=>foreign(s,c.locale);
+  return fold('A0 · '+a.name+' و هجی',p(dictation),line(a.alphabet),say(a.audio),
+    ...(a.extra?[line(a.extra)]:[]),line(a.ask),p(a.meaning),say(a.ask),p('سه نام را بشنو و بنویس.'),say(a.spelling),
+    fold('کلید هجی',line(a.names),line(a.spelling),p(a.hint),say(a.names)),external(a.name,a.source));
+}
 function overview(root,lang,c,rows,today){
   const q=queue(c.lessons,lang,rows,today);
   const target=q.due[0]??q.next;
   root.append(head(c.name+' · A0 تا B2',c.region+' · '+q.completed.length+' از ۲۴ واحد تمرین شده',go('همهٔ زبان‌ها'),target?go('ادامهٔ درس '+target.n,lang+'/'+target.n,true):go('ارزیابی B2',lang+'/test5')),
-    card('یک هفتهٔ تمرین',p(c.sound),go('واژگان و مرور · ۷۶ کارت',lang+'/words'),
+    card('یک هفتهٔ تمرین',primer(lang,c),p(c.sound),go('واژگان و مرور · ۷۶ کارت',lang+'/words'),
       p('روز اول یک متن جدید، روز دوم بازسازی و تغییر نقش، روز سوم شنیدن یک گویندهٔ دیگر، روز چهارم خواندن و خلاصه، روز پنجم گفت‌وگو با بازخورد و روز ششم بازنویسی بدون الگو. برای هر واحد تا تسلط روی تکلیف وقت بگذار.'),
       p('روزانه ۱۰ دقیقه مرور، ۱۵ دقیقه شنیدن و تقلید، ۱۰ دقیقه خواندن، ۱۵ دقیقه صحبت و ۱۰ دقیقه نوشتن. برای شروع کوتاه، یک فایل ۳۰ثانیه‌ای را دو بار بشنو، سه عبارت را از حافظه بساز و یک پیام بفرست یا برای خودت ضبط کن.'),
       p('بعد از پاسخ درست، فاصله‌های پیشنهادی ۱، ۳، ۷، ۱۴ و ۳۰ روز است. خطا مرور را به فردا برمی‌گرداند. تمرین زودتر از موعد فاصله را افزایش نمی‌دهد.'),
@@ -157,7 +164,7 @@ function lesson(root,store,lang,c,i){
   const first=i.n===1;
   const next=i.n===i.level.end?'test'+(levels.indexOf(i.level)+1):String(i.n+1);
   root.append(head(i.title,c.name+' · '+i.level.name+' · واحد '+i.n+' از ۲۴',go('برنامهٔ '+c.name,lang),go('همهٔ زبان‌ها')),
-    card('۱ · گوش کن',p(i.listen),go('تمرین واژگان',lang+'/words'),p('بار اول بدون متن، بار دوم با مکث. برای بار اول می‌توانی ابتدا معنی را بخوانی. متن صوتی مصنوعی است. برای سنجش شنیدن از گویندهٔ واقعی هم استفاده کن.'),
+    card('۱ · گوش کن',...(first?[primer(lang,c)]:[]),p(i.listen),go('تمرین واژگان',lang+'/words'),p('بار اول بدون متن، بار دوم با مکث. برای بار اول می‌توانی ابتدا معنی را بخوانی. متن صوتی مصنوعی است. برای سنجش شنیدن از گویندهٔ واقعی هم استفاده کن.'),
       listen(i.source,c.locale),text,sourceLinks([c.input,c.more,c.model])),
     card('۲ · از حافظه بساز',p('متن را ببند. این تمرین عین عبارت را می‌سنجد. پاسخ‌های آزاد و تلفظ به بازخورد انسانی نیاز دارند.'),
       foreign(i.gap,c.locale),form),
@@ -252,11 +259,13 @@ function jobs(root,store,id,today){
   root.append(fold('الگوی بررسی چهار پیشنهاد',...journey.map(([name,value])=>box('eu-step',el('strong',name),p(value)))),
     link('Backend 90 · weekly role screen','#backend/day/1','button secondary'));
 }
-function skills(root,store,key){
-  const track=Object.hasOwn(bridges,key)?bridges[key]:null;
+function skills(root,store,key,series){
+  const track=series??(Object.hasOwn(bridges,key)?bridges[key]:null);
   root.dir='ltr';root.lang='en';
   root.append(head(track?.name??'Engineering & personal development',track?.route??'Start with one problem. Submit a change, a check and a limitation.',
-    go('Europe'),go('All eight paths','skills'),external('Lab instructions',repo+'tree/main/labs/europe'),external('Six-month plan',repo+'blob/main/docs/europe.md')));
+    go('Europe'),go('All paths','skills'),external('Lab instructions',repo+'tree/main/labs/europe'),external('Six-month plan',repo+'blob/main/docs/europe.md')));
+  if(series)root.append(sourceLinks(track.sources));
+  else root.append(actions(go('Database · 16 weeks','db16'),go('Architecture · 24 weeks','design24'),go('Career · 48 hours','career48')));
   if(!track){
     root.append(box('eng-phases',...Object.entries(bridges).map(([k,b])=>card(b.name,p(b.route),
       p(b.units.filter((_,i)=>store.value.europe[k+'/'+(i+1)]?.note?.done).length+' / '+b.units.length+' practiced'),go('Open '+b.name,k)))));
@@ -327,7 +336,7 @@ function writingPage(root,store,lang,c,n,{prompts,models,wordCount,edits}){
     card('۴ · فردا بدون الگو',p(change),go('ارزیابی '+level,lang+'/test'+n)));
 }
 
-export function createEuropeViews(store,writing){
+export function createEuropeViews(store,writing,seminars){
   return {draw(view,target,state,today,{route}){
     const root=Object.assign(box('eu-course'),{lang:'fa',dir:'rtl'});
     target.replaceChildren(root);
@@ -341,6 +350,7 @@ export function createEuropeViews(store,writing){
       if(/^test[1-5]$/.test(part))return exam(root,store,key,c,+part.at(-1)-1,today);
       return overview(root,key,c,rows,today);
     }
+    if(seminars&&Object.hasOwn(seminars,key))return skills(root,store,key,seminars[key]);
     if(key==='jobs')return jobs(root,store,part,today);
     if(key==='skills'||Object.hasOwn(bridges,key))return skills(root,store,key);
     homePage(root,rows,today);
