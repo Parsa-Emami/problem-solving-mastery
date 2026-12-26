@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>۴۰ آزمون برنامه‌نویسی مستقل · Mastery Lab</title>
+  <link href="./practice40.css" rel="stylesheet">
+  <script type="module" src="./practice40.mjs"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="line"><span lang="en">MASTERY LAB / 40</span><a href="./practice40.zip" download>دریافت بستهٔ بدون جواب</a></div>
+      <h1>آزمون مستقل برنامه‌نویسی</h1>
+      <p>یک پروژه را انتخاب کن. در بستهٔ تمرین فقط تابع خودت را بنویس. داور روی دستگاه تو اجرا می‌شود و هیچ کدی به این صفحه نمی‌فرستی.</p>
+    </header>
+    <section aria-label="راهنما">
+      <details><summary>شروع و دریافت نمره</summary>
+        <ol>
+          <li>بسته را استخراج کن و وارد پوشهٔ <bdi>practice40</bdi> شو. با Python نسخهٔ ۳٫۱۱ یا بالاتر شروع کن. برای JavaScript به Node نسخهٔ ۲۴ هم نیاز داری.</li>
+          <li>فایل خصوصی <bdi>Mastery40-Practice.zip</bdi> را از برگزارکننده بگیر و بدون استخراج کنار <bdi>assess.py</bdi> بگذار. برای نوشتن کد و اجرای نمونه به این فایل نیازی نیست.</li>
+          <li>فرمان‌های تمرین برای کد خودت هستند. برای سنجش مستقل فقط فایل کد را تحویل بازبین بده. دو فرم بازبینی را بازبین در Docker با بانک جداگانه اجرا می‌کند.</li>
+        </ol>
+        <p>در هر نوبت ۲۰ سؤال پنج‌امتیازی داری. حداقل ۹۵ امتیاز، پاسخ درست به همهٔ موارد تعارض و بازیابی و خروجی پایدار لازم است. این هدف آموزشی بخش کدنویسی است. برای ارزیابی راهبری و عملیات همچنان بازبینی انسانی لازم است.</p>
+      </details>
+      <details><summary>خواندن گزارش محلی</summary>
+        <label>فایل JSON گزارش داور <input id="report" type="file" accept=".json"></label>
+        <p>گزارش در همین صفحه خوانده می‌شود. صحت گواهی و هویت صاحب کد را بررسی نمی‌کند.</p>
+        <div id="result" role="status"></div>
+      </details>
+    </section>
+    <div class="desk">
+      <nav aria-label="انتخاب پروژه">
+        <label>جست‌وجوی عنوان یا شناسه <input id="query" type="search" maxlength="90" dir="auto"></label>
+        <p id="found" role="status">در حال بارگیری…</p><div id="choices"></div>
+      </nav>
+      <article id="task" tabindex="-1"></article>
+    </div>
+  </main>
+</body>
+</html>

@@ -33,6 +33,11 @@ jobs:
           cd "$RUNNER_TEMP/kit/labs/projects"
           npm ci --ignore-scripts
           node_modules/.bin/playwright install --with-deps chromium
+      - name: Exercise the separate coding kit with unrelated Python and JavaScript control submissions
+        run: |
+          docker pull python:3.12-slim
+          docker pull node:24-slim
+          python3 tests/test_practice40.py --docker
       - name: Execute all projects and their final challenges from the archive
         run: |
           cd "$RUNNER_TEMP/kit"

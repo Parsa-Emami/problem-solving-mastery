@@ -1,0 +1,521 @@
+{
+  "appsec": {
+    "title": "Switch a ticket across live shifts",
+    "task": "Reconstruct the exact field projection at each ticket read while assignees and routing queues change under concurrent editors.",
+    "input": "ticket is an object with text fields id, status, public, internal, route and other private columns. rev is a positive integer. agent and queue are the current IDs. users maps unique session IDs to [role, scope] where role is owner, agent or router. There is one owner. events contains 1–50 operations on this ticket. IDs are nonempty ASCII strings up to 20 characters.",
+    "rules": [
+      "Process events in order. [\"read\",session] uses the latest committed assignment. Unknown or revoked sessions get 401. The owner gets id, status, public. An agent whose session ID equals the assigned agent gets those fields plus internal. A router with matching queue scope gets id and route only. All other known sessions get 403. Exclude every unlisted field.",
+      "[\"move\",base,session,queue,abort] checks the revision first. A stale base returns 409. The target must be a known nonrevoked agent and the queue must have a known nonrevoked router. Invalid targets return 422.",
+      "For a valid move, boolean abort=true returns 503 and rolls back both fields. Otherwise update both and increment rev even for a repeated assignment. Return 200.",
+      "[\"revoke\",session] revokes the specified session permanently and [\"restart\"] preserves all state. Both return 204. A revoked agent stays assigned until a move."
+    ],
+    "output": "Return {trace,rev,agent,queue} with final assignment values. trace has [statusCode,body] for every event in order. body is the projected object for successful reads and null for all other events. Codes are integers.",
+    "sample": {
+      "ticket": {
+        "id": "case",
+        "status": "active",
+        "public": "open",
+        "internal": "review",
+        "route": "desk",
+        "extra": "held"
+      },
+      "rev": 5,
+      "agent": "p",
+      "queue": "red",
+      "users": {
+        "a": [
+          "owner",
+          "-"
+        ],
+        "p": [
+          "agent",
+          "-"
+        ],
+        "q": [
+          "agent",
+          "-"
+        ],
+        "r": [
+          "router",
+          "red"
+        ]
+      },
+      "events": [
+        [
+          "read",
+          "a"
+        ],
+        [
+          "move",
+          5,
+          "q",
+          "red",
+          false
+        ],
+        [
+          "read",
+          "p"
+        ],
+        [
+          "restart"
+        ],
+        [
+          "read",
+          "q"
+        ]
+      ]
+    }
+  },
+  "identity": {
+    "title": "Reconcile a lost factor after interruption",
+    "task": "Maintain a recovery state machine with durable transaction boundaries, one-time verification and an ambiguous acknowledgement.",
+    "input": "ttl is 1–60 minutes. siblings is the initial number of other sessions (1–20). events contains 1–40 arrays [minute,op] or [minute,\"invalidate\",mode]. Minutes are nondecreasing integers in 0–10000. Initial state is active with no verification or notices.",
+    "rules": [
+      "report is valid only in active. Change to reported, append report to the audit and return reported. verify is valid only in reported. Replace the verification deadline with minute+ttl and return verified. Verification is valid strictly before its deadline.",
+      "restart discards a verification and returns restarted. Durable factor state, notices, siblings and audit survive.",
+      "invalidate requires reported and a valid verification. A valid abort returns rolledBack with no changes, retaining verification. Modes commit and lost both set state to invalid, clear verification, revoke all siblings, add exactly one notice and append invalidate to the audit. They return done and unknown respectively.",
+      "enroll is valid only in invalid. Change state to enrolled, append enroll to the audit and return enrolled. Any invalid operation returns rejected without changes, except that an invalid invalidate appends reject to the audit. Events occur in list order including ties."
+    ],
+    "output": "Return {trace,state,siblings,notices,audit}. trace has one result string per event. state is the final factor state. siblings and notices are integer counts. audit is the ordered list of committed action strings.",
+    "sample": {
+      "ttl": 8,
+      "siblings": 3,
+      "events": [
+        [
+          1,
+          "report"
+        ],
+        [
+          2,
+          "verify"
+        ],
+        [
+          4,
+          "invalidate",
+          "abort"
+        ],
+        [
+          5,
+          "restart"
+        ],
+        [
+          6,
+          "invalidate",
+          "commit"
+        ],
+        [
+          7,
+          "verify"
+        ],
+        [
+          9,
+          "invalidate",
+          "lost"
+        ]
+      ]
+    }
+  },
+  "web200": {
+    "title": "Rebuild overlapping session lifetimes",
+    "task": "Replay independent sessions for one user under a shared clock. Preserve hard limits when a session is renewed or reopened.",
+    "input": "idle and absolute are positive integer durations up to 120 minutes. events contains 1–60 arrays [minute,op,id]. Times in 0–10000 are nondecreasing. Session IDs are case-sensitive ASCII alphanumerics. For restart use \"-\" as id. Initially there are no sessions.",
+    "rules": [
+      "Process in order. open creates a session with idle deadline minute+idle and hard deadline minute+absolute. Replace a revoked or expired record under the same ID. Return opened or, for a currently usable ID, conflict with no change.",
+      "For action, refresh and revoke, check failure reasons in this order: missing session, revoked, hard deadline reached, idle deadline reached. Return missing, revoked, hard or idle respectively. Equality counts as expiry. A failure never changes a record.",
+      "On success action changes only its own idle deadline to minute+idle. refresh changes nothing. revoke flags the record without deleting it. Each of these successful operations returns ok.",
+      "restart returns restarted and preserves all records and deadlines, including expired ones. Never clamp the stored idle deadline to the hard one."
+    ],
+    "output": "Return {trace,records}. trace has one string result per event. records maps each opened ID to [idleDeadline,hardDeadline,revokedBoolean] after the last event.",
+    "sample": {
+      "idle": 7,
+      "absolute": 15,
+      "events": [
+        [
+          0,
+          "open",
+          "x"
+        ],
+        [
+          1,
+          "open",
+          "y"
+        ],
+        [
+          6,
+          "action",
+          "x"
+        ],
+        [
+          7,
+          "refresh",
+          "y"
+        ],
+        [
+          8,
+          "restart",
+          "-"
+        ],
+        [
+          8,
+          "action",
+          "y"
+        ]
+      ]
+    }
+  },
+  "web300": {
+    "title": "Audit chunked ticket ingestion",
+    "task": "Account for every local request once, including bodies rejected before application processing. Work entirely on synthetic byte fixtures.",
+    "input": "limit is 8–1024 bytes. requests holds 1–12 objects {chunks,ms}. chunks is an ordered list of 1–12 even-length hex strings encoding up to 1200 bytes total per request. ms is an integer 0–999. Valid JSON inputs use standard syntax with no duplicate keys, unpaired surrogates or nonfinite numbers.",
+    "rules": [
+      "Concatenate decoded bytes per request, allowing empty chunks and splits inside multibyte characters. Reject a total byte length above limit before parsing. Count whitespace too.",
+      "Otherwise decode strict UTF-8 without a BOM. Parse one complete JSON document, allowing surrounding JSON whitespace. Invalid encoding or syntax is invalid.",
+      "A document succeeds only if it is an object containing a nonempty string id and a string note. Additional keys are allowed. Do not trim strings. Every failure has the same invalid outcome.",
+      "Return status 200 on success and 400 otherwise. Every response must use cache value no-store. Record one event per request with operation ticket, outcome ok or invalid, and elapsedBucket under_50ms when ms < 50 or at_least_50ms otherwise. No other fields are permitted."
+    ],
+    "output": "Return {responses,events,bytes}. responses contains [integerStatus,cache] for each request. events contains {operation,outcome,elapsedBucket} in the same order. bytes is the sum of all body lengths including rejected bodies.",
+    "sample": {
+      "limit": 30,
+      "requests": [
+        {
+          "chunks": [
+            "7b226964223a2241222c226e6f7465223a22c3",
+            "a9227d"
+          ],
+          "ms": 50
+        },
+        {
+          "chunks": [
+            "7b",
+            "7d"
+          ],
+          "ms": 9
+        }
+      ]
+    }
+  },
+  "cloud": {
+    "title": "Reconcile policy and banner revisions",
+    "task": "Rebuild a synthetic banner after parallel policy changes and write retries. Return both the decision and the committed storage state.",
+    "input": "banner is a nonempty text or null. rev is a nonnegative integer. events contains 1–50 arrays. Policy masks are integers 0–7. Bits 1, 2 and 4 represent get, put and delete. All policy masks start at zero.",
+    "rules": [
+      "[\"policy\",identity,boundary,organization,deny] replaces all four masks. [\"restart\"] preserves the policy and storage. Both return ready and leave rev unchanged.",
+      "[\"get\"] and writes require the action bit in identity, boundary and organization. An action bit in deny takes precedence over missing grants. On failure return explicit or missing respectively, with no further checks or changes.",
+      "An authorized get returns ok for a stored value and absent for null. For [\"put\",base,value,abort] and [\"delete\",base,abort], base must equal rev. A mismatch returns stale. Deleting a null value then returns absent.",
+      "A remaining write with boolean abort=true returns rollback without changes. Every other authorized write stores the supplied nonempty text or null on deletion, increments rev once even if the text is unchanged, and returns ok."
+    ],
+    "output": "Return an array of [result,rev,banner] snapshots, one after each event in input order. The snapshots are an internal audit, so include the committed banner even for a denial.",
+    "sample": {
+      "banner": "away",
+      "rev": 5,
+      "events": [
+        [
+          "policy",
+          7,
+          5,
+          7,
+          0
+        ],
+        [
+          "delete",
+          5,
+          true
+        ],
+        [
+          "restart"
+        ],
+        [
+          "get"
+        ],
+        [
+          "put",
+          5,
+          "open",
+          false
+        ]
+      ]
+    }
+  },
+  "agents": {
+    "title": "Recover idempotent private drafts",
+    "task": "Maintain a local draft register across ambiguous writes and source changes. Never send a message or call an external service.",
+    "input": "notes maps 2–8 ASCII IDs to nonempty text. selected contains distinct known IDs in display order. quota and capacity are integers 1–5. events contains 1–50 arrays. Job IDs are nonempty alphanumerics. Start with no drafts or used attempts.",
+    "rules": [
+      "[\"edit\",id,text] changes one known note. [\"select\",ids] replaces the full ordered selection with distinct known IDs, possibly empty. [\"restart\"] preserves everything. Return ready for each.",
+      "[\"draft\",job,mode] first requires exactly capacity selected notes. Otherwise return incomplete without using an attempt. If job already used quota attempts return limit. Every remaining request consumes exactly one attempt for its own job.",
+      "The candidate is an ordered snapshot of [id,text] pairs, including the IDs. For an already saved job, compare the full snapshot without changing storage. Return duplicate for equality and conflict for any difference, ignoring mode.",
+      "For a new job, mode abort returns rollback with no draft. Modes commit and lost both persist a snapshot. Return saved for commit and timeout for lost. A later edit cannot change any committed snapshot."
+    ],
+    "output": "Return {trace,used,drafts}. trace contains a result string per event. used maps only attempted jobs to positive counts. drafts maps only saved jobs to ordered arrays of [id,text] pairs.",
+    "sample": {
+      "notes": {
+        "a": "draft",
+        "b": "Friday",
+        "c": "review"
+      },
+      "selected": [
+        "a",
+        "b"
+      ],
+      "quota": 2,
+      "capacity": 2,
+      "events": [
+        [
+          "draft",
+          "J",
+          "lost"
+        ],
+        [
+          "edit",
+          "b",
+          "Tuesday"
+        ],
+        [
+          "restart"
+        ],
+        [
+          "draft",
+          "J",
+          "commit"
+        ]
+      ]
+    }
+  },
+  "privacy": {
+    "title": "Review an aggregate release ledger",
+    "task": "Evaluate cumulative disclosure risk when several synthetic population counts are requested together. A failed proposal must not affect later decisions.",
+    "input": "actual is [A,B,C]. bounds is three inclusive integer [low,high] ranges in the same order inside 0–25. actual lies inside the bounds. minimum is a positive integer up to 6 no larger than the initial number of possible C values. proposals has 1–20 entries. Each is an ordered array of 1–4 labels from A, B, C, AB, AC, BC, ABC or the string restart.",
+    "rules": [
+      "Start with all integer populations within the three ranges. A label denotes the sum of its named groups in the actual population. Compute candidate sums in proposal order, including repeated labels.",
+      "For a batch, consider all prior accepted disclosures and all proposed sums simultaneously. Count DISTINCT values of C across compatible populations. Count neither populations nor the size of a numeric interval.",
+      "If fewer than minimum values would remain, withhold the entire batch and do not record sums or eliminate populations. Otherwise append the ordered sums to the ledger, including redundant disclosures.",
+      "restart preserves the ledger and previous disclosures. After every proposal, report the current number of distinct feasible C values, including on withhold or restart."
+    ],
+    "output": "Return {trace,ledger,possible}. trace contains [decision,count] per proposal with decision release, withhold or restart. ledger is an array of numeric arrays in acceptance order. possible is the final sorted ascending list of distinct feasible C values.",
+    "sample": {
+      "actual": [
+        7,
+        8,
+        2
+      ],
+      "bounds": [
+        [
+          5,
+          13
+        ],
+        [
+          5,
+          13
+        ],
+        [
+          0,
+          4
+        ]
+      ],
+      "minimum": 2,
+      "proposals": [
+        [
+          "ABC"
+        ],
+        [
+          "A"
+        ],
+        "restart",
+        [
+          "B",
+          "AB"
+        ],
+        [
+          "BC"
+        ]
+      ]
+    }
+  },
+  "archlab": {
+    "title": "Audit amounts through schema relays",
+    "task": "Build a deterministic reader matrix for synthetic order envelopes. Track explicit zero separately from a field that disappeared at a relay.",
+    "input": "messages is a list of 1–25 objects with optional fields decimal (ASCII string, length 0–20) and cents (integer from -100 to 2000000000). routes is a list of 1–8 strings of 0–8 hops using F, O, N, U. max is a positive integer up to 1000000000.",
+    "rules": [
+      "A valid decimal has one or more ASCII digits, a literal dot and exactly two ASCII digits. Leading zeros are allowed. Its exact integer cent value must be in 0..max inclusive. A present cents field is valid only in that same interval.",
+      "Apply each route independently to the original message, left to right. F forwards all fields. O retains only decimal. N retains only cents. U adds cents from a valid decimal if cents is absent. Otherwise U leaves everything unchanged. Dropping a field removes it even if its value is zero.",
+      "The old reader uses only decimal and the new reader uses only cents. Each returns an integer amount, the string absent if the field is missing or invalid if the field is present but not valid.",
+      "The bridge reader returns invalid if either present field is invalid. If both are valid but differ it returns conflict. Otherwise use the one available amount, the common amount when both agree, or absent when neither field exists."
+    ],
+    "output": "Return a rectangular array indexed first by input message then by route in input order. Each cell is the ordered array [oldResult,bridgeResult,newResult].",
+    "sample": {
+      "max": 25000,
+      "messages": [
+        {
+          "cents": 0
+        },
+        {
+          "decimal": "07.01",
+          "cents": 710
+        },
+        {
+          "decimal": "42.00"
+        }
+      ],
+      "routes": [
+        "",
+        "OF",
+        "OUN",
+        "U"
+      ]
+    }
+  },
+  "containers": {
+    "title": "Validate inherited workload settings",
+    "task": "Implement a local manifest reviewer for fictional workloads. Audit each field and compare dry-run results with the committed workload register.",
+    "input": "initial maps nonempty workload names to positive revisions. Each of 1–18 trials has {name,base,dry,pod,units}. base is a nonnegative integer. dry is boolean. pod contains optional boolean nonRoot and optional string profile. units contains 1–6 objects with unique id and kind (app, init or helper), optionally overriding either pod setting. Optional boolean dropAll and escalate are per-unit only.",
+    "rules": [
+      "Inspect all units in input order for all three kinds. Resolve nonRoot and profile independently, taking the unit value if the key is present and otherwise the pod default. Explicit false overrides true. There are no implicit safe values.",
+      "Require nonRoot=true, profile equal to RuntimeDefault or Local, dropAll=true and escalate=false, checking in precisely that order. Missing effective fields are violations. For each failure append [unitId,fieldName]. Report all violations.",
+      "If any violation exists return denied, even on a stale base. Otherwise require base equal to the stored revision for name, or 0 when absent. A mismatch returns stale.",
+      "A valid dry trial returns preview without mutation. A valid nondry trial returns applied and stores base+1 for that name. Denied and stale trials never write. This is a limited educational policy, separate from live cluster behavior."
+    ],
+    "output": "Return {trace,register}. trace has [result,violations] for each trial in order, with an empty array for no violations. register maps all final stored names to their revisions.",
+    "sample": {
+      "initial": {
+        "live": 3
+      },
+      "trials": [
+        {
+          "name": "demo",
+          "base": 0,
+          "dry": true,
+          "pod": {
+            "nonRoot": true,
+            "profile": "RuntimeDefault"
+          },
+          "units": [
+            {
+              "id": "worker",
+              "kind": "app",
+              "dropAll": true,
+              "escalate": false
+            },
+            {
+              "id": "prep",
+              "kind": "init",
+              "nonRoot": false
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "reverse-90": {
+    "title": "Publish complete classroom measurements",
+    "task": "Read invented six-byte measurements from independent batch attempts. Preserve the previous report when any row in a replacement is incomplete or unsupported.",
+    "input": "batches contains 1–15 lists of 1–10 even-length hex strings in either letter case. Each list encodes 0–60 bytes. A chunk may end anywhere. There is no current report initially.",
+    "rules": [
+      "Concatenate chunks within a batch only. Reject an empty batch with reason empty at offset 0. Process rows in byte order from offset 0, checking each row for completeness before checking its version.",
+      "Every row is exactly six bytes. The first byte must be 1 and the second is the unsigned channel. Bytes 2 and 3 are an unsigned little-endian reading. Bytes 4 and 5 are a signed little-endian two’s-complement adjustment. Keep repeated channels in arrival order.",
+      "At the first bad row, use reason short for fewer than six bytes or version for an unsupported complete row. Count its starting offset in bytes. Reject the whole attempted replacement without altering the previous report.",
+      "On success publish the complete report, including the sum of raw readings and the signed adjusted value of each row without wrapping. Preserve the exact row bytes as lowercase hex."
+    ],
+    "output": "Return {trace,report}. Each trace entry is [reason,offset,currentSum] in batch order with reason ok and offset null for success, otherwise the failure reason and offset. currentSum is the published raw sum after this attempt or null. report is null or {sum,rows}, with rows as [offset,channel,reading,adjustment,adjusted,hex] arrays in byte order.",
+    "sample": {
+      "batches": [
+        [
+          "0103",
+          "12000100"
+        ],
+        [
+          "010A34"
+        ],
+        [
+          "01",
+          "020000",
+          "ffFF"
+        ]
+      ]
+    }
+  },
+  "exp301": {
+    "title": "Compare text history ownership modes",
+    "task": "Process synthetic notebook replacements from byte chunks. Distinguish streamed previews, buffered history and exact spelling reuse, including incomplete final characters.",
+    "input": "imports is a list of 1–12 objects {mode,chunks}. mode is preview, archive or intern. Each list of 1–16 even-length hex chunks encodes 0–256 bytes total. Boundaries may split a UTF-8 character. There is no saved history initially.",
+    "rules": [
+      "Join bytes per import, then split on LF (0a). Each LF terminates a row, including a blank one. A nonempty tail counts as one last row. There is no extra row after the last LF and empty input has zero rows.",
+      "Decode each row as strict UTF-8 before extracting a word. A word is the first nonempty run separated by ASCII space, tab or carriage return only. A blank row yields the empty string. Preserve exact Unicode code points with no normalization.",
+      "Stop at the first undecodable row and report its zero-based row index. preview emits the words of all complete valid rows before this failure. archive and intern emit nothing on failure. A failed import does not replace saved history.",
+      "On success emit all words. Successful archive and intern imports replace history with the ordered words including blanks. preview never replaces history. Count copies made before stopping or finishing, including copies later discarded. preview uses zero. archive copies each nonempty occurrence. intern copies each distinct nonempty spelling once per import."
+    ],
+    "output": "Return {trace,history}. trace contains [badRow,emittedWords,copies] per import, using null for badRow on success and a string array for emittedWords. history is null or the final saved string array.",
+    "sample": {
+      "imports": [
+        {
+          "mode": "intern",
+          "chunks": [
+            "c3",
+            "a520780a",
+            "610a0a"
+          ]
+        },
+        {
+          "mode": "preview",
+          "chunks": [
+            "610ac3"
+          ]
+        }
+      ]
+    }
+  },
+  "stacklab": {
+    "title": "Recover edits across a revision reset",
+    "task": "Reconcile multiple offline tabs, preserving conflict copies and pending deliveries even when the displayed revision is reused.",
+    "input": "initial is [revision,text] with revision 0–1000. events contains 1–50 arrays. Tab IDs are ASCII alphanumerics. Titles are nonempty strings up to 40 characters. Start at generation 0 with the initial document, no open tabs, no conflicts and no pending deliveries.",
+    "rules": [
+      "[\"open\",tab] opens or reloads the current document base in that tab, replacing its previous base. [\"restart\"] closes all tabs but preserves the document, conflicts and pending queue. [\"reset\"] increments the generation, restores the initial revision and text and clears pending deliveries and conflict copies. Reset deliberately leaves all tab bases unchanged. These operations return ready.",
+      "[\"save\",tab,text,abort] and [\"merge\",tab,text,abort] require an open tab or return closed. A merge additionally requires an existing conflict for this tab or returns missing. After these checks boolean abort=true returns rollback without any changes.",
+      "A save compares the tab’s generation AND revision against the current document. Any mismatch returns conflict, retaining the old tab base and storing [baseGeneration,baseRevision,proposedText] as the latest conflict for that tab. Leave document and pending queue unchanged.",
+      "A valid merge deliberately uses the latest document regardless of tab base. A successful save or merge returns saved, increments revision by one even for identical text, replaces the document text and updates only that tab’s base. Append [generation,revision,text] to pending. Retain all conflict copies through successful writes, merges and opens.",
+      "[\"ack\",generation,revision] removes the matching pending entry wherever it occurs and returns sent. If no entry matches both fields return ignored. No other event removes a delivery except reset."
+    ],
+    "output": "Return {trace,document,conflicts,pending}. trace is an array of result strings in event order. document is the final [generation,revision,text]. conflicts maps tab IDs to their latest conflict copies. pending is an array in original publication order.",
+    "sample": {
+      "initial": [
+        2,
+        "Lime"
+      ],
+      "events": [
+        [
+          "open",
+          "a"
+        ],
+        [
+          "open",
+          "b"
+        ],
+        [
+          "save",
+          "b",
+          "Green",
+          false
+        ],
+        [
+          "reset"
+        ],
+        [
+          "save",
+          "a",
+          "Teal",
+          false
+        ],
+        [
+          "merge",
+          "a",
+          "Mix",
+          false
+        ],
+        [
+          "ack",
+          0,
+          3
+        ]
+      ]
+    }
+  }
+}

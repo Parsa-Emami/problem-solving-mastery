@@ -41,11 +41,13 @@ function fieldworkDesk(root,store,key,{fieldwork,fieldReport,executablePanel,fin
     filter.append(msg);
     render();
     root.append(head('Independent cases',total+' of 40 with self-reported evidence. Keep the changed case independent.',
+      jump('Start blind coding practice',new URL('../practice40.html',import.meta.url).href,true),
       jump('Course catalog','#academy/studies'),external('راهنمای فارسی تصمیم‌های مهندسی',repo+'blob/main/docs/decision-studio-fa.md')),
       card('Choose one problem',p('Start with a prediction. Run a small experiment and change one constraint. Save the observed difference. Ask a peer to reproduce it next week. Only synthetic data belongs here.'),filter),fieldReport(),list);
     return;
   }
   root.append(head(c.title,focusAreas[c.id],back,jump('Study the topic',studyHref(c.id))),
+    actions(jump('Practice without answers',new URL('../practice40.html#'+c.id,import.meta.url).href,true)),
     card('1 · Make a prediction',p(c.brief),p(c.task),external('Primary reference',c.source)),
     card('2 · Change the conditions',p(c.change),p('Keep your original result. Identify one observation that would disprove your approach.'),
       journal(store,'field/'+c.id,'Prediction, command or method, observed output and failure boundary',true)),
