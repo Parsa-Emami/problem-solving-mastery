@@ -1,0 +1,28 @@
+name: Engineering projects
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Compile clients and verify wire compatibility
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends protobuf-compiler libprotobuf-dev
+          protoc --version
+          python3 -m unittest discover -s labs/projects -p test_protobuf.py -v
+      - name: Exercise real Kubernetes admission in an isolated cluster
+        run: |
+          kind version
+          kubectl version --client
+          python3 -m unittest discover -s labs/projects -p test_admission.py -v
