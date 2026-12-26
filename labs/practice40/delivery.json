@@ -1,0 +1,564 @@
+{
+  "craft": {
+    "title": "Reconcile a weighted payout ledger",
+    "task": "Settle a batch of high-value rebates in exact minor units, even across changes of scale and rejected receipts.",
+    "input": "batch contains 1–20 receipts [amount, rows]. Each rows list contains 1–20 [recipient, weight] pairs. Amounts and weights are unsigned decimal strings up to 30 digits. Recipients are uppercase ASCII labels.",
+    "rules": [
+      "Reject a receipt when the amount exceeds 9223372036854775807, a recipient occurs twice, or the total weight is zero. Reject the entire receipt without posting any part of it.",
+      "For each valid line its exact entitlement is the amount multiplied by its weight and divided by the receipt's weight sum. Award each line its whole units first.",
+      "Distribute the remaining units to separate lines in descending order of fractional entitlement, breaking ties by recipient ID in ascending ASCII order. No fractional precision may be lost.",
+      "Record zero shares too. Sum accepted allocations by recipient across receipts, even when the sum exceeds the single-receipt limit. Preserve one result per receipt in input order."
+    ],
+    "output": "Object with receipts (array of null for a rejection or an object mapping recipient to its share) and paid (object mapping every recipient of a valid receipt to its total). Return all monetary values as canonical decimal strings with no leading zeros except zero itself.",
+    "sample": {
+      "batch": [
+        [
+          "409",
+          [
+            [
+              "E",
+              "9"
+            ],
+            [
+              "K",
+              "7"
+            ],
+            [
+              "Z",
+              "2"
+            ]
+          ]
+        ],
+        [
+          "15",
+          [
+            [
+              "Z",
+              "0"
+            ]
+          ]
+        ]
+      ]
+    }
+  },
+  "architecture": {
+    "title": "Reconcile independent parcel feeds",
+    "task": "Preserve invoice ownership while resolving contradictory revisions from several sources. An accepted parcel may be backed by more than one source.",
+    "input": "feed is a sequence of 1–50 rows [source, revision, parcel, proof, north, south]. Source and parcel are ASCII IDs. Revision and shares are integers from 0 to 1000000. Proof is a boolean.",
+    "rules": [
+      "Start with no heads or invoices. Compare with the last accepted row for that source. A lower revision is stale. The same revision is repeat for an identical row and conflict otherwise. Apply these rules first.",
+      "An advancing source may never change its parcel. A proved row that disagrees with an existing invoice's ordered pair of shares is a conflict even if its gross total matches. Both violations return conflict.",
+      "For all three non-accepting outcomes leave every record unchanged. A conflict does not reserve its revision number. A newer valid row replaces the source head.",
+      "A row lacking proof is accepted as held regardless of its shares. A proved row is issued when creating the first invoice for the parcel, linked when confirming an existing matching invoice. Never modify or delete an existing invoice.",
+      "Only sources whose latest accepted row lacks proof remain held. Identify each invoice by the zero-based position of the event creating it in the full input."
+    ],
+    "output": "Object with trace (one string per input, using stale, repeat, conflict, held, issued or linked), invoices (parcel to [eventIndex, north, south]), held (source IDs in ascending ASCII order), and versions (source to latest accepted revision).",
+    "sample": {
+      "feed": [
+        [
+          "hub",
+          2,
+          "x",
+          true,
+          46,
+          64
+        ],
+        [
+          "shop",
+          1,
+          "x",
+          false,
+          60,
+          50
+        ],
+        [
+          "shop",
+          3,
+          "x",
+          true,
+          46,
+          64
+        ]
+      ]
+    }
+  },
+  "design": {
+    "title": "Coalesce a multilingual refresh burst",
+    "task": "Report the client-visible body and origin load for each cache operation while editors change individual translations.",
+    "input": "origin maps 1–10 language labels to nonempty titles. ttl is 1–3600 seconds. events has 1–50 rows [second, action, label] with an extra title string on edit. Actions are read, edit or purge. All labels exist. Seconds are nondecreasing integers in 0–100000.",
+    "rules": [
+      "All origin revisions start at 1. Caches start empty and are independent by label. Process operations in the given order even at identical seconds.",
+      "A nonempty edit replaces the origin title and increments the revision even for the same text. Record saved. An empty edit records invalid and has no effect. Edits never alter cache contents.",
+      "Purge removes only that cached label and records purged even on a miss. It does not contact the origin.",
+      "A fresh read returns hit, using the cached title and revision, with age equal to seconds since validation. Age equal to ttl counts as expired.",
+      "For a miss or expiration contact the origin once. Record 304 if the cache carried the same revision and 200 otherwise. Both refresh age to zero and publish the current origin representation before the next reader."
+    ],
+    "output": "Object with contacts (label to integer origin contacts including zeros) and trace in event order. Edits and purges have string entries. Reads have [code, revision, title, age], with code a string hit, 200 or 304.",
+    "sample": {
+      "origin": {
+        "it": "Libro",
+        "en": "Book"
+      },
+      "ttl": 15,
+      "events": [
+        [
+          1,
+          "read",
+          "it"
+        ],
+        [
+          15,
+          "edit",
+          "it",
+          "Romanzo"
+        ],
+        [
+          16,
+          "read",
+          "it"
+        ],
+        [
+          16,
+          "read",
+          "it"
+        ]
+      ]
+    }
+  },
+  "fullstack": {
+    "title": "Book an instant at the right depot",
+    "task": "Validate pickup choices and build a UTC reminder queue without confusing equal instants, repeated local hours and identical submissions.",
+    "input": "offsets maps each depot ID to the permitted integer UTC offsets for this exercise window in minutes, from -720 to 840. A depot may have no valid offsets. requests contains 1–50 [id, depot, local, offset] rows. Local is a valid Gregorian YYYY-MM-DDTHH:mm timestamp in 2020–2035. IDs are ASCII and depots are known.",
+    "rules": [
+      "Use the supplied offset lists for all rows. They represent the available options for the window. No machine time zone or external time-zone rules apply.",
+      "If the requested offset is absent from that depot's list, emit 422 before checking identity. Reject without reserving the ID.",
+      "An unseen ID with a valid offset is stored with 201. An exact replay of all fields emits 200. Reusing an ID with any differing field emits 409. Neither replay nor conflict modifies storage.",
+      "Convert local time to UTC by subtracting the given offset in minutes. Keep one reminder per stored ID, even if another reminder has the same instant."
+    ],
+    "output": "Object with codes (integer status per request) and reminders (rows [utc, id, depot, offset] ordered by UTC then ascending ASCII ID). Format UTC as YYYY-MM-DDTHH:mmZ.",
+    "sample": {
+      "offsets": {
+        "north": [
+          0,
+          60
+        ],
+        "east": [
+          60
+        ]
+      },
+      "requests": [
+        [
+          "q2",
+          "east",
+          "2032-03-01T00:45",
+          60
+        ],
+        [
+          "q1",
+          "north",
+          "2032-02-29T23:45",
+          0
+        ]
+      ]
+    }
+  },
+  "backend": {
+    "title": "Recover a conditional inventory update",
+    "task": "Reconstruct durable inventory and cached validators when visible values repeat and clients lose responses.",
+    "input": "revision and quantity are initial nonnegative integers. commands is a sequence of 1–60 [read, client] or [write, client, quantity] or [lost, client, quantity] rows. Client IDs are ASCII. All input integers have magnitude at most 1000000.",
+    "rules": [
+      "Clients start with no known validator. A read returns 200 and sets only the requesting client's validator to the current revision.",
+      "Write and lost attempt the same replacement. Check in order for absent validator (428), unequal revision (412), then negative quantity (422). Any such rejection retains all state, including client validators.",
+      "An accepted replacement always advances the revision by one, even if it restores or repeats visible fields. An accepted write returns 200 and updates only its caller's validator to the new revision.",
+      "An accepted lost operation commits the change but returns the special code 0 and leaves the client's validator unchanged. The loss applies only on success."
+    ],
+    "output": "Object with trace (rows [code, currentRevision, currentQuantity] after each command in order) and tags (map of clients with known validators to their last known integer revision).",
+    "sample": {
+      "revision": 13,
+      "quantity": 5,
+      "commands": [
+        [
+          "read",
+          "desk"
+        ],
+        [
+          "lost",
+          "desk",
+          6
+        ],
+        [
+          "write",
+          "desk",
+          6
+        ],
+        [
+          "read",
+          "desk"
+        ]
+      ]
+    }
+  },
+  "devsecops": {
+    "title": "Audit a disputed release attempt",
+    "task": "Identify a promotable attempt from an append-only ledger while preserving evidence that contradictory reports cannot repair a run.",
+    "input": "build is the target number. required maps 1–10 job names to the positive number of checks each must execute and pass. reports contains up to 80 rows [build, attempt, job, executed, passed]. All numeric fields are integers 0–100000, with positive attempts and passed no greater than executed.",
+    "rules": [
+      "Ignore rows from other builds and unlisted jobs entirely. A relevant row establishes the existence of its attempt even if it is a failing report.",
+      "Evaluate required jobs separately in each observed attempt. A missing job is missing. Replays of an identical pair of counts count as one report.",
+      "Multiple distinct pairs of counts for a required job always produce conflict, even when the last pair would pass. A single pair is failed unless both counts exactly match the requirement.",
+      "Successful jobs do not appear in the blocker map. A complete attempt with no blockers qualifies regardless of other attempts. Choose the highest numbered qualifying attempt or null if none."
+    ],
+    "output": "Object with build (target number), attempts (ascending list of [attempt, blockers], where blockers maps job names to missing, conflict or failed), and promote (integer attempt or null). Include qualifying attempts with empty blocker objects.",
+    "sample": {
+      "build": 28,
+      "required": {
+        "compile": 1,
+        "review": 5
+      },
+      "reports": [
+        [
+          28,
+          2,
+          "compile",
+          1,
+          1
+        ],
+        [
+          28,
+          2,
+          "review",
+          5,
+          4
+        ],
+        [
+          28,
+          2,
+          "review",
+          5,
+          5
+        ],
+        [
+          28,
+          3,
+          "review",
+          5,
+          5
+        ]
+      ]
+    }
+  },
+  "supply": {
+    "title": "Make release decisions under station rotation",
+    "task": "Apply builder eligibility, revocation and release quorum to a synthetic stream of already verified provenance results.",
+    "input": "build and artifact identify the target. trusted is an array of 1–12 distinct station IDs. threshold is an integer between 1 and the initial trust count. events contains 1–60 rows shaped [proof, station, build, artifact, valid], [revoke, station] or [ship]. Identifiers are ASCII strings. Valid is a boolean from an upstream verifier.",
+    "rules": [
+      "Begin with no approved statements and no publication. For a proof require a currently trusted station, matching target build and artifact and valid equal to true. Otherwise return ignored without deleting any earlier approval.",
+      "A new eligible station proof returns accepted. Another eligible proof from the same station returns repeat. Count distinct eligible stations.",
+      "A revoke returns revoked, permanently removing that station's trust and any counted approval even if it was already missing. Never lower the threshold.",
+      "For ship, test the current quorum first. Below the threshold return hold. With quorum publish exactly once using publish and return repeat on subsequent qualified requests. Earlier publication remains recorded even after revocation."
+    ],
+    "output": "Object with timeline (one [outcome, currentApprovalCount] after each event), approved (final counted station IDs sorted by ASCII), and published (target build string if ever published, null otherwise).",
+    "sample": {
+      "build": "orders-4",
+      "artifact": "bundle-q",
+      "trusted": [
+        "red",
+        "yellow"
+      ],
+      "threshold": 2,
+      "events": [
+        [
+          "proof",
+          "red",
+          "orders-4",
+          "bundle-q",
+          true
+        ],
+        [
+          "revoke",
+          "red"
+        ],
+        [
+          "ship"
+        ]
+      ]
+    }
+  },
+  "principal-90": {
+    "title": "Retire a legacy export under independent checks",
+    "task": "Trace whether a migration is ready and quantify the cost of postponement across four quarters.",
+    "input": "legacy maps 1–40 ASCII order IDs to nonnegative integer amounts. cost and saving are positive integers in engineer-days. events contains up to 60 actions [candidate, amountMap], [check, team], [read], [retire, quarter]. Team is sum, zero or map. Retirement requests occur in nondecreasing quarters 1–4. All numeric inputs are at most 1000000.",
+    "rules": [
+      "Start at version zero with no approvals. Loading a candidate increments the version even if all data is identical, replaces the entire map, clears approvals and records loaded. Checks always have a loaded candidate.",
+      "The sum team compares the two amount totals. The zero team compares sets of IDs with amount zero. The map team compares exact key and value mappings. Record pass and retain that team on equality, otherwise fail. Repeated approvals count only once.",
+      "Legacy reads before retirement return served and clear all approvals. Reads after retirement return denied without changes.",
+      "A retirement request returns hold unless all three teams have approved the current version since the last served read. Accept once as retired, then record repeat for any later request. Only reads or retirement requests follow retirement.",
+      "Pay cost once, whether retired or not. Save saving per full quarter beginning the quarter after retirement. Determine net savings through quarter 4 and the first quarter with cumulative savings covering cost, allowing quarters beyond 4."
+    ],
+    "output": "Object with trace (one [outcome, version, approvingTeamNames] after each action, names sorted ascending by ASCII), retired (first successful quarter or null), net4 (signed integer) and breakEven (integer quarter or null if not retired).",
+    "sample": {
+      "legacy": {
+        "X": 10,
+        "Y": 90
+      },
+      "cost": 8,
+      "saving": 3,
+      "events": [
+        [
+          "candidate",
+          {
+            "X": 90,
+            "Y": 10
+          }
+        ],
+        [
+          "check",
+          "sum"
+        ],
+        [
+          "check",
+          "map"
+        ],
+        [
+          "retire",
+          2
+        ]
+      ]
+    }
+  },
+  "devops-60": {
+    "title": "Distinguish startup, health and readiness",
+    "task": "Rebuild the traffic eligibility trace for successive worker generations without restarting workers for a dependency-only fault.",
+    "input": "startup and live are integer failure thresholds from 1 to 20. probes is an array of 1–100 strings from boot, down, up, wrong and ready.",
+    "rules": [
+      "Begin with generation 1 in startup with zero consecutive misses. At the beginning of each generation use the startup threshold until the first local health success.",
+      "Boot and down both represent a failed local probe. Increment the consecutive misses. Below threshold emit starting in startup and removed afterwards.",
+      "At the applicable threshold emit restarted immediately. Advance to the next generation and reset to startup with zero misses. Do not reapply that probe to the new generation.",
+      "Up, wrong and ready all indicate local health success. Clear misses and leave startup. Up indicates dependency loss and emits removed. Wrong indicates a bad known-value read and emits quarantine. Ready emits ready. None of these three restarts a process."
+    ],
+    "output": "Object with trace (one [generation, outcome, consecutiveMisses] per probe using post-probe values) and restarts (integer replacement count).",
+    "sample": {
+      "startup": 4,
+      "live": 2,
+      "probes": [
+        "boot",
+        "ready",
+        "down",
+        "up",
+        "wrong",
+        "ready"
+      ]
+    }
+  },
+  "ops": {
+    "title": "Deduplicate pages across unequal shards",
+    "task": "Compute precise error-budget signals for traffic with skewed clocks, unequal volume and silent intervals.",
+    "input": "logs contains 0–80 shard batches [second, requests, errors] in any order. checks is a strictly increasing array of 1–30 observation seconds. burn is a positive integer limit from 1 to 1000. Counts and times are integers in 0–1000000 and errors never exceed requests.",
+    "rules": [
+      "For each check sum counts across all shards independently for the prior 3600 and 300 seconds. Include the check second and exclude the exact lower boundary. Ignore future batches.",
+      "A window reports [totalErrors, totalRequests]. A check with either denominator equal to zero is unknown and leaves the prior alert state unchanged.",
+      "The allowed error fraction is 1/1000. If both window error fractions strictly exceed burn times the allowed fraction, the decision is page. Compare ratios exactly. Otherwise a known check is observe.",
+      "Begin with no active alert. Record a page timestamp only when entering an alert. Each page decision leaves the alert active. Observe clears the alert. Repeated page decisions while active never create additional timestamps."
+    ],
+    "output": "Object with timeline (rows [second, longWindow, shortWindow, decision] in check order) and pages (array of issued page timestamps in order).",
+    "sample": {
+      "logs": [
+        [
+          100,
+          20,
+          4
+        ],
+        [
+          395,
+          400,
+          0
+        ],
+        [
+          401,
+          6,
+          6
+        ]
+      ],
+      "checks": [
+        399,
+        400,
+        401,
+        900
+      ],
+      "burn": 12
+    }
+  },
+  "patch": {
+    "title": "Roll back only the failed maintenance wave",
+    "task": "Produce a safe rollout plan for an ordered fleet across wrong baseline reads, capacity changes and partial failure.",
+    "input": "targets is an ordered array of 1–30 distinct ASCII node IDs. spares is an initial count in 0–10. floor is a required online count in 1–40. width is a maximum wave size in 1–30. actions contains 1–8 rows [spare, count] or [deploy, baselineOK, faultNode], with a boolean and a target ID or null.",
+    "rules": [
+      "Start with all targets pending in order. Available capacity before any wave is the original target count plus current spares. A spare action replaces the spare count, records capacity and starts no waves.",
+      "A deploy with false baselineOK records blocked and does nothing, even if no targets remain. A valid deploy processes the pending list from the front until empty, unable to progress or a wave fails.",
+      "Select as many targets as possible without exceeding width or letting the online count during the wave fall below floor. If none can be selected while work remains, record pause. All selected nodes return online before the next wave.",
+      "A wave containing faultNode fails atomically. Include the failed wave in the report, retain it at the front of pending and stop the deployment with rollback. Earlier successful waves stay committed. The fault applies only to this action.",
+      "Permanently remove successful waves from pending. Emit complete whenever a valid deployment finishes with no pending targets, including an already completed rollout."
+    ],
+    "output": "Object with trace (one [outcome, waves] after each action, where each wave is [nodeIDsInOrder, onlineDuring, successBoolean]) and pending (remaining IDs in order).",
+    "sample": {
+      "targets": [
+        "n0",
+        "n1",
+        "n2",
+        "n3"
+      ],
+      "spares": 1,
+      "floor": 3,
+      "width": 2,
+      "actions": [
+        [
+          "deploy",
+          true,
+          "n2"
+        ],
+        [
+          "spare",
+          0
+        ],
+        [
+          "deploy",
+          true,
+          null
+        ]
+      ]
+    }
+  },
+  "cloudlab": {
+    "title": "Drain a queue without reminting sink quota",
+    "task": "Reconcile persisted quota and worker completions when dispatchers reconnect in the same scheduling tick.",
+    "input": "events is an ordered list of 1–60 actions [add, jobs], [grant, tick, units] or [run, capacities]. Capacities lists 1–12 integer worker limits in acquisition order. All integers are in 0–100000. Every run follows at least one grant.",
+    "rules": [
+      "Start with no work and no budget. Add appends the given job count and returns queued. Each completed job consumes one unit.",
+      "The first grant or a strictly newer tick returns granted and replaces the budget, discarding any unused units. An earlier tick returns stale without changes.",
+      "At the same tick compare the requested units with the original grant for that tick. Equal means repeat, otherwise conflict. Neither replenishes or reduces the remaining balance.",
+      "A run executes workers in listed order. Each claims as many waiting jobs as possible subject to its own limit and the remaining shared units. Report each worker's count including zeros. Reconnection between events does not clear the budget or queue."
+    ],
+    "output": "Object with trace (one [outcome, waitingJobs, remainingUnits] per event after applying it, where outcome is the status string or an array of worker counts on run) and ledger (rows [tick, totalCompleted] for all accepted grants by ascending tick, including idle ticks).",
+    "sample": {
+      "events": [
+        [
+          "grant",
+          0,
+          13
+        ],
+        [
+          "add",
+          19
+        ],
+        [
+          "run",
+          [
+            4,
+            8
+          ]
+        ],
+        [
+          "grant",
+          0,
+          13
+        ],
+        [
+          "run",
+          [
+            10,
+            10
+          ]
+        ]
+      ]
+    }
+  },
+  "pen300": {
+    "title": "Protect a partial delivery during recorder failure",
+    "task": "Preserve committed audit evidence and rebuild the exact pending queue after an interruption in synthetic service processing.",
+    "input": "jobs contains 1–40 [id, priority, cost] rows. Job IDs are unique positive integers. Priority is 1, 2 or 3. Cost is a positive integer. quota is a nonnegative initial budget. claims contains 1–30 [worker, limit, faultID] rows. Workers have ASCII IDs, limits are nonnegative and faultID is a job ID or null. All input integers are at most 1000000.",
+    "rules": [
+      "Order jobs by ascending priority number, then ascending numeric ID. Process claims in input order against the remaining queue.",
+      "A claim considers a contiguous prefix. Stop before a job would exceed either the claim's limit or the current shared quota in cumulative cost. Never skip an unaffordable job.",
+      "Only after a job fits the claim, check whether it is faultID. If so, record abort. Discard the entire current claim and keep the previous quota, queue, and previously committed receipts intact. The fault applies only to this claim.",
+      "Otherwise commit the affordable prefix together. Charge its cumulative cost and record one [jobID, worker] receipt per completed job in queue order. An empty prefix without a triggered fault is a zero-cost commit."
+    ],
+    "output": "Object with trace (one [outcome, costCharged, remainingQuota] per claim, using abort or commit and zero charge on abort), ledger (all committed receipt pairs in commit order), and pending (remaining job IDs in queue order).",
+    "sample": {
+      "jobs": [
+        [
+          12,
+          2,
+          3
+        ],
+        [
+          2,
+          1,
+          4
+        ],
+        [
+          4,
+          1,
+          2
+        ]
+      ],
+      "quota": 9,
+      "claims": [
+        [
+          "first",
+          4,
+          null
+        ],
+        [
+          "next",
+          5,
+          12
+        ],
+        [
+          "last",
+          5,
+          null
+        ]
+      ]
+    }
+  },
+  "network": {
+    "title": "Predict a negative-cache cutover",
+    "task": "Trace per-resolver lease deadlines across publication, withdrawal and TTL changes for a single fictional name. Use only the input events.",
+    "input": "ttl and minimum initialize the authority's lease parameters. events contains 1–60 [second, ask, resolver], [second, flush, resolver] or [second, set, value, ttl, minimum] rows. Value is a string address or null for absence. Resolver IDs are ASCII. Integers are 0–1000000 and seconds are nondecreasing.",
+    "rules": [
+      "The authority initially has no address. Each resolver starts empty. Process all actions in input order, including equal timestamps.",
+      "Set replaces the authority's value and both lease parameters without changing any cached entry. Flush clears only the named resolver, even if it was empty.",
+      "An ask using a lease whose expiration is strictly later than the current second returns the cached value and its remaining seconds. Never extend a lease on a cache hit.",
+      "An ask without a live lease contacts the origin and replaces the cache. For an address the lifetime equals ttl. For absence it is the smaller of ttl and minimum. Zero lifetime forces another contact even at the same second."
+    ],
+    "output": "Object with answers (one [resolver, valueOrNull, remainingSeconds, source] per ask in order, using source strings cache or origin) and contacts (total integer authority queries).",
+    "sample": {
+      "ttl": 12,
+      "minimum": 8,
+      "events": [
+        [
+          5,
+          "ask",
+          "local"
+        ],
+        [
+          8,
+          "set",
+          "192.0.2.222",
+          16,
+          3
+        ],
+        [
+          9,
+          "ask",
+          "remote"
+        ],
+        [
+          10,
+          "ask",
+          "local"
+        ]
+      ]
+    }
+  }
+}

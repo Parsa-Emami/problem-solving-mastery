@@ -26,6 +26,9 @@ const bundle = await Promise.all(staticFiles.map(async name =>
     : name === 'data/curriculum-refs.mjs' ? validationIndex : await readFile(join(source,name))]));
 const archive = execFileSync('python3',[fileURLToPath(new URL('./pack-labs.py',import.meta.url))],{input:lessonBook(),maxBuffer:4 * 1024 * 1024});
 bundle.push(['lab-kit.zip',archive]);
+for (const [name,flags] of [['practice40.zip',[]],['practice40.json',['--catalog']]]) {
+  bundle.push([name,execFileSync('python3',[fileURLToPath(new URL('./pack-practice.py',import.meta.url)),...flags])]);
+}
 const javascript = bundle.filter(([name]) => name.endsWith('.mjs'));
 const workshop = name => name==='europe-views.mjs'||name.startsWith('workshops/')||name.startsWith('data/workshop/')||
   ['data/europe/launch.mjs','data/europe/practice.mjs'].includes(name);

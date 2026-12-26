@@ -1,0 +1,677 @@
+{
+  "ceh": {
+    "title": "Reconcile access removals across shifts",
+    "task": "Maintain defensible SLA bounds for a departure-ticket register when confirmations arrive late or contradict an earlier batch.",
+    "input": "{sla,batches}. The SLA is 1–1440 minutes. Each of 1–30 nonempty batches contains at most 50 rows [ticket,owner,opened,closed,confirmed]. IDs and owners are nonempty ASCII identifiers. Times are integer minutes 0–100000. Only confirmed may be null.",
+    "rules": [
+      "Begin with an empty register. Process rows in batch order. Require opened ≤ closed and, when confirmed is present, closed ≤ confirmed.",
+      "The first accepted row fixes the ticket's owner and both initial times. The only allowed update fills a null confirmation. An identical replay changes nothing. Clearing or revising a confirmation is invalid.",
+      "Validate each row against the state including earlier rows of that batch. Reject the entire batch on the first violation. Record a snapshot even for a rejection.",
+      "Count unique tickets. A known confirmation is timely if confirmed minus opened is at most sla. Lower bound counts timely confirmations, upper bound adds every unconfirmed ticket.",
+      "Release only a nonempty register with every ticket confirmed on time. Sort the final pending and elapsed lists by ticket in ascending ASCII order."
+    ],
+    "output": "Return {history,pending,elapsed,release}. history has one [batchAccepted,lower,upper,uniqueCount] per batch. pending is an array of unconfirmed ticket IDs. elapsed contains [ticket,minutes] for every confirmed ticket including late ones. batchAccepted and release are Booleans.",
+    "sample": {
+      "sla": 120,
+      "batches": [
+        [
+          [
+            "T03",
+            "team",
+            12,
+            33,
+            null
+          ],
+          [
+            "T02",
+            "desk",
+            15,
+            40,
+            57
+          ]
+        ],
+        [
+          [
+            "T03",
+            "team",
+            12,
+            33,
+            132
+          ],
+          [
+            "T02",
+            "desk",
+            15,
+            40,
+            58
+          ]
+        ]
+      ]
+    }
+  },
+  "pen200": {
+    "title": "Enforce a chain of preservation orders",
+    "task": "Reconcile overlapping holds and delayed disposal receipts for one fictional exhibit. Produce a privacy-preserving decision trace.",
+    "input": "{expiry,events}. expiry is a nonnegative day. Each of 1–100 ordered rows is [day,operation,value]. All dates are integer days 0–100000, with nondecreasing event days. Operations hold and release take a nonempty ASCII authority ID. receipt takes a claimed disposal day.",
+    "rules": [
+      "Start pending, with disposal floor equal to expiry and no active holds. Process equal-day events in their supplied order.",
+      "A hold requires an inactive authority. A release requires a matching active hold and removes only that authority. Each valid release raises the floor to at least its own day, even if other holds remain.",
+      "A receipt requires no active holds and a disposal day between the floor and its arrival day inclusive. A valid receipt permanently closes the case.",
+      "Reject duplicates of active holds, unmatched releases, inadmissible receipts and all events after closure. Rejected rows leave the previous state intact.",
+      "After each row use status closed for verified disposal, held for any active hold, pending otherwise. The output must omit all authority IDs."
+    ],
+    "output": "Return {history,rejected}. history contains one [accepted,activeCount,floor,status] per event in input order. accepted is Boolean and rejected is the total rejected event count.",
+    "sample": {
+      "expiry": 15,
+      "events": [
+        [
+          10,
+          "hold",
+          "A"
+        ],
+        [
+          13,
+          "hold",
+          "B"
+        ],
+        [
+          16,
+          "release",
+          "B"
+        ],
+        [
+          17,
+          "receipt",
+          16
+        ],
+        [
+          20,
+          "release",
+          "A"
+        ],
+        [
+          23,
+          "receipt",
+          21
+        ]
+      ]
+    }
+  },
+  "pen210": {
+    "title": "Audit an asset transition register",
+    "task": "Decide which moves and retirements are supported by independent custody, assignment and export evidence after partial replacements.",
+    "input": "{snapshots}. Each of 1–20 nonempty snapshots has 1–50 rows [id,mode,destination,handover,receipt,assignment,fresh,complete]. IDs and sites are nonempty ASCII strings. A move names its destination. A retire has destination null. Handover, receipt and assignment are strings or null. Fresh and complete are Booleans.",
+    "rules": [
+      "Start with no assets. Each incoming row replaces all fields for that id. Missing assets retain their earlier rows. If an id repeats in a snapshot, use its last row.",
+      "For mode move, custody requires handover equal to destination and a null disposal receipt. For mode retire, custody requires null handover and receipt equal to the asset id.",
+      "Assignment must match destination exactly, including null for retire. Coverage requires both fresh and complete.",
+      "Record every failed condition per asset, in the order custody, assignment, coverage. A later blocker-free record clears any earlier blockers.",
+      "Report the whole register after each snapshot. Sort blocked assets by ascending ASCII id, exclude clear assets from that list and release only if the final list is empty."
+    ],
+    "output": "Return {history,release}. Each history entry is {clear,blocked} with clear the number of compliant assets and blocked an array of [id,arrayOfBlockerNames]. release is Boolean.",
+    "sample": {
+      "snapshots": [
+        [
+          [
+            "b",
+            "move",
+            "B",
+            "B",
+            null,
+            "A",
+            true,
+            true
+          ],
+          [
+            "a",
+            "retire",
+            null,
+            null,
+            "a",
+            null,
+            true,
+            false
+          ]
+        ],
+        [
+          [
+            "b",
+            "move",
+            "B",
+            "B",
+            null,
+            "B",
+            true,
+            true
+          ]
+        ]
+      ]
+    }
+  },
+  "soc200": {
+    "title": "Rebuild a corrected reporting window",
+    "task": "Preserve a provisional event count while reconciling source-specific timestamp corrections that can cancel each other in the aggregate.",
+    "input": "{end,cutoff,events}. The interval is [0,end) with end positive and cutoff ≥ end. Each of 1–100 rows is [arrival,kind,service,id,time]. All times are integer minutes 0–100000. Arrival is nondecreasing. Service and id are nonempty ASCII strings. kind is seen or owner.",
+    "rules": [
+      "Identity is the pair [service,id]. Its first seen event selects a timestamp. Retain all distinct seen timestamps per identity, including the selected one.",
+      "A new distinct timestamp on an existing identity creates or maintains a dispute. It leaves the selection intact. A replay of any prior seen timestamp does nothing, even after arbitration.",
+      "An owner row is valid only for a currently disputed identity and one of its recorded timestamps. Record [service,id,oldTime,newTime], install the chosen time and clear that dispute. Choosing the current time is allowed. Reject other owner rows without changing state.",
+      "After every row count selected timestamps strictly below end, even if disputed. original is null until the last arrival reaches cutoff. Then it counts first-seen timestamps below end among identities first seen at or before cutoff. Corrections never alter original.",
+      "Sort unresolved pairs lexicographically by ASCII service then id. Release only after reaching cutoff with no open disputes. Invalid owner attempts do not create a lasting blocker."
+    ],
+    "output": "Return {original,counts,unresolved,rejected,corrections,release}. counts is one integer per row. unresolved contains [service,id] pairs. rejected lists zero-based event indices and corrections lists valid decisions, both in arrival order. release is Boolean.",
+    "sample": {
+      "end": 12,
+      "cutoff": 16,
+      "events": [
+        [
+          12,
+          "seen",
+          "A",
+          "X",
+          12
+        ],
+        [
+          14,
+          "seen",
+          "B",
+          "X",
+          9
+        ],
+        [
+          19,
+          "seen",
+          "A",
+          "X",
+          10
+        ],
+        [
+          20,
+          "owner",
+          "A",
+          "X",
+          10
+        ]
+      ]
+    }
+  },
+  "th200": {
+    "title": "Prove recall under uncertain labels",
+    "task": "Certify a recall floor on a fixed review cohort without assuming an unknown record's true class. Preserve prior decisions when a correction batch fails.",
+    "input": "{floor,rows,batches}. floor is [p,q] with 1 ≤ p ≤ q ≤ 100. rows has 1–100 [id,alert,label] triples with distinct nonempty ASCII IDs, Boolean alerts and labels yes, no or unknown. Each of 0–20 batches has 1–50 [id,label] rows with label yes or no.",
+    "rules": [
+      "Only unknown labels may be resolved. Identical known labels can be replayed. An unknown id or a contradictory label rejects the entire batch including earlier rows. Process rows sequentially within a batch.",
+      "Record a measurement before any review and after each batch, including a rejection. Alerts never change. For each measurement let H be alerted yes records and P be all yes records.",
+      "For low, count every silent unknown as relevant and every alerted unknown as irrelevant. Use [H,P+silentUnknown]. For high, use [H+alertedUnknown,P+alertedUnknown].",
+      "Return these raw count pairs even when the denominator is zero. A zero denominator never passes. Compare each pair to p/q inclusively with exact arithmetic.",
+      "possible indicates that high reaches the floor. release indicates that low reaches it. Order remaining unknown IDs by ascending ASCII value."
+    ],
+    "output": "Return {history,rejected,unknown}. history is an array of {low,high,possible,release} with two count pairs and two Booleans. rejected is a zero-based list of rejected batch indices in order. unknown is the final ID list.",
+    "sample": {
+      "floor": [
+        2,
+        3
+      ],
+      "rows": [
+        [
+          "a",
+          true,
+          "yes"
+        ],
+        [
+          "c",
+          false,
+          "unknown"
+        ],
+        [
+          "b",
+          true,
+          "unknown"
+        ]
+      ],
+      "batches": [
+        [
+          [
+            "c",
+            "no"
+          ],
+          [
+            "a",
+            "no"
+          ]
+        ],
+        [
+          [
+            "b",
+            "yes"
+          ]
+        ]
+      ]
+    }
+  },
+  "ir200": {
+    "title": "Reopen an incident after reconciliation",
+    "task": "Reconstruct a service incident from private order counts and independent sign-offs. Preserve the closure history when later evidence invalidates an earlier decision.",
+    "input": "{events}. Each of 1–100 rows is [minute,kind,value] in arrival order. kind is count, checkout, payment or ledger. Minute is an integer 0–100000 and may arrive out of order. A count has a pending-order integer 0–100000. All other values are null.",
+    "rules": [
+      "Initially pending is null, revision is zero and all three owners checkout, ledger and payment are missing. Reject a non-count row before the first count.",
+      "Reject a row timestamped before the latest accepted row. Equal minutes are legal. A rejected row cannot advance that clock or modify the incident.",
+      "An accepted count sets pending, increments revision and invalidates every previous sign-off, including when the count is unchanged. Other accepted rows confirm their own kind. Duplicate checks are idempotent.",
+      "An incident is closed only with zero pending and all three current sign-offs. Record [revision,minute] each time a row changes the state from open to closed. Keep each such record when a later count reopens the case.",
+      "Snapshot after every row, including rejections. List missing owners in ascending ASCII order."
+    ],
+    "output": "Return {history,closures,rejected}. history has one [pending,missingOwners,isClosed] per row with isClosed Boolean. closures is the ordered transition list. rejected lists zero-based event indices in arrival order.",
+    "sample": {
+      "events": [
+        [
+          2,
+          "count",
+          0
+        ],
+        [
+          3,
+          "ledger",
+          null
+        ],
+        [
+          4,
+          "payment",
+          null
+        ],
+        [
+          5,
+          "checkout",
+          null
+        ],
+        [
+          8,
+          "count",
+          2
+        ],
+        [
+          7,
+          "payment",
+          null
+        ]
+      ]
+    }
+  },
+  "detection": {
+    "title": "Qualify a dual-schema exporter",
+    "task": "Decide whether two versions of an event producer agree. Route only unambiguous denied jobs to a distinct review queue.",
+    "input": "{runs}. Each of 1–10 independent runs has 1–100 objects. Each object includes job (a nonempty ASCII id) and v (an integer). Remaining keys may include missing, extra or incorrectly typed decision fields.",
+    "rules": [
+      "Start fresh for every run. For v=1 exactly job, v and decision must exist. decision is the string allow or deny. For v=2 exactly job, v and permitted must exist. permitted is a true JSON Boolean. Numeric zero and one are invalid.",
+      "Treat unknown versions, missing or extra keys and invalid values as malformed. One malformed row classifies its entire job as invalid even when the remaining rows agree.",
+      "Normalize allow and true together, and deny and false together. Ignore identical valid duplicates. A job with both normalized decisions is a conflict, even within a single version.",
+      "Classify each job once, using priority invalid, conflict, incomplete for a missing version, then review for a complete agreed denial. A complete agreed allowance appears in no list.",
+      "Sort each list by ascending ASCII job id. Release a run only if invalid, conflict and incomplete are all empty. Keep the review queue even for a held run."
+    ],
+    "output": "Return {reports} with one {invalid,conflict,incomplete,review,release} per run in order. The first four fields are arrays of unique IDs. release is Boolean.",
+    "sample": {
+      "runs": [
+        [
+          {
+            "job": "sync",
+            "v": 2,
+            "permitted": false
+          },
+          {
+            "job": "sync",
+            "v": 1,
+            "decision": "deny"
+          },
+          {
+            "job": "copy",
+            "v": 2,
+            "permitted": 0
+          }
+        ]
+      ]
+    }
+  },
+  "social-90": {
+    "title": "Assess a matched escalation exercise",
+    "task": "Audit multiple rounds of an offline paper exercise with a fixed class balance. Protect the previous result when a replacement deck is invalid.",
+    "input": "{positive,size,capacity,floor,rounds}. All limits are integers. 1 ≤ floor ≤ positive ≤ size ≤ 100 and 0 ≤ capacity ≤ size. Each of 1–20 rounds contains up to 100 [card,relevant,escalated] rows with a nonempty ASCII card id and two Boolean flags.",
+    "rules": [
+      "A valid round has exactly size rows with unique card IDs within that round and exactly positive relevant cards. Card IDs may recur across rounds.",
+      "An invalid round yields a null result and leaves the most recent valid result current. Count each valid deck independently.",
+      "A hit is an escalated relevant card. Misses are unreported relevant cards and false alarms are escalated routine cards. Review demand counts all escalations.",
+      "Report precision as the unreduced pair [hits,demand], or null for zero demand. passGate requires hits at least floor and demand at most capacity.",
+      "The last valid round determines release even if a later round is rejected. If no round is valid, current is null and release is false."
+    ],
+    "output": "Return {history,current,release}. Each history entry is null or {hits,misses,falseAlarms,precision,passGate}. current is the zero-based index of the latest valid round, or null. passGate and release are Booleans.",
+    "sample": {
+      "positive": 2,
+      "size": 3,
+      "capacity": 2,
+      "floor": 1,
+      "rounds": [
+        [
+          [
+            "a",
+            true,
+            false
+          ],
+          [
+            "b",
+            true,
+            false
+          ],
+          [
+            "c",
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            "a",
+            true,
+            true
+          ],
+          [
+            "a",
+            true,
+            false
+          ],
+          [
+            "c",
+            false,
+            true
+          ]
+        ]
+      ]
+    }
+  },
+  "ai300": {
+    "title": "Manage classifier abstentions fairly",
+    "task": "Fit an exact token-frequency model to synthetic text and replay threshold and staffing policies. Distinguish ties from missing vocabulary.",
+    "input": "{train,rows,policies}. train contains 1–100 [label,tokens] examples, rows contains 1–100 [id,group,tokens,trueLabel] records with unique ASCII ids. Labels are warm or cool, groups nl or sv. Tokens are arrays of 1–50 Unicode strings. Each of 1–20 policies is [[p,q],capacity] with integers 1 ≤ p ≤ q ≤ 100, 0 ≤ capacity ≤ 100.",
+    "rules": [
+      "Count every training-token occurrence separately within its label. Tokens are case-sensitive and already split. Do not normalize Unicode or weight by class size.",
+      "For each test record compute each label score as the sum of its token counts for all test occurrences, including repeats. Missing counts contribute zero.",
+      "Defer with reason unseen if both scores are zero. Otherwise defer with tie for equal scores. Otherwise defer with threshold if the larger score divided by their sum is strictly less than p/q. Use exact arithmetic.",
+      "All other records receive the higher-scoring label. Count answered records separately by group, including incorrect answers. Only answered mistakes enter wrong. Every deferral consumes one review slot.",
+      "Process each policy independently. Release requires at least one answer in each group, no wrong answers and review count at most capacity. Preserve test order in both output lists."
+    ],
+    "output": "Return {results} in policy order. Each result is {answered,wrong,review,release}. answered is {nl,sv} with integer counts including zeros. wrong is an ID list, review is a list of [id,reason] and release is Boolean.",
+    "sample": {
+      "train": [
+        [
+          "warm",
+          [
+            "hot",
+            "hot"
+          ]
+        ],
+        [
+          "cool",
+          [
+            "ice",
+            "ice"
+          ]
+        ]
+      ],
+      "rows": [
+        [
+          "a",
+          "nl",
+          [
+            "hot",
+            "ice"
+          ],
+          "warm"
+        ],
+        [
+          "b",
+          "sv",
+          [
+            "new"
+          ],
+          "cool"
+        ]
+      ],
+      "policies": [
+        [
+          [
+            1,
+            2
+          ],
+          1
+        ],
+        [
+          [
+            3,
+            4
+          ],
+          2
+        ]
+      ]
+    }
+  },
+  "response": {
+    "title": "Revalidate a rolled-back restoration",
+    "task": "Operate a recovery gate that must preserve every original live row until a complete candidate is independently validated and healthy within budget.",
+    "input": "{stagedAt,deadline,live,staged,attempts}. Times are integer minutes 0–100000 with stagedAt ≤ deadline. live and staged are complete snapshots of at most 100 distinct [id,amount] integer pairs, both values 0–100000. Each of 1–50 attempts is [start,duration,validated,healthy] with duration 1–1000 and two Booleans.",
+    "rules": [
+      "Process attempts in supplied order. The candidate first becomes available at stagedAt. Skip any start before availability and every attempt after a promotion. A skip consumes no time.",
+      "An admitted attempt always consumes duration minutes. Set availability to finish=start+duration, including after failure. Compute signed slack as deadline minus finish.",
+      "Decide in priority order. Negative slack gives late. Otherwise failed validation gives invalid. Otherwise failed health gives rollback. Otherwise promote. Exact completion at the deadline is allowed.",
+      "A promotion replaces the complete live snapshot with staged. All other decisions leave the current live rows unchanged. Preserve snapshot row order.",
+      "Independently compute the last theoretical start as deadline minus duration for every input attempt, including skipped or infeasible attempts. Do not clamp negative values."
+    ],
+    "output": "Return {history,live,latest}. history contains one [decision,finish,slack] per attempt with null finish and slack on skip. live is the final array of pairs. latest is the ordered array of theoretical last starts. Decision strings are skip, late, invalid, rollback or promote.",
+    "sample": {
+      "stagedAt": 12,
+      "deadline": 26,
+      "live": [
+        [
+          4,
+          70
+        ]
+      ],
+      "staged": [
+        [
+          4,
+          70
+        ],
+        [
+          9,
+          15
+        ]
+      ],
+      "attempts": [
+        [
+          12,
+          6,
+          true,
+          false
+        ],
+        [
+          16,
+          4,
+          true,
+          true
+        ],
+        [
+          18,
+          8,
+          true,
+          true
+        ]
+      ]
+    }
+  },
+  "red-readiness-90": {
+    "title": "Separate safety authority from readiness",
+    "task": "Evaluate an offline recovery exercise where a valid safety release can still miss the operational deadline.",
+    "input": "{deadline,delay,events}. Deadline and timestamps are integer minutes 0–100000. Delay is 1–1000 minutes. Each of 1–100 ordered events is [minute,action,actor]. Times are nondecreasing and the first event is stop. stop has actor safety, ack has a or b, release has safety or lead.",
+    "rules": [
+      "Start paused by the first stop. Each new stop begins a separate round. Discard earlier acknowledgements but retain the decision history.",
+      "Record only the first ack by each owner since the latest stop. Both owners must acknowledge within two minutes, including exactly two minutes after that stop.",
+      "On each release attempt, list every missing or late owner in ASCII order. Authorization requires an empty list and actor safety. An unsuccessful release leaves the round paused.",
+      "At the first authorized release, stop consuming events and compute finish as release minute plus delay. Authorization alone does not extend the deadline.",
+      "Promote only if an authorized finish exists and is no later than deadline. If no authorization occurs, finish is null. Process equal-time events in their supplied order."
+    ],
+    "output": "Return {decisions,finish,promote}. decisions contains one [minute,authorized,missingOrLate] per processed release attempt, where missingOrLate is an array of owner names. authorized and promote are Booleans.",
+    "sample": {
+      "deadline": 35,
+      "delay": 9,
+      "events": [
+        [
+          23,
+          "stop",
+          "safety"
+        ],
+        [
+          24,
+          "ack",
+          "b"
+        ],
+        [
+          25,
+          "ack",
+          "a"
+        ],
+        [
+          25,
+          "release",
+          "lead"
+        ],
+        [
+          27,
+          "release",
+          "safety"
+        ]
+      ]
+    }
+  },
+  "node": {
+    "title": "Publish a chunked multilingual feed atomically",
+    "task": "Validate a sequence of synthetic byte archives and publish only a complete valid replacement. Preserve intentional Unicode replacement characters.",
+    "input": "{limit,initial,imports}. limit is an integer 1–256 bytes. initial is an array of up to 100 strings. Each of 1–20 imports is [chunks,sourceId,targetId]. Chunks are an array of even-length lowercase hexadecimal strings, at most 4096 bytes combined per import. Both IDs are positive integers below 100000 representing file identity.",
+    "rules": [
+      "Process imports in order. Reject matching source and target IDs as alias before checking any bytes, even if their paths might differ.",
+      "Concatenate chunks without separators before validating the complete byte sequence as strict UTF-8. An invalid encoding anywhere gives utf8. Preserve a literal U+FFFD and any leading U+FEFF. Never insert replacement characters.",
+      "Split on LF, removing one CR only when immediately followed by that LF. Preserve empty terminated records and any bare CR. Include a final unterminated nonempty record. A terminal LF creates no additional record. An empty archive contains zero records.",
+      "After decoding, measure each record in UTF-8 bytes excluding terminators. If any record exceeds limit, reject the import as size. An exact fit is valid.",
+      "Initially publish initial. A valid import replaces the entire current list and has status saved. Any rejection leaves the previous publication intact."
+    ],
+    "output": "Return {status,records}. status contains exactly one of alias, utf8, size or saved per import in order. records is the final array of decoded strings in source order.",
+    "sample": {
+      "limit": 6,
+      "initial": [
+        "keep"
+      ],
+      "imports": [
+        [
+          [
+            "e2",
+            "82ac0d",
+            "0a0a"
+          ],
+          5,
+          7
+        ],
+        [
+          [
+            "6f6bc3"
+          ],
+          5,
+          8
+        ]
+      ]
+    }
+  },
+  "interview-90": {
+    "title": "Reconstruct global top-k across shards",
+    "task": "Publish both local and global exact leaderboards after each complete batch. Preserve first-occurrence order and keep the previous report on any invalid label.",
+    "input": "{limit,k,batches}. limit and k are integers 1–100. Each of 1–20 batches contains 1–20 partitions of 0–100 Unicode string labels each. Partition order and row order are authoritative.",
+    "rules": [
+      "Process each batch as a new complete dataset. Reject a whole batch if any label is empty or exceeds limit UTF-8 bytes. No normalization, trimming or case folding is allowed.",
+      "Rank distinct labels by descending count. Break ties by earlier zero-based first occurrence. Return up to k triples [label,count,first] in that order.",
+      "Compute local ranks separately in each partition, resetting positions at each boundary. Empty partitions produce empty arrays.",
+      "Compute global ranks from the full concatenated sequence in partition order with contiguous positions. Never discard labels that missed a local leaderboard before computing the global result.",
+      "Successful publication replaces both reports atomically. A rejection preserves both previous reports. Before any valid batch, both reports are empty arrays."
+    ],
+    "output": "Return {local,globalTop,rejected}. local is an array of rankings in partition order for the last valid batch. globalTop is a single ranking for that batch. rejected lists zero-based rejected batch indices in order.",
+    "sample": {
+      "limit": 8,
+      "k": 2,
+      "batches": [
+        [
+          [
+            "n",
+            "n",
+            "m"
+          ],
+          [
+            "s",
+            "m",
+            "s"
+          ],
+          []
+        ],
+        [
+          [
+            "n",
+            ""
+          ],
+          [
+            "x"
+          ]
+        ]
+      ]
+    }
+  },
+  "mastery-24": {
+    "title": "Count exact least-cost routes through barriers",
+    "task": "Reconstruct sparse rectangular grids and publish exact optimal-route statistics. Handle disconnected regions, transposed barriers and invalid decimal tokens without rounding.",
+    "input": "{runs}. Each of 1–10 runs contains 1–10 boards [height,width,changes]. Dimensions are integers 1–100. Each of up to 500 changes is [row,column,value] with valid zero-based coordinates. value is null or a string of at most 40 characters, potentially invalid.",
+    "rules": [
+      "Each board starts with cost zero in every cell. Apply changes in order, with the last change to a coordinate winning. null blocks a cell. A string is a valid cost only if it is exactly ASCII zero or a positive ASCII decimal integer without leading zeros. Reject a run containing any invalid token, including overwritten values.",
+      "Start at the top-left and finish at the bottom-right using only one-cell moves right or down through unblocked cells. Charge every visited cell including both endpoints. Charge a single-cell board once.",
+      "For each board find the minimum total cost and the number of distinct paths attaining that minimum. Use exact integers even when counts or costs exceed the safe range for floating-point numbers.",
+      "Represent both results as canonical base-ten strings. For an unreachable goal use null cost and a count string representing zero.",
+      "Publish all board results of a valid run together, replacing the prior publication. On any invalid token retain the entire previous publication. Start with no published boards."
+    ],
+    "output": "Return {published,rejected}. published is a list of [cost,count] pairs in board order from the most recent valid run, or an empty list. rejected lists zero-based rejected run indices in input order.",
+    "sample": {
+      "runs": [
+        [
+          [
+            3,
+            4,
+            [
+              [
+                1,
+                0,
+                null
+              ],
+              [
+                1,
+                2,
+                "13"
+              ]
+            ]
+          ]
+        ],
+        [
+          [
+            1,
+            1,
+            [
+              [
+                0,
+                0,
+                "2.1"
+              ]
+            ]
+          ]
+        ]
+      ]
+    }
+  }
+}

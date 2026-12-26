@@ -1,0 +1,32 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5f4;color:#132d35;font:16px/1.9 Tahoma,Arial,sans-serif}
+main{max-width:1160px;padding:24px;margin:auto}
+header,nav,article,section{background:white;border:1px solid #d6dfdf;border-radius:16px;padding:24px;min-width:0}
+header{background:#12343c;color:#fff}
+.line{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.line span{color:#97e5d7;font:700 14px/1.5 monospace}
+header a{display:inline-block;background:#a8f3df;color:#12343c;padding:7px 14px;border-radius:8px;text-decoration:none;font-weight:bold}
+h1,h2,h3{line-height:1.4;margin:.6em 0}
+h1{font-size:clamp(24px,3vw,32px)}
+p{margin:6px 0}
+section{margin:16px 0;padding:10px 24px}
+summary{cursor:pointer;color:#145e57;font-weight:bold;padding:8px 0}
+details+details{border-top:1px solid #d6dfdf}
+.desk{display:grid;grid-template-columns:minmax(250px,29%) 1fr;gap:16px;align-items:start}
+input,select{max-width:100%;border:1px solid #759499;border-radius:8px;padding:7px;font:inherit;background:white;color:inherit}
+input[type=search]{width:100%}
+#found{font-size:14px}
+#choices{max-height:66vh;overflow:auto;display:grid;gap:6px}
+#choices a{display:block;padding:9px 12px;line-height:1.5;font-size:14px;border-radius:9px;background:#edf4f1;color:#134842;text-decoration:none}
+#choices a[aria-current]{background:#145a53;color:white}
+#choices b{display:block;font-size:12px}
+article{overflow-wrap:anywhere}
+article h2{font-size:24px}
+article [lang=en]{line-height:1.65}
+pre{padding:14px;border-radius:10px;background:#132f38;color:#cfefea;overflow-wrap:anywhere;white-space:pre-wrap;direction:ltr;line-height:1.6;font-size:14px}
+ol{padding-inline-start:24px}
+li+li{margin-top:8px}
+:focus-visible{outline:3px solid #b85611;outline-offset:2px}
+#result{overflow-wrap:anywhere}
+#result p{border-inline-start:3px solid #228377;padding-inline-start:10px}
+@media(max-width:740px){main{padding:10px}.desk{grid-template-columns:1fr}nav,article,header,section{padding:14px}#choices{max-height:155px}article h2{font-size:21px}summary{padding:5px 0}}

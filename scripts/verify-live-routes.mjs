@@ -96,6 +96,13 @@ try {
       await page.getByLabel('Practice level · Team leadership').selectOption('3');
       await page.getByText(/^Practice estimate · 15\/100/).waitFor();
       console.log('Verified live fieldwork reference, defect comparison, integration project and final rubric');
+      await page.getByRole('link',{name:'Practice without answers'}).click();
+      await page.getByRole('heading',{name:'Reconcile a weighted payout ledger'}).waitFor();
+      if(await page.locator('#choices a').count()!==40)throw Error('Missing coding exam');
+      const url=await page.locator('header a[download]').evaluate(a=>a.href);
+      const download=await page.request.get(url);
+      if(!download.ok()||(await download.body()).readUInt32LE(0)!==0x04034b50)throw Error('Missing practice ZIP');
+      console.log('Verified 40 answer-free exams and live practice ZIP');
     }
     if (hash === '#academy/europe/nl/1') await page.getByText(/^A0-01 ·/).waitFor();
     if (hash === '#academy/europe/docker') await page.getByRole('link',{name:'Laravel Compose · three-day lab'}).waitFor();

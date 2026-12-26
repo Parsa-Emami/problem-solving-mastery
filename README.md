@@ -7,6 +7,8 @@ A training lab for independent problem solving, engineering judgment and technic
 
 ## Practice and prove a result
 
+[Independent coding exams for all 40 finals](labs/practice40/README.md) · [Open the workshop](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/field) and choose **Start blind coding practice**. Download the separate answer-free kit. Each project has a Python and JavaScript starter. You can run your own cases immediately. Scoring requires the matching private bank from the organizer. Keep the review bank on a separate examiner machine. Each 20-question form has a 95/100 technical target with additional stability and integrity requirements. It does not measure a population percentile.
+
 [Independent cases for all 40 areas](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/field) · [Q1 2027 evidence portfolio](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/profile13) · [Native ledger verification](labs/engine-matrix/README.md)
 
 [40 final projects](labs/finals/README.md) · [Team leadership](labs/finals/leadership-fa.md) · [Production infrastructure](labs/finals/production-fa.md)
