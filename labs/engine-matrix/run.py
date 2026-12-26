@@ -96,7 +96,11 @@ def sql(engine, probe=False):
     queries = [VERSIONS[engine][0]]
     if not probe:
         if engine == "oracle":
-            queries += ["CREATE USER ledger NO AUTHENTICATION QUOTA 5M ON users",
+            # Oracle Free Lite may lack USERS. Resolve the PDB default before assigning quota.
+            queries += ["CREATE USER ledger NO AUTHENTICATION",
+                        'COLUMN lab_ts NEW_VALUE lab_ts NOPRINT\n'
+                        "SELECT default_tablespace AS lab_ts FROM dba_users WHERE username='LEDGER'",
+                        'ALTER USER ledger QUOTA 5M ON "&lab_ts"',
                         "ALTER SESSION SET CURRENT_SCHEMA=ledger"]
         queries += statements(engine)
     suffix = {"sqlserver": "GO\n", "oracle": "EXIT SUCCESS ROLLBACK\n", "db2": "CONNECT RESET;\n"}
