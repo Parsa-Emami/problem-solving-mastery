@@ -122,6 +122,13 @@ try {
   await page.keyboard.press('Escape');
   await page.locator('#study-plan > summary').click();
   await page.getByRole('button',{name:'Save weekly plan'}).waitFor();
+  await page.goto(new URL('ielts.html',base).href);
+  await page.getByRole('heading',{level:1,name:'IELTS · Band 9'}).waitFor();
+  await page.goto(new URL('ielts.html#week/12',base).href);
+  await page.locator('a.tile.speaking').waitFor();
+  await page.goto(new URL('challenges.html#all',base).href);
+  await page.locator('a.tile').first().waitFor();
+  if (await page.locator('a.tile').count() < 86) throw Error('Missing advanced challenges');
   if (errors.length) throw Error(errors.join('\n'));
   console.log('Verified all twelve curriculum tabs, the networking lab, calibration, exercise deep links and planner at '+base.pathname);
 } finally {

@@ -5,12 +5,14 @@ const cacheName = namespace+new URL(directory+'/',scope).pathname;
 const url = file => new URL(file,scope).href;
 const assets = new Set(files.map(url));
 const shell = url('index.html');
+const extras = workspaces.map(url);
 const feed = url('data/daily.json');
 
 self.addEventListener('install',event => event.waitUntil((async () => {
   const cache = await caches.open(cacheName);
-  await cache.addAll([...assets,shell,feed].map(path => new Request(path,{cache:'reload'})));
-  if (!(await (await cache.match(shell)).text()).includes(directory+'/app.mjs')) {
+  await cache.addAll([...assets,...extras,shell,feed].map(path => new Request(path,{cache:'reload'})));
+  const entries = await Promise.all([shell,...extras].map(async key => (await cache.match(key)).text()));
+  if (!entries[0].includes(directory+'/app.mjs') || entries.some(html => !html.includes(directory+'/'))) {
     await caches.delete(cacheName);
     throw Error('The deployment changed during download.');
   }
@@ -31,12 +33,13 @@ self.addEventListener('fetch',event => {
   address.search = '';
   address.hash = '';
   const navigation = request.mode === 'navigate' && [scope,shell].includes(address.href);
+  const extra = request.mode === 'navigate' && extras.includes(address.href);
   const studio = address.href === url(directory+'/studio.html');
   const immutable = assets.has(studio ? address.href : request.url);
-  if (!navigation && !immutable && request.url !== feed) return;
+  if (!navigation && !extra && !immutable && request.url !== feed) return;
   event.respondWith((async () => {
     const cache = await caches.open(cacheName);
-    const key = navigation ? shell : studio ? address.href : request.url;
+    const key = navigation ? shell : extra || studio ? address.href : request.url;
     if (immutable) return await cache.match(key) || fetch(request);
     try {
       const response = await fetch(request);

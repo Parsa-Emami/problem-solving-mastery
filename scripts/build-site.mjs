@@ -15,7 +15,8 @@ const source = fileURLToPath(new URL('../site/',import.meta.url));
 const dist = fileURLToPath(new URL('../dist/',import.meta.url));
 const filePaths = (await readdir(source,{recursive:true,withFileTypes:true}))
   .filter(entry => entry.isFile()).map(entry => join(entry.parentPath.slice(source.length),entry.name)).sort();
-const staticFiles = filePaths.filter(name => name !== 'index.html' && name !== 'data/daily.json');
+const workspaces = ['ielts.html','challenges.html'];
+const staticFiles = filePaths.filter(name => !workspaces.includes(name) && name !== 'index.html' && name !== 'data/daily.json');
 const validationIndex = Buffer.from([
   'export const capstoneGate = '+JSON.stringify(capstoneGate)+';',
   'export const principalExerciseRefs = new Map('+JSON.stringify([...principalExerciseRefs])+');',
@@ -32,7 +33,8 @@ for (const [name,flags] of [['practice40.zip',[]],['practice40.json',['--catalog
 const javascript = bundle.filter(([name]) => name.endsWith('.mjs'));
 const workshop = name => name==='europe-views.mjs'||name.startsWith('workshops/')||name.startsWith('data/workshop/')||
   ['data/europe/launch.mjs','data/europe/practice.mjs'].includes(name);
-const application = javascript.filter(([name]) => !name.startsWith('data/')&&!workshop(name));
+const extension = name => name.startsWith('ielts/') || name.startsWith('extension/') || name === 'transfer-cases.mjs';
+const application = javascript.filter(([name]) => !extension(name) && !name.startsWith('data/')&&!workshop(name));
 const interview = javascript.filter(([name]) => name.startsWith('data/interview/'));
 const devops = javascript.filter(([name]) => name.startsWith('data/devops/'));
 const specializations = javascript.filter(([name]) => name.startsWith('data/specializations/'));
@@ -49,6 +51,12 @@ const field = javascript.filter(([name]) => name.startsWith('data/field/'));
 const studio = javascript.filter(([name]) => name.startsWith('data/studio/'));
 const social = javascript.filter(([name]) => name.startsWith('data/social/'));
 const compressed = files => files.reduce((bytes,[,source]) => bytes+gzipSync(source).length,0);
+// These workspaces have separate entry points and never load on the home page.
+for (const [group,limit] of [['extension/',16000],['ielts/',165000],['transfer-cases.mjs',36000]]) {
+  const size = compressed(javascript.filter(([name]) => name.startsWith(group)));
+  if (!size || size > limit) throw Error(group+' exceeds its separate gzip budget.');
+  console.log(group+' '+size+' / '+limit+' bytes');
+}
 const writingPath = 'data/europe/writing.mjs';
 const seminarPath = 'data/europe/seminars.mjs';
 const europe = javascript.filter(([name]) => name.startsWith('data/europe/') && !workshop(name) && name!==writingPath && name!==seminarPath);
@@ -117,11 +125,12 @@ console.log('JavaScript gzip budget · application '+appBytes+' / 150000 bytes �
   +' / 65000 bytes · Interview Mastery '+interviewBytes+' / 38000 bytes · DevOps '+devopsBytes+' / 18000 bytes · Specializations '+specializationBytes+' / 15000 bytes');
 const rootIndex = await readFile(join(source,'index.html'),'utf8');
 const worker = await readFile(new URL('./offline-worker.js',import.meta.url),'utf8');
+const pages = await Promise.all(workspaces.map(async name => [name,await readFile(join(source,name),'utf8')]));
 const hash = createHash('sha256').update(rootIndex).update(worker);
-for (const [name,content] of bundle) hash.update(name).update('\0').update(content).update('\0');
+for (const [name,content] of [...bundle,...pages]) hash.update(name).update('\0').update(content).update('\0');
 const version = hash.digest('hex').slice(0,16);
 const prefix = 'assets/'+version;
-const offline = 'const directory = '+JSON.stringify(prefix)+';\nconst files = '
+const offline = 'const workspaces = '+JSON.stringify(workspaces)+';\nconst directory = '+JSON.stringify(prefix)+';\nconst files = '
   +JSON.stringify(bundle.map(([file]) => prefix+'/'+file))+';\n'+worker;
 const index = rootIndex.replace('href="./styles.css"','href="./'+prefix+'/styles.css"')
   .replace('src="./app.mjs"','src="./'+prefix+'/app.mjs"');
@@ -135,6 +144,7 @@ await Promise.all(bundle.map(async ([name,content]) => {
 }));
 await Promise.all([
   writeFile(join(dist,'index.html'),index),
+  ...pages.map(([name,html]) => writeFile(join(dist,name),html.replaceAll('="./extension/','="./'+prefix+'/extension/').replaceAll('="./ielts/','="./'+prefix+'/ielts/'))),
   writeFile(join(dist,'offline.js'),offline),
   copyFile(join(source,'data/daily.json'),join(dist,'data/daily.json')),
   writeFile(join(dist,'release.json'),JSON.stringify({revision:process.env.MASTERY_RELEASE_SHA ?? 'local', assets:prefix})+'\n'),
