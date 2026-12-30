@@ -1,3 +1,5 @@
+import {deepen} from './reading-depth.mjs';
+import {rebalance} from './editions.mjs';
 // Independent practice. See docs/ielts-listening.md and docs/ielts-monologues.md for the new recordings.
 // Both tracks share Listening, Speaking and the essay prompt within each form.
 import { listeningA, academicA, generalA } from './form-a.mjs'
@@ -91,9 +93,8 @@ If more people worked from home, how might smaller communities change? Would eve
 
 
 // Historical answers must always be checked against the bank actually heard.
-export const forms = previous.map(f=>({
-  ...f,
-  original:f.listening,
-  listening:[conversations[f.id+1],monologues[f.id+2],conversations[f.id+3],monologues[f.id+4]]
-    .map(part=>({...part,audio:{...part.audio,file:'full/'+part.audio.file}}))
-}));
+export const forms = previous.map(f=>{
+  const firstRelease=[conversations[f.id+1],monologues[f.id+2],conversations[f.id+3],monologues[f.id+4]]
+    .map(part=>({...part,audio:{...part.audio,file:'full/'+part.audio.file}}));
+  return {...f,firstAcademic:f.academic,academic:deepen(f.id,f.academic),original:f.listening,firstRelease,listening:rebalance(f.id,firstRelease)};
+});

@@ -2,6 +2,10 @@
 
 [Open the four forms](https://parsa-emami.github.io/problem-solving-mastery/ielts.html#mocks) and select Academic or General Training. Their Listening component is shared. Each contains 40 new keyed questions in recording order. Each part plays as one recording. The D2 source joins two passages. No browser speech synthesis or voice cloning is used for these four Listening papers.
 
+## December 2026 revision
+
+The [public comparison](ielts-form-profile.md) informed a change from selection to short response on 11, 8, 10 and 11 questions in forms A–D, respectively. A further 3, 2, 3 and 3 questions in later parts moved from short response to selection. Part 1 is entirely short responses. Each revised paper has 16 selections and 24 short responses. The [edition selector](../site/ielts/editions.mjs) preserves the original browser-narrated bank and the first full-recording bank. New attempts store an edition tag. Opening a result or resuming practice keeps its previous prompts, recordings and keys, including the prior Academic Reading passages. Reused recordings make a retake unsuitable as an independent measurement.
+
 ## Timing and scope
 
 The [published IELTS format](https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-listening) informs the sequence, timing, single hearing and question counts. Parts 1 and 3 are two-person conversations. Parts 2 and 4 are single speakers. These independent materials include spontaneous peer discussions and historical nonfiction readings with different delivery, vocabulary and structure from exam studio recordings. The topics in Part 3 are learning, training, study and peer revision. These are real conversations between acquaintances, without exam actors or a tutor. Hesitation, overlapping speech and occasional language errors are intentional listening challenges.

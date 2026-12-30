@@ -270,6 +270,8 @@ test('writing gives separate rubric evidence and shows only grounded optional mo
   await page.locator('textarea').first().fill('Many people is using the bus at least once a month. Overall, delivery increased while bus usage fell. The proportion of households using home delivery rose from 12% to 71% between 2008 and 2023. In contrast, the percentage using the local bus fell from 68% to 54% over this period.');
   await page.locator('textarea').last().fill('Many households throw away a broken item because they cannot get spare parts. In my town even a simple switch costs as much as a second hand appliance. This means that repairs are rarely worthwhile.\n\nOne solution would be to allow local shops to order small quantities of spare parts directly from factories. For example, someone repairing a kettle could obtain a switch from the nearest shop instead of paying to have it shipped across the country.');
   await page.getByRole('button',{name:'پایان و ثبت'}).click();
+  await expect(page.getByText(/شاخص تمرینی ترکیبی · .* از ۹/)).toBeHidden();
+  await page.locator('details.local-index > summary').click();
   await expect(page.getByText(/شاخص تمرینی ترکیبی · .* از ۹/)).toBeVisible();
   await expect(page.locator("summary").getByText(/Task achievement ·/)).toBeVisible();
   await expect(page.locator("summary").getByText(/Task response ·/)).toBeVisible();
@@ -299,6 +301,8 @@ test('speaking measures a real MP3 locally, separates samples, and stores review
   const text=page.getByLabel('متن انگلیسی بازبینی‌شدهٔ گفتار');
   await text.fill(transcript);
   await page.getByRole('button',{name:'تحلیل و ثبت بازخورد'}).click();
+  await expect(page.getByText(/شاخص تمرینی این بخش · .* از ۹/)).toBeHidden();
+  await page.locator('details.local-index > summary').click();
   await expect(page.getByText(/شاخص تمرینی این بخش · .* از ۹/)).toBeVisible();
   await expect(page.getByText(/واژه در دقیقه/)).toBeVisible();
   await expect(page.getByText('Pronunciation · ارزیابی انسانی')).toBeVisible();

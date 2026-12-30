@@ -138,6 +138,11 @@ try {
   await page.getByRole('button',{name:'Save weekly plan'}).waitFor();
   await page.goto(new URL('ielts.html',base).href);
   await page.getByRole('heading',{level:1,name:'IELTS · Band 9'}).waitFor();
+  await page.goto(new URL('ielts.html#validation',base).href);
+  await page.getByRole('heading',{level:1,name:'اعتبارسنجی و سطح ماک‌ها'}).waitFor();
+  await page.getByLabel('مسیر مقایسه').selectOption('general');
+  await page.locator('a[href="#test/d/general/listening"]').waitFor();
+  console.log('Verified IELTS evidence and four-form comparison');
   await page.goto(new URL('ielts.html#coach',base).href);
   await page.getByRole('link',{name:'شروع تمرین پیشنهادی'}).click();
   await page.getByRole('button',{name:'بررسی پاسخ و دلیل'}).waitFor();

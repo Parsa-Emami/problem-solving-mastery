@@ -6,6 +6,12 @@ import {assessWriting} from './writing-feedback.mjs';
 import {assessSpeaking,measureAudio} from './speaking-feedback.mjs';
 import {suggestions,disposeSuggestions} from './suggestions.mjs';
 
+function localIndex(label,score,details){
+  const panel=fold('نمایش شاخص تمرینی و محدودیت آن',p(label+' · '+scoreLabel(score)),...details);
+  panel.classList.add('local-index');
+  return panel;
+}
+
 const scoreLabel=score=>score==null?'شواهد کافی نیست':fa(score)+' از ۹';
 function breakdown(criteria){
   return criteria.map(({title,score,observations,actions})=>{
@@ -18,11 +24,15 @@ function breakdown(criteria){
 export function writingReport(record,prompts) {
   const [task1,task2]=record.answers;
   const {tasks,score,limitations}=assessWriting({task1,task2,prompts,track:record.track});
-  const panel=card(el('h2','بازخورد خودکار Writing'),p('شاخص تمرینی ترکیبی · '+scoreLabel(score),'ok'),
-    ...limitations.map(s=>p(s,'muted')));
-  tasks.forEach(({words,score,criteria},i)=>{
+  const panel=card(el('h2','بازخورد خودکار Writing'),
+    p('شاخص محلی در بسیاری از نمونه‌های ممتحن بیش‌برآورد داشت. ابتدا شاهد و راه اصلاح هر معیار را بررسی کن. برای تصمیم دربارهٔ Band از ارزیابی مستقل استفاده کن.','warn'),
+    action('خطای مشاهده‌شده در نوشته‌های واقعی','#validation'),
+    localIndex('شاخص تمرینی ترکیبی',score,[
+      ...tasks.map(({score},i)=>p('Task '+(i+1)+' · '+scoreLabel(score))),
+      ...limitations.map(s=>p(s,'muted'))]));
+  tasks.forEach(({words,criteria},i)=>{
     const answer=record.answers[i]||'';
-    const section=block('section','stack',el('h3','Task '+(i+1)+' · '+scoreLabel(score)+' · '+fa(words)+' واژه'),
+    const section=block('section','stack',el('h3','Task '+(i+1)+' · '+fa(words)+' واژه'),
       ...breakdown(criteria));
     section.querySelector('details').open=true;
     if(words) section.append(rewriteCoach({answer,prompt:prompts[i],skill:'writing'}),suggestions({answer,prompt:prompts[i],skill:'writing'}));
@@ -45,7 +55,7 @@ export function speakingReport(record,prompts,clips) {
   const panel=card(el('h2','بازخورد خودکار Speaking'),
     p('برای هر بخش یک نمونه فقط از صدای خودت انتخاب کن. فایل تا ۵ دقیقه و ۲۰ مگابایت پذیرفته می‌شود. می‌توانی فقط متن را هم بررسی کنی.'),
     p('شاخص تمرینی از میانگین سه معیار قابل‌بررسی در این نمونه ساخته می‌شود. این عدد Band نیست. پیوستگی معنا و تلفظ را با شنونده بررسی کن.','muted'));
-  panel.append(action('تمرین جداگانه و امتیاز تلفظ از ۱۰','#pronunciation/'+record.id),
+  panel.append(action('نتیجهٔ بررسی متن‌های نمره‌دار','#validation'),action('تمرین جداگانه و امتیاز تلفظ از ۱۰','#pronunciation/'+record.id),
     p('برای خواندن دوبارهٔ جمله‌های کوتاه، اول متن بازبینی‌شده را ثبت کن. اگر اینجا ضبط تازه داری، قبل از رفتن به تمرین تلفظ، آن را از پخش‌کننده ذخیره کن. صدای موقت با رفتن به صفحهٔ دیگر پاک می‌شود.','muted'));
   const options=prompts.map((_,i)=>[String(i+1),'Part '+(i+1)+(clips.has(i+1)?' · ضبط تازه':'')]);
   const defaultPart=[...clips.keys()].at(-1)??record.lastSample??2;
@@ -133,9 +143,12 @@ export function speakingReport(record,prompts,clips) {
     }
     function draw(transcript) {
       const result=assessSpeaking({transcript,audio:metrics,prompt,part});
-      report.replaceChildren(el('h3','شاخص تمرینی این بخش · '+scoreLabel(result.score)),
-        ...result.warnings.map(s=>p(s,'warn')),...breakdown(result.criteria));
-      report.querySelector('details').open=true;
+      const criteria=breakdown(result.criteria);
+      criteria[0].open=true;
+      report.replaceChildren(p('برای شاخص ترکیبی این بخش، خطا در برابر نمرهٔ ممتحن هنوز مشخص نیست. این تمرین تلفظ گفتار آزاد را نمره‌گذاری نمی‌کند.','warn'),
+        ...result.warnings.map(s=>p(s,'warn')),
+        localIndex('شاخص تمرینی این بخش',result.score,[p('شاخص تنها از سه معیار محلی تشکیل می‌شود. نمرهٔ کل مصاحبه به هر چهار معیار نیاز دارد.')]),
+        ...criteria);
       if(metrics?.gaps?.length) {
         const jumps=row();
         for(const gap of metrics.gaps) {
