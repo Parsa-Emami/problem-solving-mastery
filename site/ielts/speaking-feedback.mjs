@@ -1,4 +1,5 @@
 // Descriptive coaching for an English sample, not a population-calibrated IELTS score.
+import {pitchCues} from './speech-melody.mjs';
 const half=n=>Math.min(9,Math.max(0,Math.round(n*2)/2));
 const fa=n=>n.toLocaleString('fa-IR',{maximumFractionDigits:1});
 const english=s=>s.toLowerCase().match(/[a-z]+(?:['’][a-z]+)*/g)||[];
@@ -8,13 +9,14 @@ const common=new Set('the was her has and his you your how are that this with al
 // Use 20 ms RMS frames and a relative noise gate. Pauses are low-energy spans,
 // not a diagnosis of hesitation. Leading and trailing silence never count as pauses.
 export function measureAudio(pcm,rate=16000) {
-  if(!pcm?.length || !(rate>0)) return null;
+  if(!pcm?.length||!Number.isFinite(rate)||rate<8000||rate>96000||pcm.length>rate*301)return null;
   const width=Math.max(1,Math.round(rate*.02)),levels=[];
   let clipped=0;
   for(let offset=0;offset+width<=pcm.length;offset+=width) {
     let energy=0;
     for(let j=offset;j<offset+width;j++) {
       const v=pcm[j];
+      if(!Number.isFinite(v))return null;
       energy+=v*v;
       if(Math.abs(v)>=.995) clipped++;
     }
@@ -36,7 +38,8 @@ export function measureAudio(pcm,rate=16000) {
   }
   const span=(last-first+1)*.02;
   if(voiced<100) return null;
-  return {span,seconds:pcm.length/rate,active:voiced*.02,clipped:clipped/pcm.length,
+  const melody=clipped<=pcm.length*.02&&peak>=.012?pitchCues(pcm,rate,gate):null;
+  return {span,seconds:pcm.length/rate,active:voiced*.02,clipped:clipped/pcm.length,melody,
     lowLevel:peak<.012,count:gaps.length,gapSeconds:gaps.reduce((a,b)=>a+b.length,0),
     gaps:gaps.sort((a,b)=>b.length-a.length).slice(0,4)};
 }
@@ -52,6 +55,10 @@ const patterns=[
   [/\b(?:more better|most best|very unique)\b/i,'better / best / unique'],
   [/\b(?:informations|advices|equipments|furnitures)\b/i,'a piece of + uncountable noun'],
   [/\b(?:can|should|must|could) to\b/i,'modal + base verb'],
+  [/\b(?:people|children|these|those)\s+(?:is|was|has|does)\b/i,'plural subject + are/were/have/do'],
+  [/\b(?:he|she|it)\s+(?:are|go|have|need|want|think|say|make|know|like)\b/i,'check third-person singular'],
+  [/\b(?:there is|there was)\s+(?:many|several|two|three)\b/i,'there are/were + plural'],
+  [/\b(?:can|might|must|will|should|would|could)\s+(?:goes|takes|has|makes|is|are|was|does)\b/i,'modal + base verb'],
   [/\b(?:depend of|interested on|discuss about)\b/i,'depend on / interested in / discuss + object']
 ];
 
@@ -73,10 +80,19 @@ export function assessSpeaking({transcript='',audio=null,prompt='',part=2}) {
   const tokens=english(t),n=tokens.length;
   const enough=n>=40 && ratio(n,(t.match(/[\p{L}]+/gu)||[]).length)>.65;
   const typeRatio=movingDiversity(tokens);
+  // Keep repeated repair sequences separate from natural discourse markers.
   const repeat=[...t.matchAll(/\b([a-z]+(?: [a-z]+){0,2})[ ,]+\1\b/ig)];
   const fillers=[...t.matchAll(/\b(uh+|um+|erm+|er+|you know|sort of|i mean)\b/ig)];
+  const hesitation=t.match(/\b(?:uh+|um+|erm+|er+|eh+|ah+|hmm+)\b/ig)||[];
+  const frames=[/\b(?:have|has|had|I've|we've|they've)\s+(?:\w+ed|been|seen|done|got|gone|made|taken)\b/i,
+    /\b(?:might|could|would|should|must|can|may|will)\s+\w+/i,
+    /\b(?:was|were|had|did|went|took|saw|felt|came|got|made|said|used to)\b/i,
+    /\b(?:am|are|is|was|were|I'm|he's|she's|we're|they're)\s+\w+ing\b/i,
+    /\b(?:if|unless|in case|as long as)\b/i,
+    /\b(?:whereas|even though|although|while|despite|rather than)\b/i,
+    /\b(?:who|which|whose|where)\s+\w+/i
+  ].filter(rx=>rx.test(t)).length;
   const links=new Set((t.toLowerCase().match(/\b(because|since|when|although|while|whereas|if|unless|even though|in case|who|which|that|as soon as|despite)\b/g)||[]));
-  const evidence=t.match(/\b(for example|for instance|such as|in my case|one time|once|last year|in particular)\b/ig)||[];
   const issues=patterns.flatMap(([rx,fix])=>{const hit=t.match(rx);return hit?[hit[0]+' → '+fix]:[];});
   const frequent=new Map();
   for(const word of tokens.filter(w=>w.length>=4&&!common.has(w))) frequent.set(word,(frequent.get(word)||0)+1);
@@ -97,9 +113,23 @@ export function assessSpeaking({transcript='',audio=null,prompt='',part=2}) {
   const valid=warnings.length===0;
   const rate=audio?ratio(audio.gapSeconds,audio.span):0;
   const pace=wpm!==null?Math.max(0,90-wpm,wpm-185)/25:0;
-  const flow=valid?half(8.5-Math.min(3,rate*8)-Math.min(2,pace)-Math.min(2,(repeat.length+fillers.length)*22/n)):null;
-  const vocab=scored?half(3+(typeRatio-.35)*9+Math.min(.8,ranked.length/50)-Math.max(0,(ranked[0]?.[1]||0)/n-.08)*15):null;
-  const grammar=scored?half(4+Math.min(3,links.size*.7)+(evidence.length ? .5 : 0)-Math.min(3,issues.length)):null;
+  const cutoffs=t.match(/(?:\w(?:…|\.{3}|-(?=\s)))/g)||[];
+  const repairDensity=(repeat.length+hesitation.length+cutoffs.length)/Math.max(1,n);
+  // Only act on shorter low-energy intervals when slow progress and a
+  // high quiet fraction agree. Background level alone is inconclusive.
+  const quiet=Number.isFinite(audio?.active)&&audio.active<=audio.span&&audio.active>=0
+    ?1-audio.active/audio.span:0;
+  const disrupted=wpm!==null&&wpm<100&&quiet>.4;
+  const disruption=disrupted?Math.min(1.5,(quiet-.4)*10):0;
+  // Penalties are bounded. An isolated hesitation or "you know" is not a
+  // breakdown. Pitch and accent are never inputs to the speaking index.
+  const fluencyCost=Math.min(4,Math.max(rate*11,pace)+disruption);
+  const flow=valid?half(8.5-fluencyCost-Math.min(3,Math.max(0,repairDensity-.015)*28)):null;
+  const varied=new Set(tokens.filter(w=>w.length>=6&&!common.has(w))).size;
+  const vocab=scored?half(3+(typeRatio-.35)*7+Math.min(1.6,12*varied/n)-
+    Math.max(0,(ranked[0]?.[1]||0)/n-.07)*15):null;
+  const grammar=scored?half(3.5+Math.min(1.75,links.size*.35)+Math.min(3.25,frames*.55)-
+    Math.min(3,issues.length*Math.min(1.25,160/n))):null;
   const score=valid?half((flow+vocab+grammar)/3):null;
   const criteria=[
     {title:'Fluency and coherence',score:flow,
@@ -112,12 +142,19 @@ export function assessSpeaking({transcript='',audio=null,prompt='',part=2}) {
       observations:[fa(n)+' واژهٔ انگلیسی در متن. '+(ranked.length?'واژه‌های محتوایی پرتکرار '+ranked.slice(0,4).map(([w,k])=>w+' × '+fa(k)).join('، ')+'.':'')],
       actions:[ranked[0]?.[1]>2?'برای «'+ranked[0][0]+'» یک بار تعریف یا مثال بیاور. واژهٔ دقیق را فقط برای تنوع عوض نکن.':'یک واژهٔ کلی را از پاسخ بردار و همان مفهوم را با فعل دقیق و موقعیت واقعی بیان کن.']},
     {title:'Grammatical range and accuracy',score:grammar,
-      observations:[links.size?'نشانه‌های احتمالی جملهٔ وابسته «'+[...links].join('، ')+'».':'در متن نشانه‌ای از فهرست محدود پیوندهای وابسته‌ساز پیدا نشد.',
+      observations:['نشانه‌های احتمالی '+fa(frames)+' خانوادهٔ ساخت دستوری پیدا شد. تنوع به‌تنهایی درستی جمله‌ها را ثابت نمی‌کند.',links.size?'نشانه‌های احتمالی جملهٔ وابسته «'+[...links].join('، ')+'».':'در متن نشانه‌ای از فهرست محدود پیوندهای وابسته‌ساز پیدا نشد.',
         ...issues.map(x=>'بازبینی پیشنهادی «'+x+'».')],
       actions:[issues.length?'اول صدای واقعی را با متن تطبیق بده. سپس عبارت مشخص‌شده را در جملهٔ کامل و با زمان درست دوباره بگو.':'یک جملهٔ کوتاه را با while یا although گسترش بده. زمان و تطابق را بشنو. پیدا نشدن الگو، صحت دستور را ثابت نمی‌کند.']},
     {title:'Pronunciation',score:null,
       observations:['خطای پیاده‌سازی خودکار می‌تواند از مدل یا کیفیت صدا باشد. برای تلفظ امتیاز حدسی ثبت نمی‌شود.'],
       actions:['از شنونده بخواه ۲۰ ثانیه را بدون دیدن متن پیاده کند. روی قسمت‌های نامفهوم، تکیهٔ واژه، اتصال و هجاهای پایانی را جدا تمرین کن. لهجه به‌خودی‌خود خطا نیست.']}
   ];
+  if(cutoffs.length)criteria[0].observations.push('در متن '+fa(cutoffs.length)+' نشانهٔ قطع کلمه یا سه‌نقطه دیده شد. اگر فقط ویرایش متن است، رونوشت را اصلاح کن.');
+  if(valid&&disrupted)criteria[0].actions.unshift('هم سرعت پیشروی پایین بود و هم بخش زیادی از ضبط کم‌صدا بود. ابتدا صدای ضبط را بررسی کن. سپس یک پاسخ کوتاه‌تر را بدون عجله و با گروه‌بندی عبارت‌ها تکرار کن.');
+  const melody=audio?.melody;
+  if(melody&&Number.isFinite(melody.semitones)&&melody.semitones>=0&&melody.semitones<=18){
+    criteria[3].observations.unshift('فاصلهٔ تقریبی صدک ۱۰ تا ۹۰ زیر و بمی در قسمت‌های صدادار '+fa(melody.semitones)+' نیم‌پرده بود. این عدد در نمره اثر ندارد. کیفیت میکروفن و صدای اطراف بر آن اثر می‌گذارند.');
+    criteria[3].actions.unshift('دو نقطهٔ ضبط را بازشنوی کن. روی کدام واژه تأکید کردی؟ همان جمله را با تغییر واژهٔ مورد تأکید تکرار کن و تفاوت معنا را از شنونده بپرس.');
+  }
   return {score,criteria,warnings,wpm};
 }

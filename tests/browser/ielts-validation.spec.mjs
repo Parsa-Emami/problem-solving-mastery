@@ -15,15 +15,21 @@ test('public evidence opens on demand, distinguishes missing audio and preserves
   test.setTimeout(60000);
   await page.setViewportSize({width:320,height:760});
   const files=[];
-  page.on('request',r=>{if(/evidence-(writing|speaking)\.mjs$/.test(r.url()))files.push(r.url());});
+  page.on('request',r=>{if(/evidence-(writing|speaking|audio)\.mjs$/.test(r.url()))files.push(r.url());});
   await page.goto('/ielts.html#mocks');
   const before=await read(page);
   expect(files).toHaveLength(0);
   await page.locator('nav a[href="#validation"]').click();
   await expect(page.locator('h1')).toHaveText('اعتبارسنجی و سطح ماک‌ها');
-  expect(files).toHaveLength(2);
-  await expect(page.locator('.audit-count b')).toHaveText(['۲۳ از ۲۳','۱٫۶۵','۷ از ۲۳','۴']);
-  await expect(page.getByText(/پوشش شاخص ترکیبی ۰ از ۱۲/)).toBeVisible();
+  expect(files).toHaveLength(3);
+  await expect(page.locator('.audit-count b')).toHaveText(['۲۳ از ۲۳','۰٫۸۳','۱۲ از ۲۳','۲','۵','۶٫۵','۱٫۵','02:45','۷','۷٫۵','۰٫۵','01:50']);
+  await expect(page.getByText(/در این آزمایش فقط متن/)).toBeVisible();
+  await page.locator('summary').filter({hasText:/مقایسهٔ ده ضبط/}).click();
+  await expect(page.getByRole('table',{name:/نمرهٔ مرجع و شاخص/}).locator('tbody tr')).toHaveCount(10);
+  await expect(page.getByText(/دو قطعه نمی‌شود/)).toBeVisible();
+  await page.locator('summary').filter({hasText:/نتایج پنج نوشته/}).click();
+  await expect(page.getByRole('table',{name:/پنج نمونهٔ جدید/}).locator('tbody tr')).toHaveCount(5);
+  await expect(page.getByText(/۲۸ پاسخ با سؤال مشخص.*۰٫۷۷/)).toBeVisible();
   for(const title of [/تک‌تک نوشته‌ها/,/همهٔ نمونه‌های Speaking/,/حفظ می‌کنند/,/تفکیک خطا/]){
     await page.locator('summary').filter({hasText:title}).click();
   }
@@ -81,4 +87,16 @@ test('a resumed full recording keeps the previous multiple choice key after depl
   await page.goto('/ielts.html#mocks');
   await expect(page.getByText('نسخهٔ قبلی را انجام داده‌ای')).toBeVisible();
   await expect(page.getByText('انجام شد',{exact:true})).toHaveCount(0);
+});
+
+test('missing Writing weights leave diagnostics available without inventing a score',async({page})=>{
+  page.once('dialog',d=>d.accept());
+  await page.route('**/writing-estimator.mjs',route=>route.abort());
+  await page.goto('/ielts.html#test/a/academic/writing');
+  await page.getByRole('button',{name:'تمرین آزاد'}).click();
+  await page.locator('textarea').last().fill('I think libraries should remain open because many people need them.');
+  await page.getByRole('button',{name:'پایان و ثبت'}).click();
+  await expect(page.getByText(/مدل بارگذاری نشد/)).toBeVisible();
+  await expect(page.locator('summary').filter({hasText:/Lexical resource/})).toHaveCount(2);
+  await expect(page.locator('details.local-index')).toHaveCount(0);
 });

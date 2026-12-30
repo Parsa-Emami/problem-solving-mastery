@@ -29,7 +29,7 @@ test('the published Speaking extracts keep unmatched audio and missing predictio
 test('optimistic ceilings on the archived features are bounds only, never audio observations',()=>{
   assert.equal(optimisticCeiling({grammar:null,vocabulary:7}),null);
   const failures=speakingRows.filter(r=>r.reference>optimisticCeiling(r));
-  assert.deepEqual(failures.map(r=>[r.id,optimisticCeiling(r)]),[['S10',7.5],['S11',8],['S12',8]]);
+  assert.deepEqual(failures.map(r=>[r.id,optimisticCeiling(r)]),[['S11',8],['S12',8]]);
   assert.ok(speakingRows.every(r=>r.score===null));
 });
 

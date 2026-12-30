@@ -58,6 +58,11 @@ if (!bankSize || bankSize>140000) throw Error('Check the recorded IELTS question
 const clips=bundle.filter(([name])=>name.startsWith('ielts/audio/'));
 if (clips.length!==24 || clips.some(([,bytes])=>bytes.length>1600000)) throw Error('Check IELTS audio inventory and file sizes.');
 console.log('Recorded question bank '+bankSize+' / 140000 bytes · '+clips.length+' clips');
+// Additional acoustic heads and the task estimator load only on demand.
+const gradingAsset=name=>/^ielts\/(?:writing-(?:estimator|lexicon|lookup|features|feedback)|pronunciation(?:-(?:detail|focus|features))?)\.mjs$/.test(name);
+const gradingSize=compressed(javascript.filter(([name])=>gradingAsset(name)));
+if(!gradingSize||gradingSize>185000) throw Error('Check the separate grading model budget.');
+console.log('Optional scoring modules '+gradingSize+' / 185000 bytes');
 const acoustic = 'ielts/pronunciation-weights.mjs';
 const weightSize = compressed(javascript.filter(([name])=>name===acoustic));
 if (!weightSize || weightSize>420000) throw Error('Check local pronunciation weights.');
@@ -69,12 +74,12 @@ if(guideShell>18000||guideBytes('guide/studios')>75000||guideBytes('guide/coach'
   throw Error('Guide modules exceed the separate gzip budget.');
 console.log('Guide shell, studios, coach, IELTS tutor',guideShell,guideBytes('guide/studios'),guideBytes('guide/coach'),guideBytes('ielts/coach-'));
 // Only imported by the optional comparison page. Keep core scoring in the primary budget.
-const evidence=name=>/^ielts\/(?:validation-view|evidence-writing|evidence-speaking|form-profile)\.mjs$/.test(name);
+const evidence=name=>/^ielts\/(?:validation-view|evidence-writing|evidence-speaking|evidence-audio|form-profile)\.mjs$/.test(name);
 const evidenceSize=compressed(javascript.filter(([name])=>evidence(name)));
 if (!evidenceSize||evidenceSize>14000) throw Error('Check the optional IELTS validation page.');
 console.log('IELTS validation '+evidenceSize+' / 14000 bytes');
 for (const [group,limit] of [['extension/',16000],['ielts/',165000],['transfer-cases.mjs',36000]]) {
-  const size = compressed(javascript.filter(([name]) => name.startsWith(group)&&!name.startsWith('ielts/coach-')&&name!==acoustic&&!recordedBank(name)&&!evidence(name)));
+  const size = compressed(javascript.filter(([name]) => name.startsWith(group)&&!name.startsWith('ielts/coach-')&&name!==acoustic&&!gradingAsset(name)&&!recordedBank(name)&&!evidence(name)));
   if (!size || size > limit) throw Error(group+' exceeds its separate gzip budget.');
   console.log(group+' '+size+' / '+limit+' bytes');
 }

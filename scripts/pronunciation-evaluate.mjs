@@ -4,6 +4,8 @@ import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {join} from 'node:path';
 import {assessPronunciation,pronunciationPrompts,predictReading,qualityIssue} from '../site/ielts/pronunciation.mjs';
+import {focusIndex} from '../site/ielts/pronunciation-focus.mjs';
+import {detail} from '../site/ielts/pronunciation-detail.mjs';
 import {blocks,regression} from '../site/ielts/pronunciation-weights.mjs';
 const [folder,corpus]=process.argv.slice(2);
 assert.deepEqual(blocks,JSON.parse(readFileSync(join(folder,'phones.json'))));
@@ -22,7 +24,8 @@ for(const row of test) {
   row.prediction=predictReading(row.features);
   row.timing=predictReading(row.features,timing);
   const accuracy=labels[row.id].words.map(w=>w.accuracy);
-  row.focus=accuracy[row.wordSupport.indexOf(Math.min(...row.wordSupport))];
+  row.previousFocus=accuracy[row.wordSupport.indexOf(Math.min(...row.wordSupport))];
+  row.focus=accuracy[focusIndex(row,row.phones,detail.focus)];
   row.wordMean=mean(accuracy);
 }
 // Exercise the complete app API on the two credited recording/reading pairs.
@@ -35,6 +38,11 @@ for(const [index,id] of [[10,'001570212'],[11,'004570256']]){
   const result=assessPronunciation({pcm,reference,transcript:row.text});
   assert.equal(result.score,row.prediction);
   assert.ok(result.actions.length>=2);
+  assert.equal(result.metrics.focusIndex,focusIndex(row,row.phones,detail.focus));
+  assert.ok(result.metrics.focusSecond>0&&result.metrics.focusSecond<result.metrics.seconds);
+  for(const k of ['accuracy','fluency','prosodic']){
+    assert.equal(result.metrics.dimensions[k],predictReading(row.features,detail[k]));
+  }
   assert.equal(assessPronunciation({pcm,reference,transcript:'The other task'}).score,null);
 }
 function evaluate(rows){
@@ -57,6 +65,7 @@ function evaluate(rows){
     timingRMSE:Math.sqrt(mean(rows.map(r=>(r.timing-r.target)**2))),
     baselineMAE:mean(truth.map(y=>Math.abs(y-regression.mean))),
     baselineRMSE:Math.sqrt(mean(truth.map(y=>(y-regression.mean)**2))),
+    previousFocusAccuracy:mean(rows.map(r=>r.previousFocus)),
     focusAccuracy:mean(rows.map(r=>r.focus)),meanWordAccuracy:mean(rows.map(r=>r.wordMean))
   };
   return Object.fromEntries(Object.entries(stats).map(([k,v])=>[k,Number(v.toFixed(4))]));

@@ -5,6 +5,8 @@ import {assessPronunciation,customReference,pronunciationPrompts,predictReading}
 import {extractAudio,bands} from '../site/ielts/pronunciation-features.mjs';
 import {references} from '../site/ielts/pronunciation-prompts.mjs';
 import {inventory,alignSpeech,unpack} from '../site/ielts/pronunciation-alignment.mjs';
+import {focusIndex,wordFeatures,readingFeedback} from '../site/ielts/pronunciation-focus.mjs';
+import {detail} from '../site/ielts/pronunciation-detail.mjs';
 import {blocks,regression} from '../site/ielts/pronunciation-weights.mjs';
 
 const reference=pronunciationPrompts[0];
@@ -37,6 +39,8 @@ test('missing, invalid or unrelated audio and transcripts cannot earn points',()
     assert.equal(result.score,null);
     assert.ok(result.warnings.length);
     assert.equal(result.observations.length,0);
+    assert.equal(result.metrics.dimensions,undefined);
+    assert.equal(result.metrics.focusSecond,undefined);
   }
 });
 
@@ -54,6 +58,7 @@ test('16 kHz analysis isolates internal quiet and preserves features under unifo
   pcm.set(tone.subarray(0,16000),33600);
   const before=extractAudio(pcm,7),after=extractAudio(pcm.map(v=>v*.5),7);
   assert.equal(before.gapCount,1);
+  assert.ok(before.gapSecond>=1.38&&before.gapSecond<=1.42);
   assert.ok(before.longestGap>.65&&before.longestGap<.71);
   assert.ok(before.span<2.75&&before.span>2.65);
   assert.equal(before.frames[0].length,bands);
@@ -142,4 +147,80 @@ test('unknown vocabulary, unsupported characters, missing data and unrelated tra
   assert.equal(assessPronunciation({pcm:tone,reference:text,transcript:text}).metrics.overlap,0);
   assert.equal(assessPronunciation({pcm:tone,reference:text,transcript:'No match here',dictionary}).score,null);
   assert.equal(assessPronunciation({...options,pcm:tone,dictionary:{}}).metrics.overlap,1);
+});
+
+test('read-aloud detail trees take only available acoustic inputs and finite leaves',()=>{
+  const check=(node,width)=>{
+    if(!Array.isArray(node))return assert.ok(Number.isFinite(node));
+    assert.equal(node.length,4);
+    assert.ok(Number.isInteger(node[0])&&node[0]>=0&&node[0]<width);
+    assert.ok(Number.isFinite(node[1]));
+    check(node[2],width);
+    check(node[3],width);
+  };
+  for(const key of ['accuracy','fluency','prosodic','focus']){
+    const {trees,mean}=detail[key];
+    assert.ok(Number.isFinite(mean));
+    assert.equal(trees.length,120);
+    for(const tree of trees)check(tree,key==='focus'?22:30);
+  }
+});
+
+test('weakness ranking is invariant to a constant time offset and lexical identity',()=>{
+  const phones=[[2,4],[8],[23,25,27]];
+  const alignment={features:Array(30).fill(.8),wordSupport:[-1.5,-1,-2],wordSeconds:[.5,1,1.5]};
+  const relocated={...alignment,wordSeconds:[1,1.5,2],speaker:'unseen',target:0};
+  const vectors=wordFeatures(alignment,phones);
+  assert.equal(vectors.length,3);
+  assert.ok(vectors.every(row=>row.length===22&&row.every(Number.isFinite)));
+  assert.deepEqual(wordFeatures(relocated,[[1,1],[1],[1,1,1]]),vectors);
+  const index=focusIndex(alignment,phones,detail.focus);
+  assert.equal(focusIndex(relocated,phones,detail.focus),index);
+  assert.ok(index>=0&&index<3);
+  assert.equal(focusIndex(alignment,phones,{trees:[0]}),2);
+  const single={features:alignment.features,wordSupport:[-2],wordSeconds:[.5]};
+  assert.ok(wordFeatures(single,[[1]])[0].every(Number.isFinite));
+  assert.equal(focusIndex(single,[[1]],detail.focus),0);
+});
+
+test('replay follows the aligned position and a long quiet interval gets its own cue',()=>{
+  const target=references.get(reference);
+  const positions=[.3,.7,1.1,1.5,2.5,2.9,3.3];
+  const words=reference.slice(0,-1).toLowerCase().split(' ');
+  const aligned={features:Array(30).fill(.5),wordSupport:[-.1,-1,-3,-2,-1,-.1,-1],wordSeconds:positions};
+  const run=audio=>readingFeedback({aligned,audio,words,target,models:detail,predict:predictReading});
+  const feedback=run({span:3.4,longestGap:.6,gapSecond:1.7});
+  const {dimensions,focusIndex:index,focusSecond:second,gapSecond}=feedback.metrics;
+  assert.deepEqual(Object.keys(dimensions),['accuracy','fluency','prosodic']);
+  assert.ok(Object.values(dimensions).every(x=>Number.isFinite(x)&&x>=0&&x<=10));
+  assert.equal(positions[index],second);
+  assert.equal(gapSecond,1.7);
+  assert.ok(feedback.observations.some(s=>s.includes('«'+words[index]+'»')));
+  const without=run({span:3.4,longestGap:.1,gapSecond:.1});
+  assert.equal(without.metrics.gapSecond,undefined);
+  assert.equal(without.actions.length+1,feedback.actions.length);
+  assert.deepEqual(without.metrics.dimensions,dimensions);
+});
+
+if(process.env.MASTERY_SPEECHOCEAN)test('official held-out readings preserve the total and return acoustic detail without changing it',async()=>{
+  const {join}=await import('node:path');
+  for(const [i,file,total,subscores,focus] of [
+    [10,'SPEAKER0157/001570212.WAV',8.2,[8.4,8.8,8.2],4],
+    [11,'SPEAKER0457/004570256.WAV',8,[8.5,8.6,8.3],6]
+  ]){
+    const wav=readFileSync(join(process.env.MASTERY_SPEECHOCEAN,'WAVE',file));
+    const start=wav.indexOf('data',36)+8;
+    const pcm=Float32Array.from(new Int16Array(wav.buffer,wav.byteOffset+start,wav.readUInt32LE(start-4)/2),x=>x/32768);
+    const reference=pronunciationPrompts[i];
+    const before=assessPronunciation({pcm,reference,transcript:reference});
+    assert.equal(before.score,total);
+    assert.deepEqual(Object.values(before.metrics.dimensions),subscores);
+    assert.equal(before.metrics.focusIndex,focus);
+    const padded=new Float32Array(pcm.length+8000);
+    padded.set(pcm,8000);
+    const after=assessPronunciation({pcm:padded,reference,transcript:reference});
+    assert.equal(after.score,total);
+    assert.deepEqual(after.metrics.dimensions,before.metrics.dimensions);
+    assert.ok(Math.abs(after.metrics.focusSecond-before.metrics.focusSecond-.5)<.05);
+  }
 });
