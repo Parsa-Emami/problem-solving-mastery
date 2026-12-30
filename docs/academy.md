@@ -1,5 +1,7 @@
 # Academy study guide
 
+[IELTS Band 9](ielts-band-9-fa.md) · [Advanced practice and course audit](course-audit-fa.md)
+
 [All courses](https://parsa-emami.github.io/problem-solving-mastery/#academy/practice) · [Skill routes](https://parsa-emami.github.io/problem-solving-mastery/#academy/roadmap) · [First exercise](https://parsa-emami.github.io/problem-solving-mastery/#academy/course/craft/1) · [Local lab guide](../labs/academy/README.md)
 
 Start with a booking whose reply never reached the customer. Did the writer commit? Can a retry use the last seat twice? When is it safe to release a fix? Answer the same questions through a browser, a ledger, a deployment model and an incident report. Each course can stand alone. The engineering courses build on Q1 2027, Backend 90 and DevOps 60 without replacing their saved work.

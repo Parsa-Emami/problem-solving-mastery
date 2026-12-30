@@ -5,6 +5,18 @@ A training lab for independent problem solving, engineering judgment and technic
 [**Open Mastery Lab**](https://parsa-emami.github.io/problem-solving-mastery/) · [Practice library](https://parsa-emami.github.io/problem-solving-mastery/#practice) · [Roadmap](ROADMAP.md) · [Daily exercises](daily/) · [Progress and scoring](PROGRESS.md) · [Skill matrix](SKILL-MATRIX.md)
 
 
+## IELTS and advanced practice
+
+[**IELTS · Band 9**](https://parsa-emami.github.io/problem-solving-mastery/ielts.html) · [برنامه و راهنمای فارسی](docs/ielts-band-9-fa.md) · [Timed practice](https://parsa-emami.github.io/problem-solving-mastery/ielts.html#mocks)
+
+Choose Academic or General Training. Start with form A and keep form B unseen for a later checkpoint. Across 12 weeks, work through 48 bilingual lessons, two original practice forms with 240 keyed questions across both routes, speaking and writing tasks, and spaced error reviews. Browser voices vary. Use the linked official recordings and an independent evaluator to check progress. Only enter assessed component bands in the overall calculator. A practice score cannot guarantee an official result.
+
+[**Advanced challenges**](https://parsa-emami.github.io/problem-solving-mastery/challenges.html) · [بررسی دوره‌ها و محدودیت ادعای ۱٪](docs/course-audit-fa.md)
+
+Open a challenge from any of the twelve tracks. The 86 briefs cover the 40 existing domains, 17 studio tracks, eight shared projects and 21 language, career and engineering paths. Document the first attempt, reviewer feedback, an unfamiliar test after a week and observed impact. These records describe individual work. A population percentile would require independent results against a representative comparison group.
+
+Both pages save separately in this browser. Export personal notes on each page and download recordings before leaving. The main backup covers the original workspace. The weekly planner’s **Save for offline use** includes both new pages.
+
 ## Practice and prove a result
 
 [**Open the private coding studio**](https://mastery-lab-parsaaemm.solar-ant-6095.chatgpt.site/) · [راهنمای ۱۷ مسیر و ۸۵ درس](docs/studio-courses-fa.md) · [How grading works](server/README.md)
