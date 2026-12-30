@@ -1,4 +1,5 @@
 import {el,p,en,block,button,card,grid,row,action,submit,note,select,screen,fold,fa,day,field,link} from '../extension/common.mjs';
+import {programme,currentEvent,prepareSession,stopSession,runSession,playing} from './listening-session.mjs';
 import {lessons} from './lessons.mjs';
 import {forms} from './forms.mjs';
 import {skills,tracks,minutes,words,clock,optionValue,grade,rubric,repairPlan} from './model.mjs';
@@ -8,14 +9,16 @@ import {speaker,silence,recorder,humanPlayer} from './sound.mjs';
 
 const sectionKey = ({form,track,skill})=>[form,track,skill].join('/');
 const testUrl = record => '#test/'+sectionKey(record);
-const title = r => r.form.toUpperCase()+' · '+tracks[r.track]+' · '+skills[r.skill];
+const title = r => r.form.toUpperCase()+' · '+tracks[r.track]+' · '+skills[r.skill]+(archived(r)?' · نسخهٔ قبلی':'');
 const lookup = r => forms.find(f=>f.id===r.form);
-const parts = r => lookup(r)[r.skill==='reading'?r.track:r.skill];
+const archived = r => r.skill==='listening' && r.id && !r.programme;
+const parts = r => lookup(r)[archived(r)?'original':r.skill==='reading'?r.track:r.skill];
 const objective = r => ['reading','listening'].includes(r.skill);
 let interval,recordingFor;
 const clips=new Map();
 export function leaveExam(page,id) {
   disposeFeedback();
+  stopSession();
   if(page!=='result'||id!==recordingFor){
     clips.clear();
     recordingFor=null;
@@ -39,19 +42,15 @@ export function historyList() {
 export function mocks() {
   const chooser=row();
   select(chooser,'مسیر ماک',Object.entries(tracks),state.track,t=>{state.track=t;save();mocks();});
-  const descriptions={
-    a:'هفتهٔ ۱ · تعیین سطح با گفتار مصنوعی مرورگر',
-    b:'هفتهٔ ۱۱ · مرور با گفتار مصنوعی مرورگر',
-    c:'هفتهٔ ۴ · صدای انسانی، از جمله شمال‌شرق آمریکا',
-    d:'هفتهٔ ۹ · صدای انسانی، از جمله بریتانیا و ایالت کانزاس'
-  };
-  const cards = [...forms.slice(2),...forms.slice(0,2)].map(f=>{
-    const item=card(el('h2',f.title),p(descriptions[f.id]));
+  const weeks={a:1,b:11,c:4,d:9};
+  const cards = forms.map(f=>{
+    const accents=[...new Set(f.listening.map(part=>part.audio.accent).filter(a=>a!=='Not documented'))];
+    const item=card(el('h2',f.title),p('هفتهٔ '+fa(weeks[f.id])+' · چهار ضبط انسانی'),en(accents.join(' · '),'muted'));
     for(const [skill,label] of Object.entries(skills)) {
       const record={form:f.id,track:state.track,skill};
       const active=state.active[sectionKey(record)];
-      const previous=state.history.find(h=>sectionKey(h)===sectionKey(record));
-      const seen=state.history.some(h=>h.form===f.id&&h.skill===skill&&skill!=='reading');
+      const previous=state.history.find(h=>!archived(h)&&sectionKey(h)===sectionKey(record));
+      const seen=state.history.some(h=>!archived(h)&&h.form===f.id&&h.skill===skill&&skill!=='reading');
       const text=label+' · '+fa(minutes[skill])+' دقیقه';
       item.append(row(action(text,testUrl(record),!!active),
         el('small',active?'ادامهٔ تلاش':previous?'انجام شد':seen?'محتوای مشترک قبلاً دیده شده':'')));
@@ -61,7 +60,8 @@ export function mocks() {
   const running=Object.values(state.active);
   screen('mocks','ماک‌های آیلتس',el('h1','ماک‌های چهارمهارتی'),
     p('برای تمرین پیوسته Listening، Reading و Writing را به‌ترتیب و بدون استراحت انجام بده. Speaking را با هم‌تمرینی اجرا کن. زمان هر بخش با شروع همان بخش فعال می‌شود.'),
-    p('فرم‌های C و D ضبط انسانی از روایت کتاب دارند. زمان صدا کوتاه‌تر از آزمون اصلی است. برای قالب مکالمه از A و B یا منابع رسمی استفاده کن. در هر فرم، Listening، مقاله و Speaking بین دو مسیر مشترک‌اند. هیچ‌کدام برای محاسبهٔ Band استاندارد نشده‌اند.','notice'),
+    p('در هر فرم، دو گفت‌وگو و دو تک‌گویی با صدای انسانی داری. ضبط‌ها از مکالمه‌های طبیعی و متن‌های غیرداستانی هستند. موضوع و دشواری آن‌ها با آزمون رسمی یکسان‌سازی نشده است. Listening، مقاله و Speaking بین دو مسیر همان فرم مشترک‌اند.','notice'),
+    row(action('سنجش تلفظ و آهنگ خواندن','#pronunciation'),action('منابع رسمی','#sources')),
     chooser,...(running.length?[card(el('h2','تلاش‌های باز'),row(...running.map(r=>action(title(r),testUrl(r)))) )]:[]),
     block('div','pair',...cards),historyList(),action('ماک رسمی با صدای واقعی','#sources'));
 }
@@ -142,7 +142,8 @@ function questions(record,update) {
     list.dir='ltr';list.lang='en';
     const exam=record.timed;
     if(record.skill==='listening') {
-      if(exam && record.played[index]) group.append(p('پخش این بخش انجام شد.'));
+      if(exam&&record.programme) group.append(p(index%2?'تک‌گویی · پخش خودکار':'گفت‌وگوی دو نفره · پخش خودکار','muted'));
+      else if(exam && record.played[index]) group.append(p('پخش این بخش انجام شد.'));
       else if(part.audio) {
         record.positions??=[];
         group.append(humanPlayer(part.audio,{
@@ -185,23 +186,46 @@ function questions(record,update) {
 function rehearsal(record) {
   const message=p('زمان با ترک صفحه ادامه دارد. در پایان، آخرین پاسخ ثبت‌شده ملاک است. در تمرین آزاد محدودیت زمانی وجود ندارد.');
   const intro=card(el('h2','پیش از شروع'),message);
-  if(record.skill==='listening') intro.append(
-    p('صدا را همین حالا آزمایش کن. در حالت زمان‌دار پخش کامل هر بخش یک بار است. برای خواندن متن توسط هم‌تمرینی از تمرین آزاد استفاده کن.','muted'),
-    ...(parts(record)[0].audio?[
-      p('چهار روایت ضبط‌شده با چهار گوینده. هر روایت را با ده سؤال متناظر پاسخ بده. در حالت زمان‌دار، مکث صدا زمان آزمون را متوقف نمی‌کند.'),
-      humanPlayer(parts(record)[0].audio,{sample:true})
-    ]:[speaker('This is a sound check. Can you hear the numbers fourteen and forty clearly?') ]));
+  const listening=record.skill==='listening';
+  if(listening) {
+    const sessions=parts(record);
+    const sequence=programme(sessions);
+    const duration=Math.round(sessions.reduce((n,part)=>n+part.audio.seconds,0));
+    intro.append(p('در حالت زمان‌دار، صدا بعد از مهلت خواندن به‌طور خودکار و فقط یک بار پخش می‌شود. صفحه را باز نگه دار. بازگشت به صفحه از زمان جاری آزمون ادامه می‌یابد.'),
+      p('زمان گفتار '+clock(duration)+'، زمان خواندن و مرور بین بخش‌ها '+clock(1680-duration)+' و دو دقیقه برای بازبینی پایانی. کل آزمون ۳۰ دقیقه است.'),
+      p('نام گوینده‌ها و متن راهنما در تمرین آزاد و کارنامه نمایش داده می‌شود. در گفت‌وگوها ممکن است تپق یا هم‌پوشانی بشنوی.'),
+      fold('برنامهٔ پخش',...sequence.filter(e=>e.type==='speech').map(e=>
+        p('بخش '+fa(e.index+1)+' · شروع گفتار در '+clock(e.start)+' · '+(e.index%2?'تک‌گویی':'گفت‌وگو')))),
+      p('صدا را پیش از شروع امتحان کن. این نمونه از بانک قدیمی است.','muted'),
+      humanPlayer(forms[2].original[0].audio,{sample:true}));
+  }
   if(record.skill==='speaking') intro.append(p('تقسیم تمرینی زمان شامل پنج دقیقه گفت‌وگو، یک دقیقه آماده‌سازی، دو دقیقه پاسخ بلند، یک دقیقه پیگیری و پنج دقیقه بحث است. در صورت ضبط، فایل را پیش از خروج بگیر.'));
   if(record.skill==='writing') intro.append(p('تکلیف اول حداقل ۱۵۰ واژه و حدود ۲۰ دقیقه، تکلیف دوم حداقل ۲۵۰ واژه و حدود ۴۰ دقیقه. تکلیف دوم دو برابر وزن دارد.'));
   function begin(timed) {
     silence();
     const started=Date.now();
     state.active[sectionKey(record)]={...record,id:String(started),started,timed,
+      ...(listening?{programme:2}:{}),
       deadline:timed?started+minutes[record.skill]*60000:null,answers:[],played:[]};
     save();
     testPage(record.form,record.track,record.skill);
   }
-  intro.append(row(submit('شروع زمان‌دار · '+fa(minutes[record.skill])+' دقیقه',()=>begin(true)),button('تمرین آزاد',()=>begin(false))));
+  const messageAudio=p('','muted');
+  messageAudio.setAttribute('role','status');
+  const timed=submit('شروع زمان‌دار · '+fa(minutes[record.skill])+' دقیقه',async()=>{
+    if(!listening) return begin(true);
+    silence();
+    timed.disabled=practice.disabled=true;
+    messageAudio.textContent='دریافت و بررسی چهار فایل پیش از شروع زمان…';
+    try {
+      if(await prepareSession(parts(record))) begin(true);
+    } catch {
+      messageAudio.textContent='آزمون شروع نشد. اتصال و پشتیبانی پخش صدا را بررسی کن یا تمرین آزاد را انتخاب کن.';
+      timed.disabled=practice.disabled=false;
+    }
+  });
+  const practice=button('تمرین آزاد',()=>begin(false));
+  intro.append(row(timed,practice),messageAudio);
   screen('mocks',title(record),link('ماک‌ها','#mocks'),el('h1',title(record)),intro);
 }
 
@@ -214,6 +238,27 @@ export function testPage(form,track,skill) {
   timer.dir='ltr';
   timer.setAttribute('role','timer');
   const status=el('small');
+  const guided=skill==='listening'&&record.timed&&record.programme===2;
+  const events=guided?programme(parts(record)):[];
+  const stage=p('','muted');
+  const retry=button('ادامهٔ صدا از زمان جاری',async()=>{
+    retry.disabled=true;
+    try {
+      if(await prepareSession(parts(record))) runSession(record.started);
+    } catch {stage.textContent='صدا بارگذاری نشد. دوباره تلاش کن.';}
+    retry.disabled=false;
+  });
+  const jump=button('پرسش‌های بخش جاری',()=>{
+    const event=currentEvent(events,(Date.now()-record.started)/1000);
+    if(event?.index!==undefined){
+      const heading=body[event.index].querySelector('h2');
+      heading.tabIndex=-1;
+      heading.focus({preventScroll:true});
+      heading.scrollIntoView({block:'center'});
+    }
+  });
+  const banner=block('div','stack',stage,row(jump,retry));
+  if(guided) runSession(record.started);
   const answerCount=()=>record.answers.filter(v=>v?.trim()).length;
   function progress(){
     if(objective(record)) status.textContent=fa(answerCount())+' از ۴۰';
@@ -228,6 +273,18 @@ export function testPage(form,track,skill) {
   function tick() {
     const elapsed=(Date.now()-record.started)/1000;
     timer.textContent=clock(record.timed?(record.deadline-Date.now())/1000:elapsed);
+    if(guided){
+      const event=currentEvent(events,elapsed);
+      if(event) {
+        const label={preview:'خواندن سؤال‌ها',speech:'پخش ضبط',review:'مرور پاسخ‌ها',check:'بازبینی پایانی'}[event.type];
+        const part=event.type==='check'?'':('بخش '+fa(event.index+1)+' · ');
+        stage.textContent=part+label+' · '+clock(event.end-elapsed);
+        jump.hidden=event.type==='check';
+        if(!jump.hidden) jump.textContent='سؤال‌های '+fa(event.index*10+1)+' تا '+fa((event.index+1)*10);
+        retry.hidden=playing()||event.type==='check';
+        if(!retry.hidden) stage.textContent+=' · برای شنیدن ادامه، صدا را فعال کن. زمان آزمون ادامه دارد.';
+      }
+    }
     if(skill==='speaking') status.textContent=elapsed<300?'مصاحبه':elapsed<360?'آمادگی':elapsed<480?'گفتار بلند':elapsed<540?'پیگیری':'بحث';
     if(skill==='writing') status.textContent=elapsed<1200?'پیشنهاد · Task 1':'پیشنهاد · Task 2';
     if(expired()){
@@ -247,7 +304,7 @@ export function testPage(form,track,skill) {
   progress();
   const body=objective(record)?questions(record,update):writingOrSpeaking(record,update,finish);
   screen('mocks',title(record),el('h1',title(record)),
-    block('div','row clock spread',timer,status,finish),...body,action('بازگشت به ماک‌ها','#mocks'));
+    block('div','row clock spread',timer,status,...(guided?[banner]:[]),finish),...body,action('بازگشت به ماک‌ها','#mocks'));
   interval=setInterval(tick,500);
   tick();
 }
@@ -273,11 +330,15 @@ function answerReview(r) {
     const part=group[i];
     const detail=fold(part.title+' · '+section.correct+'/'+section.items.length,
       fold(part.script?'متن شنیداری':'متن اصلی',en(part.script||part.text)));
-    if(part.audio) detail.append(humanPlayer(part.audio));
+    const player=part.audio?humanPlayer(part.audio):null;
+    if(player) detail.append(player,en(part.audio.title,'muted'),
+      p('متن راهنمای شنیدن ممکن است خطای پیاده‌سازی داشته باشد. پاسخ را با ضبط تطبیق بده.','muted'));
     for(const {index,value,ok,q} of section.items){
       const item=block('div','stack',el('hr'),en((index+1)+'. '+q.prompt,ok?'ok':'warn'));
       if(q.options) item.append(en(q.options.join('\n'),'muted'));
       item.append(en((ok?'Correct':'Review')+' · Your answer — '+(value||'∅')+'\nKey — '+q.answer.join(' / ')),en(q.why));
+      const cue=q.why.match(/^\[(\d+):(\d+)\]/);
+      if(cue&&player) item.append(button('شنیدن شاهد از حوالی '+cue[1]+':'+cue[2],()=>player.replayAt(+cue[1]*60 + +cue[2])));
       if(!ok) {
         const key=r.id+'/'+index;
         const add=button('افزودن به مرور فردا',()=>{

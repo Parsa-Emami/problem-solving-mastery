@@ -1,4 +1,4 @@
-// Independent practice. See docs/listening-credits.md for the human recordings and transcripts.
+// Independent practice. See docs/ielts-listening.md and docs/ielts-monologues.md for the new recordings.
 // Both tracks share Listening, Speaking and the essay prompt within each form.
 import { listeningA, academicA, generalA } from './form-a.mjs'
 import { listeningB, academicB, generalB } from './form-b.mjs'
@@ -7,6 +7,8 @@ import {formC} from './extra-c.mjs'
 import {formD} from './extra-d.mjs'
 import {heardC} from './heard-c.mjs'
 import {heardD} from './heard-d.mjs'
+import {conversations} from './conversations.mjs';
+import {monologues} from './monologues.mjs';
 import {sources} from './audio-sources.mjs'
 
 function recorded(form,parts) {
@@ -17,7 +19,7 @@ function recorded(form,parts) {
   return {...form,listening};
 }
 
-export const forms = [
+const previous = [
   {
     id: 'a', title: 'A · Harbour',
     listening: listeningA, academic: academicA, general: generalA,
@@ -86,3 +88,12 @@ If more people worked from home, how might smaller communities change? Would eve
   recorded(formC,heardC),
   recorded(formD,heardD)
 ]
+
+
+// Historical answers must always be checked against the bank actually heard.
+export const forms = previous.map(f=>({
+  ...f,
+  original:f.listening,
+  listening:[conversations[f.id+1],monologues[f.id+2],conversations[f.id+3],monologues[f.id+4]]
+    .map(part=>({...part,audio:{...part.audio,file:'full/'+part.audio.file}}))
+}));

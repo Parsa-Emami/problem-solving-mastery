@@ -1,6 +1,7 @@
-"""Stage pinned on-device ASR assets at release time, never send the learner's audio."""
+"""Stage pinned on-device speech and editing assets at release time, never send the learner's audio."""
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
+from http.client import IncompleteRead
 import json
 import os
 from pathlib import Path
@@ -9,12 +10,13 @@ import sys
 import time
 import urllib.request
 
-MANIFEST = Path(__file__).with_name('whisper-assets.json')
+MANIFESTS = [('whisper-assets.json', 'MASTERY_ASR_CACHE'),
+             ('rewrite-assets.json', 'MASTERY_REWRITE_CACHE')]
 TARGET = Path(sys.argv[1])
-CACHE = os.environ.get('MASTERY_ASR_CACHE')
 
 
-def stage(asset):
+def stage(item):
+    asset, cache = item
     relative = Path(asset['file'])
     if relative.is_absolute() or '..' in relative.parts or not asset['url'].startswith('https://'):
         raise ValueError('Invalid model manifest')
@@ -23,8 +25,8 @@ def stage(asset):
     temp = target.with_suffix(target.suffix + '.part')
     for attempt in range(3):
         try:
-            if CACHE:
-                shutil.copyfile(Path(CACHE) / relative, temp)
+            if cache:
+                shutil.copyfile(Path(cache) / relative, temp)
             else:
                 with urllib.request.urlopen(asset['url'], timeout=80) as response, temp.open('wb') as output:
                     shutil.copyfileobj(response, output)
@@ -32,14 +34,18 @@ def stage(asset):
                 raise ValueError('Digest mismatch for ' + str(relative))
             temp.replace(target)
             return target.stat().st_size
-        except OSError:
-            if CACHE or attempt == 2:
+        except (OSError, IncompleteRead):
+            if cache or attempt == 2:
                 raise
             time.sleep(2 ** attempt)
         finally:
             temp.unlink(missing_ok=True)
 
 
+assets = [(asset, os.environ.get(variable)) for manifest, variable in MANIFESTS
+          for asset in json.loads(Path(__file__).with_name(manifest).read_text())]
+if len({a['file'] for a, _ in assets}) != len(assets):
+    raise ValueError('Overlapping inference assets')
 with ThreadPoolExecutor(max_workers=4) as pool:
-    size = sum(pool.map(stage, json.loads(MANIFEST.read_text())))
-print('Verified local Whisper runtime and model,', size, 'bytes')
+    size = sum(pool.map(stage, assets))
+print('Verified local Whisper and rewriting runtime and models,', size, 'bytes')
