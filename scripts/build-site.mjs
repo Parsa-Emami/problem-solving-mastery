@@ -68,8 +68,13 @@ const guideShell=guideBytes('guide/')-guideBytes('guide/studios')-guideBytes('gu
 if(guideShell>18000||guideBytes('guide/studios')>75000||guideBytes('guide/coach')>18000||guideBytes('ielts/coach-')>75000)
   throw Error('Guide modules exceed the separate gzip budget.');
 console.log('Guide shell, studios, coach, IELTS tutor',guideShell,guideBytes('guide/studios'),guideBytes('guide/coach'),guideBytes('ielts/coach-'));
+// Only imported by the optional comparison page. Keep core scoring in the primary budget.
+const evidence=name=>/^ielts\/(?:validation-view|evidence-writing|evidence-speaking|form-profile)\.mjs$/.test(name);
+const evidenceSize=compressed(javascript.filter(([name])=>evidence(name)));
+if (!evidenceSize||evidenceSize>14000) throw Error('Check the optional IELTS validation page.');
+console.log('IELTS validation '+evidenceSize+' / 14000 bytes');
 for (const [group,limit] of [['extension/',16000],['ielts/',165000],['transfer-cases.mjs',36000]]) {
-  const size = compressed(javascript.filter(([name]) => name.startsWith(group)&&!name.startsWith('ielts/coach-')&&name!==acoustic&&!recordedBank(name)));
+  const size = compressed(javascript.filter(([name]) => name.startsWith(group)&&!name.startsWith('ielts/coach-')&&name!==acoustic&&!recordedBank(name)&&!evidence(name)));
   if (!size || size > limit) throw Error(group+' exceeds its separate gzip budget.');
   console.log(group+' '+size+' / '+limit+' bytes');
 }

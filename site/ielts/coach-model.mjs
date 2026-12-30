@@ -1,3 +1,4 @@
+import {partsFor} from './editions.mjs';
 import {drills} from './coach-drills.mjs';
 import {grade,normalize,skills,delay,recentBands} from './model.mjs';
 import {assessWriting} from './writing-feedback.mjs';
@@ -52,7 +53,7 @@ function category(skill,q){
 function objective(record,form){
   const {skill,track,answers}=record;
   if(skill==='listening'&&record.programme!==2) return null;
-  const {sections,empty,total}=grade(form[skill==='listening'?skill:track],answers);
+  const {sections,empty,total}=grade(partsFor(form,record),answers);
   const seen=new Map();
   for(const section of sections) for(const {q,value,ok} of section.items){
     if(!value.trim()) continue;

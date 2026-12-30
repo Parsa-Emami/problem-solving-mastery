@@ -1,3 +1,5 @@
+import {markContext} from './mark-context.mjs';
+import {partsFor,edition,priorEdition} from './editions.mjs';
 import {el,p,en,block,button,card,grid,row,action,submit,note,select,screen,fold,fa,day,field,link} from '../extension/common.mjs';
 import {programme,currentEvent,prepareSession,stopSession,runSession,playing} from './listening-session.mjs';
 import {lessons} from './lessons.mjs';
@@ -9,10 +11,10 @@ import {speaker,silence,recorder,humanPlayer} from './sound.mjs';
 
 const sectionKey = ({form,track,skill})=>[form,track,skill].join('/');
 const testUrl = record => '#test/'+sectionKey(record);
-const title = r => r.form.toUpperCase()+' · '+tracks[r.track]+' · '+skills[r.skill]+(archived(r)?' · نسخهٔ قبلی':'');
+const title = r => r.form.toUpperCase()+' · '+tracks[r.track]+' · '+skills[r.skill]+(archived(r)?' · نسخهٔ قبلی':priorEdition(r)?' · سری اولیهٔ پرسش‌ها':'');
 const lookup = r => forms.find(f=>f.id===r.form);
 const archived = r => r.skill==='listening' && r.id && !r.programme;
-const parts = r => lookup(r)[archived(r)?'original':r.skill==='reading'?r.track:r.skill];
+const parts = r => partsFor(lookup(r),r);
 const objective = r => ['reading','listening'].includes(r.skill);
 let interval,recordingFor;
 const clips=new Map();
@@ -49,11 +51,12 @@ export function mocks() {
     for(const [skill,label] of Object.entries(skills)) {
       const record={form:f.id,track:state.track,skill};
       const active=state.active[sectionKey(record)];
-      const previous=state.history.find(h=>!archived(h)&&sectionKey(h)===sectionKey(record));
+      const previous=state.history.find(h=>!priorEdition(h)&&sectionKey(h)===sectionKey(record));
+      const revised=state.history.some(h=>!archived(h)&&priorEdition(h)&&sectionKey(h)===sectionKey(record));
       const seen=state.history.some(h=>!archived(h)&&h.form===f.id&&h.skill===skill&&skill!=='reading');
       const text=label+' · '+fa(minutes[skill])+' دقیقه';
       item.append(row(action(text,testUrl(record),!!active),
-        el('small',active?'ادامهٔ تلاش':previous?'انجام شد':seen?'محتوای مشترک قبلاً دیده شده':'')));
+        el('small',active?'ادامهٔ تلاش':previous?'انجام شد':revised?'نسخهٔ قبلی را انجام داده‌ای':seen?'محتوای مشترک قبلاً دیده شده':'')));
     }
     return item;
   });
@@ -61,7 +64,7 @@ export function mocks() {
   screen('mocks','ماک‌های آیلتس',el('h1','ماک‌های چهارمهارتی'),
     p('برای تمرین پیوسته Listening، Reading و Writing را به‌ترتیب و بدون استراحت انجام بده. Speaking را با هم‌تمرینی اجرا کن. زمان هر بخش با شروع همان بخش فعال می‌شود.'),
     p('در هر فرم، دو گفت‌وگو و دو تک‌گویی با صدای انسانی داری. ضبط‌ها از مکالمه‌های طبیعی و متن‌های غیرداستانی هستند. موضوع و دشواری آن‌ها با آزمون رسمی یکسان‌سازی نشده است. Listening، مقاله و Speaking بین دو مسیر همان فرم مشترک‌اند.','notice'),
-    row(action('تمرین کوتاه پیش از ماک','#coach'),action('سنجش تلفظ و آهنگ خواندن','#pronunciation'),action('منابع رسمی','#sources')),
+    row(action('مقایسهٔ سطح چهار ماک','#validation'),action('تمرین کوتاه پیش از ماک','#coach'),action('سنجش تلفظ و آهنگ خواندن','#pronunciation'),action('منابع رسمی','#sources')),
     chooser,...(running.length?[card(el('h2','تلاش‌های باز'),row(...running.map(r=>action(title(r),testUrl(r)))) )]:[]),
     block('div','pair',...cards),historyList(),action('ماک رسمی با صدای واقعی','#sources'));
 }
@@ -205,7 +208,7 @@ function rehearsal(record) {
     silence();
     const started=Date.now();
     state.active[sectionKey(record)]={...record,id:String(started),started,timed,
-      ...(listening?{programme:2}:{}),
+      ...(listening?{programme:2}:{}),...(objective(record)?{edition}:{}),
       deadline:timed?started+minutes[record.skill]*60000:null,answers:[],played:[]};
     save();
     testPage(record.form,record.track,record.skill);
@@ -352,6 +355,9 @@ function answerReview(r) {
     }
     box.append(detail);
   });
+  if(priorEdition(r))box.append(p('این نتیجه با کلید فرم اولیه محاسبه شده است و با نسخهٔ بازنگری‌شده قابل ادغام نیست.','warn'));
+  else box.append(markContext(r.skill,r.track,correct));
+  box.append(action('سطح ماک‌ها و روش مقایسه','#validation'));
   return box;
 }
 

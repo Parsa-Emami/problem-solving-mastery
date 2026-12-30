@@ -194,7 +194,7 @@ function bands() {
 
 function progress() {
   const title='نتایج و مرور';
-  screen('progress',title,el('h1',title),action('تمرین کوتاه با توجه به نتایج','#coach'),reviews(),trend(),bands(),historyList(),
+  screen('progress',title,el('h1',title),row(action('تمرین کوتاه با توجه به نتایج','#coach'),action('اعتبارسنجی نمره‌ها','#validation')),reviews(),trend(),bands(),historyList(),
     p('فایل خروجی این صفحه شامل پاسخ‌ها، نوشته‌ها و یادداشت‌های شخصی است. فایل صوتی را جدا دریافت کن. خروجی این بخش از نسخهٔ پشتیبان سایر دوره‌ها جداست.','muted'));
 }
 
@@ -214,6 +214,15 @@ route((page,a,b,c)=>{
   const item=lessons.find(l=>l.week===Number(a)&&l.skill===b);
   if(page==='week') weekPage(checkpoints[+a-1]?+a:1);
   else if(page==='lesson'&&item) lesson(item);
+  else if(page==='validation'){
+    const hash=location.hash;
+    screen('validation','اعتبارسنجی',p('در حال آماده کردن مقایسه…'));
+    import('./validation-view.mjs').then(({validationPage})=>{
+      if(location.hash===hash)validationPage();
+    }).catch(()=>{
+      if(location.hash===hash)screen('validation','اعتبارسنجی',p('مقایسه بارگذاری نشد. صفحه را دوباره باز کن.'),action('ماک‌ها','#mocks'));
+    });
+  }
   else if(page==='coach') coachPage(a,b);
   else if(page==='pronunciation') pronunciationLab(a);
   else if(page==='mocks') mocks();

@@ -75,7 +75,13 @@ time{font:700 1.3rem Manrope,sans-serif;font-variant-numeric:tabular-nums;color:
 .question select,.question input{font-size:1rem}
 .option{padding:.3rem;line-height:1.5}
 .option+.option{margin-top:.3rem}
+.audit-count{display:grid;gap:.55rem;align-content:start;padding:1rem;background:#11181d;border:1px solid #354347;border-radius:12px;min-width:0}
+.audit-count b{font-size:clamp(1.14rem,2.25vw,1.7rem);color:var(--accent);font-variant-numeric:tabular-nums;line-height:1.4}
+.local-index summary{color:var(--quiet);font-weight:600}
 .table-wrap{overflow-x:auto}
+.table-wrap[role=region]{font-variant-numeric:tabular-nums}
+.table-wrap caption{text-align:start;padding-block:.3rem .8rem;color:var(--quiet)}
+.table-wrap tbody tr:nth-child(even){background:#ffffff06}
 table{border-collapse:collapse;overflow-wrap:normal;min-width:24rem;width:100%;font-size:.93rem}
 td,th{border:1px solid #52525d;padding:.45rem;text-align:start}
 th{color:var(--accent)}
@@ -105,6 +111,7 @@ footer{padding:1.5rem 0;border-top:1px solid var(--line)}
 @media print{
   :root{color-scheme:light;--ink:#111;--bg:#fff;--panel:#fff;--quiet:#333;--accent:#111;--gold:#111}
   header,footer,button,.action{display:none}
+  .audit-count{background:white}
   .reading-text{position:static;max-height:none}
   .paper,.grid{display:block}
 }
