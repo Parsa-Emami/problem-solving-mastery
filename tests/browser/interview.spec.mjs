@@ -1,3 +1,4 @@
+import {openPicker} from './picker.mjs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect,test } from '@playwright/test';
 
@@ -24,9 +25,10 @@ async function save(page,{review = false,help = 'none',partial = false} = {}) {
 test('selects the interview track, starts a plan, saves evidence, and restores the same record from backup',async ({page,browser,baseURL}) => {
   await page.clock.setFixedTime(start);
   await page.goto('/');
-  await page.getByRole('tab',{name:'Interview 90',exact:true}).click();
+  await openPicker(page);
+  await page.getByRole('tab',{name:'Technical Interviews',exact:true}).click();
   await expect(page).toHaveURL(/#interview$/);
-  await expect(page.getByRole('heading',{name:'Interview Mastery 90',exact:true})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Technical Interviews',exact:true})).toBeVisible();
   await page.getByRole('button',{name:'Start Interview Mastery'}).click();
   await expect(page.getByRole('button',{name:'Update start date'})).toBeVisible();
   await page.getByLabel('Study budget').selectOption('15');
@@ -63,7 +65,8 @@ test('selects the interview track, starts a plan, saves evidence, and restores t
     await receiver.close();
   }
 
-  await page.getByRole('tab',{name:'Principal 90',exact:true}).click();
+  await openPicker(page);
+  await page.getByRole('tab',{name:'Principal Engineering',exact:true}).click();
   await expect(page.locator('#principal-progress h1')).toBeVisible();
   await expect(page.getByLabel('Study budget')).toHaveValue('25');
 });

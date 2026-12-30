@@ -3,6 +3,7 @@ import {skills,tracks,keyOf,overall,words,recentBands} from './model.mjs';
 import {state,save,schedule,review} from './state.mjs';
 import {lessons,resources} from './lessons.mjs';
 import {foundation,checkpoints,practice} from './plan.mjs';
+import {coachPage} from './coach-view.mjs';
 import {speaker,silence,recorder} from './sound.mjs';
 import {pronunciationLab,leaveLab} from './pronunciation-lab.mjs';
 import {mocks,testPage,result,cleanup,leaveExam,historyList} from './exam.mjs';
@@ -38,7 +39,7 @@ function plan() {
   const title = Object.assign(el('h1','IELTS · Band 9'),{dir:'ltr',lang:'en'});
   const lead = block('div','',p('۱۲ هفته   /   چهار مهارت   /   شش روز در هفته','eyebrow'),title,
     p('اول یک نمونه از عملکردت ثبت کن. بعد هر هفته چهار درس را تمرین کن و روز ششم روی محتوای تازه نتیجه را بسنج.'),
-    row(action('چهار ماک و بازخورد','#mocks',true),action('ماک با گفت‌وگوی واقعی','#test/a/'+state.track+'/listening'),action('تلفظ و آهنگ خواندن','#pronunciation'),next()?action('ادامهٔ درس‌ها',go(next())):action('بازآزمایی نهایی','#week/12')));
+    row(action('تمرین پیشنهادی امروز','#coach',true),action('چهار ماک و بازخورد','#mocks'),action('ماک با گفت‌وگوی واقعی','#test/a/'+state.track+'/listening'),action('تلفظ و آهنگ خواندن','#pronunciation'),next()?action('ادامهٔ درس‌ها',go(next())):action('بازآزمایی نهایی','#week/12')));
   const chooser = row();
   select(chooser,'مسیر آزمون',Object.entries(tracks),state.track,t=>{state.track=t;save();plan();});
   const setup = card(el('h2','هدف و نقطهٔ شروع'),chooser,
@@ -59,7 +60,7 @@ function plan() {
   });
   screen('plan','IELTS · Band 9',block('section','hero',lead,summary),block('div','quad',...tiles),
     el('h2','انتخاب هفته'),weekNav(),block('div','pair',setup,routine),
-    row(action('محاسبهٔ Overall و کارنامه','#progress'),action('آزمون و صدای رسمی','#sources')));
+    row(action('فهرست دوره‌ها','./#courses'),action('محاسبهٔ Overall و کارنامه','#progress'),action('آزمون و صدای رسمی','#sources')));
 }
 
 function weekPage(week) {
@@ -193,7 +194,7 @@ function bands() {
 
 function progress() {
   const title='نتایج و مرور';
-  screen('progress',title,el('h1',title),reviews(),trend(),bands(),historyList(),
+  screen('progress',title,el('h1',title),action('تمرین کوتاه با توجه به نتایج','#coach'),reviews(),trend(),bands(),historyList(),
     p('فایل خروجی این صفحه شامل پاسخ‌ها، نوشته‌ها و یادداشت‌های شخصی است. فایل صوتی را جدا دریافت کن. خروجی این بخش از نسخهٔ پشتیبان سایر دوره‌ها جداست.','muted'));
 }
 
@@ -213,6 +214,7 @@ route((page,a,b,c)=>{
   const item=lessons.find(l=>l.week===Number(a)&&l.skill===b);
   if(page==='week') weekPage(checkpoints[+a-1]?+a:1);
   else if(page==='lesson'&&item) lesson(item);
+  else if(page==='coach') coachPage(a,b);
   else if(page==='pronunciation') pronunciationLab(a);
   else if(page==='mocks') mocks();
   else if(page==='test') testPage(a,b,c);

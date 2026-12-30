@@ -5,7 +5,7 @@ test('both courses, lesson evidence persistence and fine-grained navigation',asy
   page.on('request',r => loaded.add(r.url()));
   const requested = name => [...loaded].some(url => url.endsWith('/data/specializations/'+name+'.mjs'));
   await page.goto('/#red-readiness/workspace');
-  await expect(page.getByRole('heading',{name:'Red Team Readiness',exact:true})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Red Team Readiness & Defense',exact:true})).toBeVisible();
   expect(requested('security')).toBe(true);
   expect(requested('reverse')).toBe(false);
   await page.getByRole('button',{name:'Open next week'}).click();

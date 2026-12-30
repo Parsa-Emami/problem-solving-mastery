@@ -1,3 +1,4 @@
+import {openPicker} from './picker.mjs';
 import {test,expect} from '@playwright/test';
 import {ids} from '../../site/data/workshop/engine/registry.mjs';
 
@@ -12,6 +13,7 @@ test.beforeEach(async({page})=>page.setViewportSize({width:320,height:820}));
 test('all twelve course tabs keep a versioned link to their own studio track',async({page})=>{
   await page.goto('/#mastery/workspace');
   const target=await studio(page);
+  await openPicker(page);
   const tabs=page.getByRole('tab');
   await expect(tabs).toHaveCount(12);
   const entry=page.getByRole('link',{name:'Open coding studio',exact:true});

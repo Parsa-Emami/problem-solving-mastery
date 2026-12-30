@@ -1,3 +1,4 @@
+import {names,length} from './guide/tracks.mjs';
 import { $,el } from './dom.mjs';
 
 export const securityTrack = 'security';
@@ -15,6 +16,7 @@ const workspaceDate = new Intl.DateTimeFormat('en',{dateStyle:'medium',timeZone:
 
 export function curriculumRoute(hash) {
   const [prefix,...rest] = hash.split('/');
+  if(prefix==='languages' && rest.length) return {track:'academy',route:'europe/'+rest.join('/')};
   if (!Object.hasOwn(tracks,prefix)) return {route:hash};
   return {track:tracks[prefix],route:rest.join('/') || 'workspace'};
 }
@@ -101,6 +103,14 @@ export function exerciseRow(title,caption,actions) {
 }
 
 export function drawWorkspaceFrame({title,accent,context,description,action,stats},track,date) {
+  if(names[track]){
+    const name=names[track];
+    const boundary=name.includes(' & ')?name.lastIndexOf(' & '):name.lastIndexOf(' ');
+    title=name.slice(0,boundary);
+    accent=name.slice(boundary+1);
+    const duration=track==='security'?'2027':length[track];
+    if(!context.startsWith(duration)) context=duration+' · '+context;
+  }
   $('#hero-phase').textContent = context;
   $('#hero-title').replaceChildren(document.createTextNode(title+' '),el('em',accent));
   $('#hero-note').textContent = description;

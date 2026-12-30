@@ -1,0 +1,45 @@
+// Public references, reviewed 2026-12-30. Inputs, thresholds and quizzes are local examples.
+const references={
+  bisect:['Python · bisect','https://docs.python.org/3/library/bisect.html'],
+  heap:['Python · heapq','https://docs.python.org/3/library/heapq.html'],
+  binary:['Python · struct','https://docs.python.org/3/library/struct.html'],
+  ownership:['Rust · Ownership','https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html'],
+  slo:['Google SRE · Implementing SLOs','https://sre.google/workbook/implementing-slos/'],
+  pdb:['Kubernetes · Disruptions','https://kubernetes.io/docs/concepts/workloads/pods/disruptions/'],
+  deploy:['Kubernetes · Deployments','https://kubernetes.io/docs/concepts/workloads/controllers/deployment/'],
+  network:['Kubernetes · Network policies','https://kubernetes.io/docs/concepts/services-networking/network-policies/'],
+  admission:['Kubernetes · Pod Security Admission','https://kubernetes.io/docs/concepts/security/pod-security-admission/'],
+  pods:['Kubernetes · Pod Security Standards','https://kubernetes.io/docs/concepts/security/pod-security-standards/'],
+  sql:['PostgreSQL · Transaction isolation','https://www.postgresql.org/docs/current/transaction-iso.html'],
+  node:['Node.js · Event loop and worker pool','https://nodejs.org/en/learn/asynchronous-work/dont-block-the-event-loop'],
+  status:['W3C · WCAG 2.2 status messages','https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html'],
+  traces:['OpenTelemetry · Traces','https://opentelemetry.io/docs/concepts/signals/traces/'],
+  logs:['OpenTelemetry · Logs data model','https://opentelemetry.io/docs/specs/otel/logs/data-model/'],
+  outbox:['AWS · Transactional outbox','https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html'],
+  reliable:['AWS · Reliability pillar','https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html'],
+  recover:['Google Cloud · Recovery testing','https://docs.cloud.google.com/architecture/framework/reliability/perform-testing-for-recovery-from-data-loss'],
+  migrate:['Azure · Strangler Fig','https://learn.microsoft.com/en-us/azure/architecture/patterns/strangler-fig'],
+  abort:['MDN · AbortController','https://developer.mozilla.org/en-US/docs/Web/API/AbortController/abort'],
+  http:['IETF · HTTP semantics','https://www.rfc-editor.org/rfc/rfc9110.html'],
+  cache:['IETF · HTTP caching','https://www.rfc-editor.org/rfc/rfc9111.html'],
+  csf:['NIST · Cybersecurity Framework','https://www.nist.gov/cyberframework'],
+  ir:['NIST · SP 800-61 Rev. 3','https://csrc.nist.gov/pubs/sp/800/61/r3/final'],
+  identity:['NIST · SP 800-63B-4','https://pages.nist.gov/800-63-4/sp800-63b.html'],
+  zero:['NIST · Zero Trust Architecture','https://csrc.nist.gov/pubs/sp/800/207/final'],
+  ai:['NIST · AI Risk Management Framework','https://www.nist.gov/itl/ai-risk-management-framework'],
+  privacy:['NIST · Privacy Framework','https://www.nist.gov/privacy-framework'],
+  patch:['NIST · Enterprise patch management','https://csrc.nist.gov/pubs/sp/800/40/r4/final'],
+  ssdf:['NIST · Secure Software Development Framework','https://csrc.nist.gov/pubs/sp/800/218/final'],
+  asvs:['OWASP · ASVS','https://owasp.org/www-project-application-security-verification-standard/'],
+  auth:['OWASP · Authorization','https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html'],
+  slsa:['SLSA · Build and source tracks','https://slsa.dev/spec/v1.2/'],
+  trust:['FTC · Recognise and avoid phishing','https://consumer.ftc.gov/articles/how-recognize-and-avoid-phishing-scams'],
+  cefr:['Council of Europe · CEFR descriptors','https://www.coe.int/en/web/common-european-framework-reference-languages/the-cefr-descriptors'],
+  scale:['Council of Europe · CEFR descriptor search','https://www.coe.int/en/web/common-european-framework-reference-languages/cefr-descriptors-search'],
+  ielts:['IELTS · Scoring','https://ielts.org/take-a-test/your-results/ielts-scoring-in-detail'],
+  writing:['IELTS · Academic Writing','https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-writing']
+};
+
+export function studio(title,scenario,steps,evidence,question,choices,correct,explanations,...refs){
+  return {title,scenario,steps,evidence,question,choices,correct,explanations,sources:refs.map(key=>references[key])};
+}

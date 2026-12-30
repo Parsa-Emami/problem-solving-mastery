@@ -7,7 +7,7 @@ const read=name=>readFileSync(new URL('../site/'+name,import.meta.url),'utf8');
 const tracks=JSON.parse(read('data/workshop/studio/courses.json'));
 test('every original tab and five advanced tracks use five distinct coding projects each',()=>{
   const tabs=[...read('index.html').matchAll(/<button [^>]*data-curriculum="([^"]+)"[^>]*>([^<]+)<\/button>/g)]
-    .map(([,id,label])=>[id==='interview-90'?'interview':id,label]);
+    .map(([,id,label])=>[id==='interview-90'?'interview':id,label.replaceAll('&amp;','&')]);
   assert.equal(tabs.length,12);
   assert.deepEqual(tracks.slice(0,12).map(t=>[t.id,t.label]),tabs);
   assert.equal(new Set(tracks.map(t=>t.id)).size,17);

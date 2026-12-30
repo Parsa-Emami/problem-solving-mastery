@@ -61,7 +61,7 @@ export function mocks() {
   screen('mocks','ماک‌های آیلتس',el('h1','ماک‌های چهارمهارتی'),
     p('برای تمرین پیوسته Listening، Reading و Writing را به‌ترتیب و بدون استراحت انجام بده. Speaking را با هم‌تمرینی اجرا کن. زمان هر بخش با شروع همان بخش فعال می‌شود.'),
     p('در هر فرم، دو گفت‌وگو و دو تک‌گویی با صدای انسانی داری. ضبط‌ها از مکالمه‌های طبیعی و متن‌های غیرداستانی هستند. موضوع و دشواری آن‌ها با آزمون رسمی یکسان‌سازی نشده است. Listening، مقاله و Speaking بین دو مسیر همان فرم مشترک‌اند.','notice'),
-    row(action('سنجش تلفظ و آهنگ خواندن','#pronunciation'),action('منابع رسمی','#sources')),
+    row(action('تمرین کوتاه پیش از ماک','#coach'),action('سنجش تلفظ و آهنگ خواندن','#pronunciation'),action('منابع رسمی','#sources')),
     chooser,...(running.length?[card(el('h2','تلاش‌های باز'),row(...running.map(r=>action(title(r),testUrl(r)))) )]:[]),
     block('div','pair',...cards),historyList(),action('ماک رسمی با صدای واقعی','#sources'));
 }
@@ -384,7 +384,9 @@ export function result(id) {
   if(!r) return mocks();
   const next={listening:'reading',reading:'writing',writing:'speaking'}[r.skill];
   screen('mocks',title(r),el('h1',title(r)),p([r.date,r.expired?'پایان زمان':r.timed?'زمان‌دار':'تمرین آزاد',clock(r.elapsed/1000)].join(' · ')),
-    row(...(next?[action('بخش بعدی · '+skills[next],testUrl({...r,skill:next}),true)]:[]),action('کارنامه','#progress'),action('همهٔ ماک‌ها','#mocks')),
+    row(...(next?[action('بخش بعدی · '+skills[next],testUrl({...r,skill:next}),true)]:[]),action('کارنامه','#progress'),action('همهٔ ماک‌ها','#mocks'),
+      ...(!archived(r)?[action('تمرین اختصاصی این نتیجه','#coach/result/'+r.id)]:[])),
+    ...(r.skill==='speaking'?[p('پیش از خروج، فایل ضبط تازه را دریافت کن. باز کردن تمرین اختصاصی صدای موقت را پاک می‌کند.','muted')]:[]),
     ...(objective(r)?[answerReview(r)]:[
       r.skill==='writing'?writingReport(r,prompts(r)):speakingReport(r,prompts(r),clips),
       productiveReview(r)

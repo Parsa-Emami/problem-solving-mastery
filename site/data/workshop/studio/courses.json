@@ -1,7 +1,7 @@
 [
   {
     "id": "mastery-24",
-    "label": "Problem Solving",
+    "label": "Problem Solving & Algorithms",
     "focus": "از روی ورودی کوچک، قاعده‌ای بساز که زیر بار بزرگ و حالت نقض هم قابل دفاع باشد.",
     "lessons": [
       {
@@ -43,7 +43,7 @@
   },
   {
     "id": "principal-90",
-    "label": "Principal 90",
+    "label": "Principal Engineering",
     "focus": "برای تغییر چندتیمی، معیار توقف، هزینهٔ تأخیر و شواهد لازم برای تصمیم را خودت طراحی کن.",
     "lessons": [
       {
@@ -85,7 +85,7 @@
   },
   {
     "id": "devops-60",
-    "label": "DevOps 60",
+    "label": "DevOps & Reliability",
     "focus": "سلامت فرایند، آمادگی سرویس و کف ظرفیت را در چند خرابی کنترل‌شده و قابل تکرار بررسی کن.",
     "lessons": [
       {
@@ -127,7 +127,7 @@
   },
   {
     "id": "backend",
-    "label": "Backend 90",
+    "label": "Backend Systems",
     "focus": "قرارداد نوشتن، هویت عملیات، دوام تراکنش و سازگاری بازپخش را در یک سرویس سفارش تمرین کن.",
     "lessons": [
       {
@@ -169,7 +169,7 @@
   },
   {
     "id": "q1",
-    "label": "Q1 2027",
+    "label": "Architecture & Full Stack",
     "focus": "یک رزرو را از طراحی فرم تا تطبیق رسید و تصمیم انتشار، در پنج تحویل پیوسته دنبال کن.",
     "lessons": [
       {
@@ -211,7 +211,7 @@
   },
   {
     "id": "academy",
-    "label": "Academy",
+    "label": "Engineering Projects",
     "focus": "از شواهد ناقص یک گزارش قابل‌ممیزی بساز و با تغییر نسخه، صاحب داده یا زمان اعتبار آن را دوباره بسنج.",
     "lessons": [
       {
@@ -253,7 +253,7 @@
   },
   {
     "id": "node",
-    "label": "Node.js",
+    "label": "Node.js Fundamentals",
     "focus": "مسیر دریافت تا انتشار فایل را در برابر مرز بایت، جریان کند و خطاهای میانهٔ پردازش مقاوم کن.",
     "lessons": [
       {
@@ -295,7 +295,7 @@
   },
   {
     "id": "security",
-    "label": "Security 2027",
+    "label": "Security Engineering",
     "focus": "در سامانهٔ ساختگی، چرخهٔ دسترسی را از تصمیم اولیه تا لغو و حداقل‌سازی گزارش آزمایش کن.",
     "lessons": [
       {
@@ -337,7 +337,7 @@
   },
   {
     "id": "red-readiness-90",
-    "label": "Red Team Readiness",
+    "label": "Red Team Readiness & Defense",
     "focus": "یک تمرین دفاعی بدون تماس بیرونی را با توقف ایمن، رضایت، ثبت شواهد و معیار بازگشت طراحی کن.",
     "lessons": [
       {
@@ -379,7 +379,7 @@
   },
   {
     "id": "reverse-90",
-    "label": "Reverse Engineering 90",
+    "label": "Reverse Engineering Foundations",
     "focus": "روی قالب آموزشی متعلق به خودت، معنا و محدودیت دادهٔ باینری را با آزمون رفت‌وبرگشت مستند کن.",
     "lessons": [
       {
@@ -421,7 +421,7 @@
   },
   {
     "id": "social-90",
-    "label": "Social Engineering",
+    "label": "Social Engineering Defense",
     "focus": "بدون ارسال پیام یا گردآوری دادهٔ شخصی، کیفیت گزارش‌دادن و هزینهٔ بازبینی را روی کارت‌های ساختگی اندازه بگیر.",
     "lessons": [
       {
@@ -463,7 +463,7 @@
   },
   {
     "id": "interview",
-    "label": "Interview 90",
+    "label": "Technical Interviews",
     "focus": "در زمان محدود، درستی، پیچیدگی و ضعف راه‌حل خود را با دادهٔ قابل بازسازی نشان بده.",
     "lessons": [
       {

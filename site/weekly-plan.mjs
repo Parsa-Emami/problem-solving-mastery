@@ -1,3 +1,4 @@
+import {names,length} from './guide/tracks.mjs';
 import {reviewHref} from './review-state.mjs';
 import {studyHref} from './academy-state.mjs';
 import { $,el,field,link,choice } from './dom.mjs';
@@ -32,6 +33,7 @@ function renderSession({date,blocks,remaining,needs},panel) {
 }
 
 export function mountWeeklyPlan(store,activeTrack,notify) {
+  const labelOf=id=>names[id]?names[id]+' · '+length[id]:focusAreas[id];
   const panel = $('#study-plan');
   const container = $('#plan-content');
   const kit = offlineKit();
@@ -40,14 +42,15 @@ export function mountWeeklyPlan(store,activeTrack,notify) {
   const current = () => store.value.plan.updatedAt ? store.value.plan : readPlan(activeTrack()==='q1'?quarterDefaults:{main:activeTrack()});
   function refresh() {
     const plan = current();
-    $('#plan-summary').textContent = focusAreas[plan.main]+' · '+plan.days.length+' × '+plan.minutes+' min · '+modes[plan.mode];
+    $('#plan-summary').textContent = labelOf(plan.main)+' · '+plan.days.length+' × '+plan.minutes+' min · '+modes[plan.mode];
     if (!panel.open) return;
     const form = el('form','','planner-form');
     const selectors = el('div','','plan-selectors');
     const main = field(selectors,'Primary track','select');
     const secondary = field(selectors,'Alternate track','select');
     choice(secondary,'','One track only');
-    for (const [id,name] of Object.entries(focusAreas)) {
+    for (const id of Object.keys(focusAreas)) {
+      const name=labelOf(id);
       choice(main,id,name);
       choice(secondary,id,name);
     }

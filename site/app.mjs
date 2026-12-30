@@ -1,3 +1,4 @@
+import {installGuide} from './guide/navigation.mjs';
 import { focusAreas } from './plan-state.mjs';
 import { mountWeeklyPlan } from './weekly-plan.mjs';
 import { createCalibrationView } from './calibration-view.mjs';
@@ -61,6 +62,7 @@ const workbench = createWorkbench(store,notify,() => {
   render();
 });
 
+const guide = installGuide();
 const runtime = createCurriculumRuntime(store,workbench,notify);
 const calibration = createCalibrationView(store,workbench);
 const activeTrack = () => trackOverride ?? store.value.principal.settings.track;
@@ -90,10 +92,11 @@ const curriculumTabs = mountCurriculumTabs(track => {
 async function showRoute() {
   const revision = ++navigation;
   const previousTrack = document.documentElement.dataset.curriculum;
+  const leavingDirectory = !$('#guide-screen').hidden;
   const hash = location.hash;
   const target = resolveCurriculumRoute(hash.slice(1),view);
   if (target.track) trackOverride = target.track;
-  const changed = view !== target.view || previousTrack !== activeTrack();
+  const changed = leavingDirectory || view !== target.view || previousTrack !== activeTrack();
   view = target.view;
   for (const name of views) $('#'+name).hidden = name !== view;
 
@@ -132,6 +135,7 @@ function render() {
   const state = store.value;
   const track = activeTrack();
   const {route} = curriculumRoute(location.hash.slice(1));
+  if (guide.begin(location.hash.slice(1),track,route,view,store,today)) return true;
   const principal = track === principalTrack;
   const interviewMode = track === interviewTrack;
   const devops = track === devopsTrack;
@@ -196,6 +200,7 @@ function render() {
     if (view === 'roadmap') drawRoadmap(state);
     if (view === 'progress') drawProgress(state,metrics(state,today));
   }
+  guide.complete(track,route,view);
   return true;
 }
 
@@ -409,7 +414,7 @@ function prepare() {
 function updateRelease() {
   fetch('./data/daily.json',{cache:'no-cache'}).then(response => response.ok ? response.json() : null).then(result => {
     feed = result;
-    if (view === 'workspace' && !dialog.open) render();
+    if (view === 'workspace' && !dialog.open && $('#guide-screen').hidden) render();
   }).catch(() => {});
 }
 
@@ -455,7 +460,6 @@ prepare();
 mountProgressBackup(store,workbench);
 showRoute();
 $('#app-fallback').hidden = true;
-$('#track-controls').hidden = false;
 mountMotion();
 mountShader($('#shader'));
 updateRelease();

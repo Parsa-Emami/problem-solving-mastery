@@ -1,15 +1,17 @@
+import {openPicker} from './picker.mjs';
 import { expect,test } from '@playwright/test';
 
 test('DevOps is lazy, can save evidence, and persists pace across reloads',async ({page}) => {
   const requests = [];
   page.on('request',request => requests.push(request.url()));
   await page.goto('/#principal/workspace');
-  await expect(page.getByRole('heading',{name:'Principal 90',exact:true})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Principal Engineering',exact:true})).toBeVisible();
   expect(requests.some(url => url.endsWith('/data/devops/index.mjs'))).toBe(false);
-  await page.getByRole('tab',{name:'Principal 90',exact:true}).focus();
+  await openPicker(page);
+  await page.getByRole('tab',{name:'Principal Engineering',exact:true}).focus();
   await page.keyboard.press('ArrowRight');
-  await expect(page.getByRole('tab',{name:'DevOps 60',selected:true})).toBeFocused();
-  await expect(page.getByRole('heading',{name:'DevOps 60',exact:true})).toBeVisible();
+  await expect(page.getByRole('tab',{name:'DevOps & Reliability',selected:true})).toBeFocused();
+  await expect(page.getByRole('heading',{name:'DevOps & Reliability',exact:true})).toBeVisible();
   expect(requests.some(url => url.endsWith('/data/devops/index.mjs'))).toBe(true);
   await page.locator('#devops-workspace').getByLabel('Daily pace').selectOption('essential');
   await page.getByRole('button',{name:'Save plan'}).click();
