@@ -4,7 +4,10 @@ import {mkdtempSync,rmSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {compare,digitalResponse,scoreTask,sources} from '../scripts/validation/writing.mjs';
-import {writingRows} from '../site/ielts/evidence-writing.mjs';
+import {checkExtra} from '../scripts/validation/extra-check.mjs';
+import {writingCases} from '../scripts/validation/writing-cases.mjs';
+import {reviewWriting} from '../site/ielts/writing-rubric.mjs';
+import {writingRows,previousWriting,extraWriting} from '../site/ielts/evidence-writing.mjs';
 import {assessWriting} from '../site/ielts/writing-feedback.mjs';
 
 test('all distinct Writing samples retain their bands, provenance and prompt quality',()=>{
@@ -75,4 +78,12 @@ if(process.env.MASTERY_WRITING_DIR)test('replay local IELTS PDFs and compare eac
   const manual=process.env.MASTERY_WRITING_MANUAL==='1';
   const rows=compare(process.env.MASTERY_WRITING_DIR,manual);
   assert.deepEqual(rows,writingRows.filter(r=>manual||!r.manual));
+  for(const {answer,prompt,track,task,id} of writingCases(process.env.MASTERY_WRITING_DIR,manual)){
+    const input={track,['task'+task]:answer,prompts:task===1?[prompt,'']:['',prompt]};
+    assert.equal(reviewWriting(input).tasks[task-1].score,previousWriting[Number(id.slice(1))-1]);
+  }
+});
+
+if(process.env.MASTERY_WRITING_EXTRA)test('five separate examiner-marked tasks use the same trained model',()=>{
+  assert.deepEqual(checkExtra(process.env.MASTERY_WRITING_EXTRA),extraWriting);
 });

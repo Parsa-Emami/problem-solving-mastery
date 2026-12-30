@@ -191,11 +191,16 @@ export function pronunciationLab(id){
               save();log();
               add.textContent='ثبت شد';add.disabled=true;
             });
-            const replay=button('بازشنوی عبارت پیشنهادی',()=>{
-              preview.currentTime=Math.max(0,result.metrics.focusSecond-.6);
+            const replayAt=second=>{
+              preview.currentTime=Math.max(0,second-.6);
               preview.play().catch(()=>{status.textContent='برای بازشنوی از پخش‌کنندهٔ نمونه استفاده کن.';});
-            });
-            feedback.append(row(replay,add));
+            };
+            const controls=row(button('بازشنوی عبارت پیشنهادی',()=>replayAt(result.metrics.focusSecond)));
+            if(Number.isFinite(result.metrics.gapSecond)){
+              controls.append(button('بازشنوی محل افت صدا',()=>replayAt(result.metrics.gapSecond)));
+            }
+            controls.append(add);
+            feedback.append(controls);
           }
           stop();
         } catch {fail();}

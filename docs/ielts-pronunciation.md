@@ -18,7 +18,7 @@ The bundled [Carnegie Mellon Pronouncing Dictionary](https://github.com/cmusphin
 2. Require 16 kHz mono samples. Check duration, clipping, signal variability, energy and reading rate. A gate may reject real speech or admit noise. These checks do not authenticate the speaker.
 3. Remove leading and trailing low-energy frames. Extract 24 log mel-filter outputs every 10 ms, using 25 ms Hann windows and utterance mean subtraction. A five-layer convolutional network trained with connectionist temporal classification (CTC) predicts a blank symbol or one of 39 English phones every 40 ms. The browser uses quantised weights and a Viterbi alignment to a single reference pronunciation.
 4. Combine alignment likelihoods and margins, model confidence, speech duration, internal quiet, zero crossings and spectral change in a gradient-boosted regressor. Its inputs exclude speaker identities, ages, gender, absolute gain, ASR text and human labels. The browser rounds the prediction to one decimal.
-5. Suggest a phrase around the word with the least average log support from its aligned phones. The suggested replay time is an approximate location in the recording. Even a perfect reading has a lowest-ranked word. Treat this as a replay cue. It does not establish a substitution, omission or other error. Each fixed reference also has a human-written pronunciation exercise. Custom exercises point to a word containing voiceless th or a word with a longer phone sequence. Alternative accents, reductions and connected speech can all lower support.
+5. Use an additional word-ranking model to select a phrase for replay and independent models to estimate pronunciation accuracy, fluency and prosody. The suggested replay time is an approximate location in the recording. Even a perfect reading has a lowest-ranked word. Treat this as a replay cue. It does not establish a substitution, omission or other error. Each fixed reference also has a human-written pronunciation exercise. Custom exercises point to a word containing voiceless th or a word with a longer phone sequence. Alternative accents, reductions and connected speech can all lower support.
 
 ## Population and limitations
 
@@ -44,7 +44,29 @@ The last two rows use the signal and pace checks on the trimmed recordings. They
 
 **Individual readings can be far off.** The exported model estimated 8.2 for reference 11 and 8.0 for reference 12. The corresponding human totals were 9 and 5. Across the 330 ratings at or below 5, the model overestimated by 1.37 points on average. Across the 460 ratings of 9 or 10, it underestimated by 1.16 points on average. After subtracting each speaker’s own mean from their ratings and predictions, the correlation fell to 0.273. Do not interpret small gains between recordings as demonstrated learning or use the model to certify a high score.
 
-The suggested replay word had a mean expert word-accuracy rating of 8.82, compared with 9.44 averaged across each recording’s words and then across recordings. Even the lowest-support word often has a high human rating. Ask a listener before deciding that a word was unclear.
+## Read-aloud detail and replay evaluation
+
+We trained three additional [regressors](../scripts/pronunciation-detail.py) against the independent sentence fields `accuracy`, `fluency` and `prosodic` in SpeechOcean762. Each uses 120 depth-two gradient-boosted trees and the same 30 acoustic and alignment measures as the original total. The total is unchanged. The new estimates neither feed that score nor average to it. The prosody regressor learns associations with human ratings. It cannot identify individual misplaced stresses or provide a pitch trace.
+
+The following [evaluation](../scripts/pronunciation-detail-evaluate.mjs) uses all 2,500 test readings by 125 held-out speakers. The constant comparator is the respective training mean. For a second check we reused the original total as a proxy for each subscore. The app did not previously display these subscores. All absolute errors are in points on the corpus 0–10 scale. The last column gives the 95% percentile interval for the difference in MAE from the constant comparator, resampling whole test speakers 2,000 times. It describes variation among speakers in this corpus with the model fixed.
+
+| Target | MAE | Training mean MAE | Total proxy MAE | RMSE | Pearson r | Within-speaker r | MAE change vs constant |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Accuracy | 0.892 | 1.161 | 0.988 | 1.196 | 0.638 | 0.282 | −0.370 to −0.170 |
+| Fluency | 0.758 | 1.096 | 0.957 | 1.003 | 0.712 | 0.348 | −0.439 to −0.239 |
+| Prosody | 0.778 | 1.138 | 0.851 | 1.036 | 0.691 | 0.296 | −0.456 to −0.267 |
+
+For the 2,094 test utterances with 5–10 words passing acoustic checks, respective MAEs were 0.861, 0.719 and 0.746. This subset uses corpus phones, not dictionary pronunciations. On adults the three MAEs were 0.939, 0.793 and 0.859, and on children 0.848, 0.725 and 0.700. The improvement in children's accuracy over the constant baseline was uncertain (interval −0.139 to +0.062). The low within-speaker correlations caution against interpreting short-term changes as reliable progress. Prompt 12 illustrates the risk. The model predicted accuracy 8.5, fluency 8.6 and prosody 8.3 for a reading whose expert ratings were 6, 7 and 6 respectively. A listener should review the audio.
+
+### Locating a word for replay
+
+A fourth regressor, trained on 15,844 word positions in 2,495 multiword training readings, estimates each word’s difference from the utterance's mean expert word-accuracy rating. The training target uses expert labels. The [22 inference features](../site/ielts/pronunciation-focus.mjs) include support from the aligned phones, reference phone count, neighbouring support, relative position, spacing of word centres, and utterance-wide acoustic statistics. Neither word names nor phone identities are features of this regressor. The underlying alignment uses the selected pronunciation. The app uses only the rank, keeping the lowest estimate as the replay location. A tie favours lower acoustic support and then the first tied position.
+
+The earlier rule chose the lowest average log support. For the 2,499 multiword held-out readings the mean human accuracy rating at the selected location fell from 8.820 to 8.682 (speaker-bootstrap interval for the paired change −0.204 to −0.071). A lower rating at the selected location means the cue found a word more worth reviewing. This is a small gain. The chosen word often deserves full marks.
+
+To test whether the cue finds a relatively weak word, we defined a review threshold of 5 or less out of 10 on the expert word-accuracy scale. This is an experimental diagnostic threshold. In 683 multiword test readings containing at least one such word, the new cue found one in **464** (67.94%) compared with **409** (59.88%) previously. The speaker-bootstrap interval for the paired change is +4.47 to +11.48 percentage points. This conditional hit rate does not measure the chance that any particular cue represents a mistake. The remaining 1,816 multiword readings had no such word. For the 611 eligible readings containing a weak word, the comparison was 409 against 364. Both systems propose one location even for an excellent reading. This study does not measure the precision of the timestamps.
+
+The app also marks the onset of the longest internal energy dip when it lasts at least 0.4 seconds. The playback buttons begin about 0.6 seconds before the marked location to provide context. An energy dip can be a natural break. The practice suggestion uses a subscore difference of at least one point to prioritise an exercise, otherwise it offers a general word check. That decision rule has no diagnostic validation. No additional scores, timings or word features are saved in the notebook.
 
 ## Reproduction
 
@@ -56,11 +78,13 @@ node scripts/pronunciation-extract.mjs "$CORPUS" "$FEATURES"
 python scripts/pronunciation-phones.py "$FEATURES"
 node scripts/pronunciation-align.mjs "$FEATURES"
 python scripts/pronunciation-calibrate.py "$FEATURES"
+python scripts/pronunciation-detail.py "$FEATURES" "$CORPUS"
+node scripts/pronunciation-detail-evaluate.mjs "$FEATURES" "$CORPUS"
 node scripts/pronunciation-evaluate.mjs "$FEATURES" "$CORPUS"
-node --test tests/ielts-pronunciation.test.mjs
+MASTERY_SPEECHOCEAN="$CORPUS" node --test tests/ielts-pronunciation.test.mjs
 ```
 
-Both learning stages use only the official training partition. Training stops at the 16th epoch on a 28-epoch cosine learning-rate schedule. This checkpoint was fixed for compute cost before evaluating the test recordings. The timing-only baseline uses the same regression settings with seven duration and pause features. The extraction step rejects speaker overlap. Training seeds are fixed, but different numerical libraries, hardware or kernels can change the weights and results. The offline files include derived recordings and metadata. Keep them out of releases. Only the quantised model, small regression trees and the prompts are needed in the browser.
+All models use only the official training partition. The regressors use in-sample alignments from the trained phone network during fitting, which can be more accurate than alignments on new speakers. All reported test alignments use disjoint speakers. The phone network stops at the 16th epoch on a 28-epoch cosine learning-rate schedule. This checkpoint was fixed for compute cost before evaluating the test recordings. The timing-only baseline uses the same regression settings with seven duration and pause features. The extraction step rejects speaker overlap. Training seeds are fixed, but different numerical libraries, hardware or kernels can change the weights and results. The offline files include derived recordings and metadata. Keep them out of releases. Only the quantised model, small regression trees and the prompts are needed in the browser.
 
 ## Rebuilding the offline dictionary
 

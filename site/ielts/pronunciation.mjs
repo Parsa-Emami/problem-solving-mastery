@@ -1,3 +1,5 @@
+import {readingFeedback} from './pronunciation-focus.mjs';
+import {detail} from './pronunciation-detail.mjs';
 import {extractAudio} from './pronunciation-features.mjs';
 import {alignSpeech,inventory,unpack} from './pronunciation-alignment.mjs';
 import {blocks,regression} from './pronunciation-weights.mjs';
@@ -5,7 +7,6 @@ import {references} from './pronunciation-prompts.mjs';
 export {pronunciationPrompts} from './pronunciation-prompts.mjs';
 
 let network;
-const fa=n=>n.toLocaleString('fa-IR',{maximumFractionDigits:1});
 const tokens=text=>String(text??'').toLowerCase().replaceAll('’',"'").replace(/\b7\b/g,'seven').replace(/\b9\b/g,'nine').match(/[a-z]+(?:'[a-z]+)?/g)||[];
 
 // Entries share a three-character prefix. Lowercase suffixes are followed by one
@@ -94,18 +95,9 @@ export function assessPronunciation({pcm,rate=16000,reference,transcript,diction
   const aligned=alignSpeech(audio,target.words,network);
   if(!aligned) return stop('هم‌ترازی آواهای جمله با ضبط ممکن نشد. یک بار دیگر روشن و پیوسته بخوان.');
   result.score=predictReading(aligned.features);
-  const {wordSupport}=aligned;
-  const focus=wordSupport.indexOf(Math.min(...wordSupport));
-  result.metrics.focusSecond=aligned.wordSeconds[focus];
-  const phrase=words.slice(Math.max(0,focus-1),focus+2).join(' ');
-  result.observations.push(
-    'طول خواندن با حذف سکوت ابتدا و انتها حدود '+fa(audio.span)+' ثانیه بود.',
-    'مدل هنگام تطبیق ضبط با جمله، برای واژهٔ «'+words[focus]+'» کمترین اطمینان را داشت. تفاوت لهجه، پیوند واژه‌ها یا خطای مدل هم می‌تواند دلیل آن باشد.'
-  );
-  if(audio.longestGap>=.4){
-    result.observations.push('طولانی‌ترین افت انرژی در میانهٔ جمله حدود '+fa(audio.longestGap)+' ثانیه بود.');
-    result.actions.push('ضبط را گوش بده. اگر مکث وسط یک عبارت افتاده، آن عبارت را یک‌نفس تکرار کن.');
-  }
-  result.actions.push('ضبط را از حدود ثانیهٔ '+fa(Math.max(0,result.metrics.focusSecond-.6))+' گوش بده. عبارت «'+phrase+'» را ابتدا جدا و بعد در جمله ضبط کن. از یک شنونده بخواه بدون دیدن متن بگوید چه شنیده است.',target.cue);
+  const feedback=readingFeedback({aligned,audio,words,target,models:detail,predict:predictReading});
+  Object.assign(result.metrics,feedback.metrics);
+  result.observations.push(...feedback.observations);
+  result.actions.push(...feedback.actions);
   return result;
 }

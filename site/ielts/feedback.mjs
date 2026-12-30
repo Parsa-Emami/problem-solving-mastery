@@ -2,7 +2,7 @@ import {action,el,field,block,button,card,en,fa,fold,note,p,row,select,submit} f
 import {rewriteCoach,disposeRewrite} from './rewrite.mjs';
 import {save} from './state.mjs';
 import {clock} from './model.mjs';
-import {assessWriting} from './writing-feedback.mjs';
+import {reviewWriting} from './writing-rubric.mjs';
 import {assessSpeaking,measureAudio} from './speaking-feedback.mjs';
 import {suggestions,disposeSuggestions} from './suggestions.mjs';
 
@@ -23,13 +23,29 @@ function breakdown(criteria){
 
 export function writingReport(record,prompts) {
   const [task1,task2]=record.answers;
-  const {tasks,score,limitations}=assessWriting({task1,task2,prompts,track:record.track});
+  const input={task1,task2,prompts,track:record.track};
   const panel=card(el('h2','بازخورد خودکار Writing'),
-    p('شاخص محلی در بسیاری از نمونه‌های ممتحن بیش‌برآورد داشت. ابتدا شاهد و راه اصلاح هر معیار را بررسی کن. برای تصمیم دربارهٔ Band از ارزیابی مستقل استفاده کن.','warn'),
-    action('خطای مشاهده‌شده در نوشته‌های واقعی','#validation'),
-    localIndex('شاخص تمرینی ترکیبی',score,[
+    p('مدل هنوز می‌تواند بیش از نیم نمره با ممتحن اختلاف داشته باشد. ابتدا شاهد و راه اصلاح هر معیار را بررسی کن. تصمیم دربارهٔ Band به ارزیابی مستقل نیاز دارد.','warn'),
+    action('خطای مشاهده‌شده در نوشته‌های واقعی','#validation'));
+  const pending=el('p','در حال بارگذاری مدل محلی متن…','muted');
+  pending.setAttribute('role','status');
+  panel.append(pending);
+  import('./writing-feedback.mjs').then(({assessWriting})=>{
+    if(!panel.isConnected)return;
+    const {tasks,score,limitations}=assessWriting(input);
+    pending.replaceWith(localIndex('شاخص تمرینی ترکیبی',score,[
       ...tasks.map(({score},i)=>p('Task '+(i+1)+' · '+scoreLabel(score))),
       ...limitations.map(s=>p(s,'muted'))]));
+    describeDrafts(panel,record,prompts,tasks);
+  },()=>{
+    if(!panel.isConnected)return;
+    pending.textContent='مدل بارگذاری نشد. تمرین‌های چهار معیار در دسترس‌اند و شاخص تکلیف محاسبه نشد.';
+    describeDrafts(panel,record,prompts,reviewWriting(input).tasks);
+  });
+  return panel;
+}
+
+function describeDrafts(panel,record,prompts,tasks){
   tasks.forEach(({words,criteria},i)=>{
     const answer=record.answers[i]||'';
     const section=block('section','stack',el('h3','Task '+(i+1)+' · '+fa(words)+' واژه'),
@@ -38,7 +54,6 @@ export function writingReport(record,prompts) {
     if(words) section.append(rewriteCoach({answer,prompt:prompts[i],skill:'writing'}),suggestions({answer,prompt:prompts[i],skill:'writing'}));
     panel.append(section);
   });
-  return panel;
 }
 
 let cleanupAudio;
@@ -145,10 +160,21 @@ export function speakingReport(record,prompts,clips) {
       const result=assessSpeaking({transcript,audio:metrics,prompt,part});
       const criteria=breakdown(result.criteria);
       criteria[0].open=true;
-      report.replaceChildren(p('برای شاخص ترکیبی این بخش، خطا در برابر نمرهٔ ممتحن هنوز مشخص نیست. این تمرین تلفظ گفتار آزاد را نمره‌گذاری نمی‌کند.','warn'),
+      report.replaceChildren(p('فقط برای دو گوینده نمرهٔ رسمی در دسترس بود. شاخص این بخش نمرهٔ کامل مصاحبه یا تلفظ نیست.','warn'),
         ...result.warnings.map(s=>p(s,'warn')),
         localIndex('شاخص تمرینی این بخش',result.score,[p('شاخص تنها از سه معیار محلی تشکیل می‌شود. نمرهٔ کل مصاحبه به هر چهار معیار نیاز دارد.')]),
         ...criteria);
+      if(url&&metrics?.melody&&metrics.melody.semitones>=1){
+        const buttons=row();
+        for(const [name,second] of [['بم‌تر',metrics.melody.lower],['زیرتر',metrics.melody.upper]]){
+          if(!Number.isFinite(second)||second<0||second>metrics.seconds)continue;
+          buttons.append(button('شنیدن بخش '+name+' · '+clock(Math.floor(second)),()=>{
+            player.currentTime=Math.max(0,second-1);
+            player.play().catch(()=>{status.textContent='برای شنیدن، پخش دستی را امتحان کن.';});
+          }));
+        }
+        report.append(p('تغییر آهنگ صدا را در بافت جمله گوش کن. این دو نقطه تقریبی‌اند و در نمره اثر ندارند.','muted'),buttons);
+      }
       if(metrics?.gaps?.length) {
         const jumps=row();
         for(const gap of metrics.gaps) {

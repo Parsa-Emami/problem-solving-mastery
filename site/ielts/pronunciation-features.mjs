@@ -71,7 +71,7 @@ export function extractAudio(pcm,wordCount){
   const re=new Float64Array(fftSize),im=new Float64Array(fftSize);
   const frames=[],active=[],changes=[],zcr=[];
   const sum=new Float64Array(bands);
-  let run=0,hold=0,longestGap=0,longestHold=0,gapCount=0,gapFrames=0;
+  let run=0,hold=0,longestGap=0,gapSecond=null,longestHold=0,gapCount=0,gapFrames=0;
   for(let i=first;i<=last;i++){
     const frame=spectrum(pcm,i*hop,re,im);
     frames.push(frame);
@@ -80,7 +80,11 @@ export function extractAudio(pcm,wordCount){
       run++;
       hold=0;
     } else {
-      longestGap=Math.max(run,longestGap);
+      if(run>longestGap){
+        longestGap=run;
+        // Approximate onset in the source recording, including leading quiet.
+        gapSecond=(i-run)*hop/16000;
+      }
       if(run>=15) {gapCount++;gapFrames+=run;}
       run=0;
       longestHold=Math.max(longestHold,++hold);
@@ -103,5 +107,5 @@ export function extractAudio(pcm,wordCount){
     gapCount/wordCount,gapFrames/frames.length,longestGap/100,longestHold/100,
     ...stats(active),...stats(zcr),...stats(changes.length?changes:[0])];
   return {frames,features,span,peak,floor,startSeconds:first/100,clipped:clipped/pcm.length,
-    gapCount,longestGap:longestGap/100,activeSeconds:active.length/100};
+    gapCount,gapSecond,longestGap:longestGap/100,activeSeconds:active.length/100};
 }

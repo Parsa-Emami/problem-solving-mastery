@@ -5,18 +5,21 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {grade,words} from '../site/ielts/model.mjs';
 import {partsFor,edition,priorEdition} from '../site/ielts/editions.mjs';
-import {writingRows} from '../site/ielts/evidence-writing.mjs';
+import {writingRows,previousWriting,extraWriting} from '../site/ielts/evidence-writing.mjs';
 import {speakingRows} from '../site/ielts/evidence-speaking.mjs';
 import {agreement,benchmarks,featureOrder,gap} from '../site/ielts/validation.mjs';
 
 test('a scoring change requires checking whether the published comparison still applies',()=>{
   const measured={
-    writing:'1e2b8f7f242a245d7b8a4e3edde10afd76937300bf91caa51b2baac58dbc8422',
-    speaking:'d9d6ea1c82ea4033b0ee2fc5a275c99f648fe9cd0f43c2778ea3f692d7954349'
+    writing:'93436e0b9ff2638a06e49af07b2c065b11b519c7fbace1d122cb5d57193d17a5',
+    speaking:'a1ef455caf6a71f9d6177c910fb347cd5328b19d8a7cd24f79a346f4651665ec'
   };
   for(const [skill,digest] of Object.entries(measured)){
-    const file=new URL('../site/ielts/'+skill+'-feedback.mjs',import.meta.url);
-    const source=readFileSync(file,'utf8').replaceAll('\r\n','\n')+(skill==='writing'?String(words):'');
+    const files=skill==='writing'
+      ?['writing-rubric','writing-feedback','writing-features','writing-estimator','writing-lexicon','writing-lookup']
+      :['speaking-feedback','speech-melody'];
+    const source=files.map(name=>readFileSync(new URL('../site/ielts/'+name+'.mjs',import.meta.url),'utf8')
+      .replaceAll('\r\n','\n')).join('\n')+(skill==='writing'?String(words):'');
     assert.equal(createHash('sha256').update(source).digest('hex'),digest,
       'Review the '+skill+' evidence and replay affected cases before updating its fingerprint.');
   }
@@ -25,16 +28,24 @@ test('a scoring change requires checking whether the published comparison still 
 test('agreement is conditional on a score and cannot convert abstentions into zero error',()=>{
   const primary=writingRows.filter(r=>!r.approximate);
   assert.deepEqual(agreement(primary),{
-    total:23,scored:23,abstained:0,withinHalf:7,exact:2,high:17,low:4,
-    mae:38/23,bias:32/23,max:4,rmse:Math.sqrt(95/23)
+    total:23,scored:23,abstained:0,withinHalf:12,exact:6,high:5,low:12,
+    mae:19/23,bias:-11/23,max:2,rmse:Math.sqrt(26/23)
   });
-  assert.equal(agreement(writingRows).mae,43.5/27);
+  assert.equal(agreement(writingRows).mae,22.5/27);
+  assert.equal(agreement(writingRows.map((r,i)=>({...r,score:previousWriting[i]})).filter(r=>!r.approximate)).mae,37.5/23);
+  assert.deepEqual(extraWriting.map(r=>r.reference),[5,6,5,7,6.5]);
+  assert.equal(agreement(extraWriting).mae,.5);
+  assert.equal(agreement(extraWriting.map(r=>({...r,score:r.before}))).mae,2.2);
+  const total=agreement([...primary,...extraWriting]);
+  assert.equal(total.scored,28);
+  assert.equal(total.withinHalf,15);
+  assert.equal(total.mae,21.5/28);
   const none=agreement(speakingRows);
   assert.equal(none.abstained,12);
   assert.equal(none.scored,0);
   for(const k of ['mae','bias','max','rmse'])assert.equal(none[k],null);
   const partial=agreement([primary[0],{...primary[1],score:null}]);
-  assert.equal(partial.mae,1.5);
+  assert.equal(partial.mae,Math.abs(primary[0].reference-primary[0].score));
   assert.equal(partial.scored,1);
   assert.equal(partial.total,2);
   assert.equal(agreement([]).mae,null);
@@ -43,8 +54,8 @@ test('agreement is conditional on a score and cannot convert abstentions into ze
     assert.throws(()=>agreement([{...primary[0],reference:bad}]));
   }
   assert.throws(()=>agreement([primary[0],primary[0]]));
-  assert.deepEqual(featureOrder(speakingRows,'vocabulary'),{ordered:29,same:23,reversed:10,pairs:62});
-  assert.deepEqual(featureOrder(speakingRows,'grammar'),{ordered:30,same:21,reversed:11,pairs:62});
+  assert.deepEqual(featureOrder(speakingRows,'vocabulary'),{ordered:40,same:13,reversed:9,pairs:62});
+  assert.deepEqual(featureOrder(speakingRows,'grammar'),{ordered:40,same:9,reversed:13,pairs:62});
   assert.equal(featureOrder(speakingRows,'score').pairs,0);
 });
 

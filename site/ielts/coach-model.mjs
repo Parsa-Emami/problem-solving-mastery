@@ -1,7 +1,7 @@
 import {partsFor} from './editions.mjs';
 import {drills} from './coach-drills.mjs';
 import {grade,normalize,skills,delay,recentBands} from './model.mjs';
-import {assessWriting} from './writing-feedback.mjs';
+import {reviewWriting} from './writing-rubric.mjs';
 import {assessSpeaking} from './speaking-feedback.mjs';
 
 const fa=n=>n.toLocaleString('fa-IR');
@@ -77,7 +77,7 @@ function productive(record,form){
   const signals=[];
   if(skill==='writing'){
     const [task1,task2]=record.answers;
-    const {tasks}=assessWriting({track,task1,task2,prompts:[form.writing[track],form.writing.task2]});
+    const {tasks}=reviewWriting({track,task1,task2,prompts:[form.writing[track],form.writing.task2]});
     for(const i of [1,0]){
       const ids=[i?'argument':track==='general'?'letter':'report','cohesion','precision','editing'];
       tasks[i].criteria.forEach((criterion,j)=>{

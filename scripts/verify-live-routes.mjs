@@ -140,6 +140,7 @@ try {
   await page.getByRole('heading',{level:1,name:'IELTS · Band 9'}).waitFor();
   await page.goto(new URL('ielts.html#validation',base).href);
   await page.getByRole('heading',{level:1,name:'اعتبارسنجی و سطح ماک‌ها'}).waitFor();
+  await page.getByRole('heading',{name:'Speaking · صدای واقعی و نمرهٔ مرجع'}).waitFor();
   await page.getByLabel('مسیر مقایسه').selectOption('general');
   await page.locator('a[href="#test/d/general/listening"]').waitFor();
   console.log('Verified IELTS evidence and four-form comparison');
@@ -174,6 +175,7 @@ try {
   await page.locator('textarea').first().fill('Many people is using the library today.');
   await page.locator('textarea').last().fill('Other people prefer a quiet place to read.');
   await page.getByRole('button',{name:'پایان و ثبت'}).click();
+  await page.locator('details.local-index').waitFor();
   const coach=page.locator('.rewrite').first();
   await coach.getByRole('button',{name:'بازنویسی با مدل T5'}).click();
   await coach.getByText(/پیشنهاد مدل/).waitFor({timeout:185000});

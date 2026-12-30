@@ -265,14 +265,19 @@ test('writing gives separate rubric evidence and shows only grounded optional mo
       ]}),destroy(){}})
     };
   });
+  const assets=[];
+  page.on('request',r=>{if(/^https?:/.test(r.url()))assets.push([r.method(),new URL(r.url())]);});
   await page.goto('/ielts.html#test/c/academic/writing');
   await page.getByRole('button',{name:'تمرین آزاد'}).click();
+  expect(assets.some(([,url])=>url.pathname.endsWith('writing-estimator.mjs'))).toBe(false);
   await page.locator('textarea').first().fill('Many people is using the bus at least once a month. Overall, delivery increased while bus usage fell. The proportion of households using home delivery rose from 12% to 71% between 2008 and 2023. In contrast, the percentage using the local bus fell from 68% to 54% over this period.');
   await page.locator('textarea').last().fill('Many households throw away a broken item because they cannot get spare parts. In my town even a simple switch costs as much as a second hand appliance. This means that repairs are rarely worthwhile.\n\nOne solution would be to allow local shops to order small quantities of spare parts directly from factories. For example, someone repairing a kettle could obtain a switch from the nearest shop instead of paying to have it shipped across the country.');
   await page.getByRole('button',{name:'پایان و ثبت'}).click();
   await expect(page.getByText(/شاخص تمرینی ترکیبی · .* از ۹/)).toBeHidden();
   await page.locator('details.local-index > summary').click();
   await expect(page.getByText(/شاخص تمرینی ترکیبی · .* از ۹/)).toBeVisible();
+  expect(assets.some(([,url])=>url.pathname.endsWith('writing-estimator.mjs'))).toBe(true);
+  expect(assets.every(([method,url])=>method==='GET'&&url.origin===new URL(page.url()).origin&&!url.search)).toBe(true);
   await expect(page.locator("summary").getByText(/Task achievement ·/)).toBeVisible();
   await expect(page.locator("summary").getByText(/Task response ·/)).toBeVisible();
   await expect(page.locator("summary").getByText(/Lexical resource ·/)).toHaveCount(2);
@@ -305,6 +310,8 @@ test('speaking measures a real MP3 locally, separates samples, and stores review
   await page.locator('details.local-index > summary').click();
   await expect(page.getByText(/شاخص تمرینی این بخش · .* از ۹/)).toBeVisible();
   await expect(page.getByText(/واژه در دقیقه/)).toBeVisible();
+  await page.getByRole('button',{name:/شنیدن بخش بم‌تر/}).click();
+  await expect(page.getByRole('button',{name:/شنیدن بخش زیرتر/})).toBeVisible();
   await expect(page.getByText('Pronunciation · ارزیابی انسانی')).toBeVisible();
   const parts=page.getByLabel('بخش گفتار برای تحلیل');
   await parts.selectOption('1');
@@ -367,6 +374,7 @@ if(process.env.MASTERY_SPEECHOCEAN) test('real read-aloud recordings reach the l
     await page.locator('input[type=file]').setInputFiles(join(process.env.MASTERY_SPEECHOCEAN,'WAVE',path));
     await page.getByRole('button',{name:'ارزیابی تلفظ با صدا'}).click();
     await expect(page.getByText('شاخص تمرینی خواندن · '+expected+' از ۱۰')).toBeVisible({timeout:115000});
+    await expect(page.getByText(/دقت تلفظ .*روانی .*آهنگ و تکیه/)).toBeVisible();
     await page.getByRole('button',{name:'بازشنوی عبارت پیشنهادی'}).click();
     await page.getByRole('button',{name:'ثبت شاخص خواندن'}).click();
     await fits(page);

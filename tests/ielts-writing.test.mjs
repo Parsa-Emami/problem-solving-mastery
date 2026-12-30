@@ -26,7 +26,8 @@ test('each local Writing result exposes four evidence-based criteria and uses do
       assert.ok(c.observations.length&&c.actions.length);
       assert.ok([...c.observations,...c.actions].every(s=>typeof s==='string' && !s.includes('undefined')));
     }
-    assert.equal(t.score,Math.round(t.criteria.reduce((n,c)=>n+c.score,0)/2)/2);
+    assert.equal(t.evidenceScore,Math.round(t.criteria.reduce((n,c)=>n+c.score,0)/2)/2);
+    assert.ok(t.score>0&&t.score<=9&&Number.isInteger(2*t.score));
   }
   assert.match(result.limitations.join(' '),/تمرینی/);
   assert.match(result.limitations.join(' '),/بازبین انسانی/);
