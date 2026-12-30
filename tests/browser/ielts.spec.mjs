@@ -134,6 +134,10 @@ test('versioned offline kit includes both new workspaces and unseen forms',async
   await page.goto('/ielts.html#test/b/general/reading');
   await page.getByRole('button',{name:'تمرین آزاد'}).click();
   await expect(page.locator('.reading-text')).toHaveCount(3);
+  await page.goto('/ielts.html#test/d/general/listening');
+  await page.getByRole('button',{name:'تمرین آزاد'}).click();
+  await page.getByRole('button',{name:'پخش صدای انسانی'}).nth(1).click();
+  await expect(page.getByRole('button',{name:'مکث',exact:true})).toBeVisible();
   await page.goto('/challenges.html#craft');
   await expect(page.locator('h1')).toHaveText('Engineering judgment');
 });
@@ -158,4 +162,104 @@ test('local speech controls send only lesson text, and switch speakers without r
   expect(lines[0][0]).toMatch(/^Low Bridge Boat Hire/);
   expect(new Set(lines.map(line=>line[1])).size).toEqual(2);
   expect(lines.every(([text])=>!/^(Sam|Rita):/.test(text))).toBe(true);
+});
+
+test('timed human audio resumes where paused, locks after playback and remains available in review',async({page})=>{
+  await page.addInitScript(()=>{
+    const AudioClass=window.Audio;
+    window.Audio=class extends AudioClass {
+      constructor(){
+        super();
+        (window.players??=[]).push(this);
+      }
+    };
+  });
+  await page.goto('/ielts.html#mocks');
+  await page.locator('a[href="#test/c/academic/listening"]').click();
+  await page.getByRole('button',{name:/شروع زمان/}).click();
+  await expect(page.getByRole('button',{name:'پخش صدای انسانی'})).toHaveCount(4);
+  await expect(page.getByText('متن برای هم‌تمرینی')).toHaveCount(0);
+  await page.getByRole('button',{name:'پخش صدای انسانی'}).first().click();
+  await expect.poll(()=>page.evaluate(()=>window.players.at(-4).currentTime)).toBeGreaterThan(.1);
+  await page.getByRole('button',{name:'مکث',exact:true}).click();
+  await page.reload();
+  await page.getByRole('button',{name:'ادامهٔ پخش'}).click();
+  await page.getByRole('button',{name:'مکث',exact:true}).waitFor();
+  await page.evaluate(()=>{const sound=window.players[0];sound.currentTime=sound.duration-.1;});
+  await expect(page.getByText('پخش تمام شد.')).toBeVisible();
+  await page.reload();
+  await expect(page.getByText('پخش این بخش انجام شد.')).toBeVisible();
+  await expect(page.getByRole('button',{name:'پخش صدای انسانی'})).toHaveCount(3);
+  page.once('dialog',dialog=>dialog.accept());
+  await page.getByRole('button',{name:'پایان و ثبت'}).click();
+  await page.locator('summary').first().click();
+  await page.getByRole('button',{name:'پخش صدای انسانی'}).first().click();
+  await expect(page.getByRole('button',{name:'مکث',exact:true})).toBeVisible();
+  await fits(page);
+});
+
+test('writing gives separate rubric evidence and shows only grounded optional model edits',async({page})=>{
+  await page.addInitScript(()=>{
+    window.LanguageModel={
+      availability:async()=>'available',
+      create:async()=>({prompt:async()=>JSON.stringify({feedback:[
+        {criterion:'grammar',level:'uneven',excerpt:'Many people is using',revision:'Many people are using',rationale:'People is plural here and takes the plural verb are.'},
+        {criterion:'task',level:'blocked',excerpt:'fabricated user statement',revision:'Some new text',rationale:'This excerpt is absent and must never be shown.'}
+      ]}),destroy(){}})
+    };
+  });
+  await page.goto('/ielts.html#test/c/academic/writing');
+  await page.getByRole('button',{name:'تمرین آزاد'}).click();
+  await page.locator('textarea').first().fill('Many people is using the bus at least once a month. Overall, delivery increased while bus usage fell. The proportion of households using home delivery rose from 12% to 71% between 2008 and 2023. In contrast, the percentage using the local bus fell from 68% to 54% over this period.');
+  await page.locator('textarea').last().fill('Many households throw away a broken item because they cannot get spare parts. In my town even a simple switch costs as much as a second hand appliance. This means that repairs are rarely worthwhile.\n\nOne solution would be to allow local shops to order small quantities of spare parts directly from factories. For example, someone repairing a kettle could obtain a switch from the nearest shop instead of paying to have it shipped across the country.');
+  await page.getByRole('button',{name:'پایان و ثبت'}).click();
+  await expect(page.getByText(/شاخص تمرینی ترکیبی · .* از ۹/)).toBeVisible();
+  await expect(page.locator("summary").getByText(/Task achievement ·/)).toBeVisible();
+  await expect(page.locator("summary").getByText(/Task response ·/)).toBeVisible();
+  await expect(page.locator("summary").getByText(/Lexical resource ·/)).toHaveCount(2);
+  await page.getByRole('button',{name:'پیشنهاد مدل دستگاه'}).first().click();
+  await expect(page.getByText('Many people are using',{exact:true})).toBeVisible();
+  await expect(page.getByText(/۲ از ۳ · معنی روشن/)).toBeVisible();
+  await expect(page.getByText('fabricated user statement')).toHaveCount(0);
+  await fits(page);
+  await accessibility(page);
+});
+
+test('speaking measures a real MP3 locally, separates samples, and stores reviewed text without audio',async({page})=>{
+  const {readFile}=await import('node:fs/promises');
+  const clip=await readFile(new URL('../../site/ielts/audio/d2.mp3',import.meta.url));
+  const requests=[];
+  page.on('request',request=>{if(/^https?:/.test(request.url())) requests.push([request.method(),new URL(request.url()).pathname]);});
+  await page.goto('/ielts.html#test/d/general/speaking');
+  await page.getByRole('button',{name:'تمرین آزاد'}).click();
+  await page.getByRole('button',{name:'پایان و ثبت'}).click();
+  const file=page.locator('input[type=file]');
+  await file.setInputFiles({name:'bad.mp3',mimeType:'audio/mpeg',buffer:Buffer.from('broken')});
+  await expect(page.getByText(/خواندن صدا ممکن نشد/)).toBeVisible();
+  await file.setInputFiles({name:'short.mp3',mimeType:'audio/mpeg',buffer:clip.subarray(0,125000)});
+  await expect(page.getByRole('button',{name:'تبدیل صدا به متن در دستگاه'})).toBeEnabled();
+  const transcript='I kept an old radio which my uncle gave me a few years ago. It was an unusual object because it had no buttons. Although I rarely used it, the design reminded me of his workshop, where I used to spend every summer afternoon.';
+  const text=page.getByLabel('متن انگلیسی بازبینی‌شدهٔ گفتار');
+  await text.fill(transcript);
+  await page.getByRole('button',{name:'تحلیل و ثبت بازخورد'}).click();
+  await expect(page.getByText(/شاخص تمرینی این بخش · .* از ۹/)).toBeVisible();
+  await expect(page.getByText(/واژه در دقیقه/)).toBeVisible();
+  await expect(page.getByText('Pronunciation · ارزیابی انسانی')).toBeVisible();
+  const parts=page.getByLabel('بخش گفتار برای تحلیل');
+  await parts.selectOption('1');
+  await expect(text).toHaveValue('');
+  await parts.selectOption('2');
+  await expect(text).toHaveValue(transcript);
+  await page.reload();
+  await expect(text).toHaveValue(transcript);
+  await expect(page.locator('audio')).toBeHidden();
+  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('mastery-ielts-v1')).history[0].spoken[2]);
+  expect(Object.keys(saved).sort()).toEqual(['metrics','transcript']);
+  expect(saved.metrics.seconds).toBeGreaterThan(20);
+  expect(requests.every(([method,url])=>method==='GET'&&!url.includes('/asr/'))).toBe(true);
+  await fits(page);
+  page.once('dialog',dialog=>dialog.accept());
+  await page.getByRole('button',{name:'حذف نمونهٔ این بخش'}).click();
+  await page.reload();
+  await expect(text).toHaveValue('');
 });

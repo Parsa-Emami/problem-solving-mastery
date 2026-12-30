@@ -1,9 +1,14 @@
 import {block,row,p,button,link,select} from '../extension/common.mjs';
 
+import {clock} from './model.mjs';
+
 let stopPlayback,closeMic;
+const disposePlayers=new Set();
 export function silence() {
   stopPlayback?.();
   closeMic?.();
+  for(const dispose of disposePlayers) dispose();
+  disposePlayers.clear();
 }
 window.addEventListener('pagehide',silence);
 
@@ -81,7 +86,7 @@ export function speaker(script,finished=()=>{},limited=false) {
 }
 
 // The recording stays in a local Blob. Clear every microphone track on navigation.
-export function recorder() {
+export function recorder(onClip=()=>{},busy=()=>{}) {
   if(!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder)
     return p('ضبط در این مرورگر در دسترس نیست. با ضبط‌صوت دستگاهت تمرین کن.','muted');
   const status=p('ضبط اختیاری است. فایل را پیش از خروج یا پایان زمان دانلود کن. صدا به سرور فرستاده نمی‌شود.','muted');
@@ -97,6 +102,7 @@ export function recorder() {
   end.disabled=true;
   const start=button('ضبط پاسخ',async()=>{
     start.disabled=true;
+    busy(true);
     let stream;
     try {
       stream=await navigator.mediaDevices.getUserMedia({audio:true});
@@ -108,9 +114,11 @@ export function recorder() {
         stream.getTracks().forEach(t=>t.stop());
         if(disposed) return;
         start.disabled=false;
+        busy(false);
         end.disabled=true;
         if(!parts.length){status.textContent='فایل صدا خالی است. از ضبط‌صوت دستگاه استفاده کن.';return;}
         const file=new Blob(parts,{type:parts[0].type});
+        onClip(file);
         const url=URL.createObjectURL(file);
         urls.push(url);
         const audio=Object.assign(document.createElement('audio'),{controls:true,src:url});
@@ -124,6 +132,7 @@ export function recorder() {
     } catch {
       stream?.getTracks().forEach(t=>t.stop());
       start.disabled=false;
+      busy(false);
       status.textContent='اجازه یا امکان ضبط فراهم نیست. می‌توانی با دستگاه دیگری ضبط کنی.';
     }
   });
@@ -134,4 +143,111 @@ export function recorder() {
     closeMic=null;
   };
   return block('div','stack',row(start,end),status,clips);
+}
+
+// Fetch complete, same-origin MP3s on demand. Blob playback works with the
+// existing offline cache even on browsers that use byte-range media requests.
+export function humanPlayer(source,{limited=false,sample=false,offset=0,checkpoint=()=>{},finish=()=>{}}={}) {
+  const media=new Audio();
+  const abort=new AbortController();
+  const status=p('','muted');
+  status.setAttribute('role','status');
+  const elapsed=p('','muted');
+  elapsed.dir='ltr';
+  let url,ended=false,pending=false,last=offset,requested=false;
+  const duration=sample?3:Math.round(source.seconds);
+  const label=()=>sample?'آزمایش صدای ضبط‌شده':offset?'ادامهٔ پخش':'پخش صدای انسانی';
+  function time(v) {
+    elapsed.textContent=clock(v)+' / '+clock(duration);
+  }
+  time(offset);
+  function pause(){
+    requested=false;
+    media.pause();
+    if(stopPlayback===pause) stopPlayback=null;
+    if(ended) return;
+    if(!sample && url && media.currentTime>0) {
+      offset=media.currentTime;
+      if(limited) checkpoint(offset);
+    }
+    if(sample&&url) media.currentTime=0;
+    play.textContent=label();
+  }
+  function complete() {
+    if(ended) return;
+    ended=true;
+    pause();
+    time(duration);
+    play.disabled=limited;
+    play.textContent=sample?label():'پخش دوباره';
+    offset=0;
+    status.textContent='پخش تمام شد.';
+    finish();
+  }
+  media.ontimeupdate=()=>{
+    if(ended||!requested) return;
+    const t=media.currentTime;
+    time(t);
+    if(sample&&t>=3) complete();
+    if(limited&&t-last>=2){last=t;checkpoint(t);}
+  };
+  media.onended=complete;
+  const play=button(label(),async()=>{
+    if(pending) return;
+    if(requested){pause();return;}
+    stopPlayback?.();
+    stopPlayback=pause;
+    requested=true;
+    pending=true;
+    ended=false;
+    status.textContent='در حال آماده‌سازی صدا…';
+    play.disabled=true;
+    try {
+      if(!url){
+        const res=await fetch(new URL('./audio/'+source.file,import.meta.url),{signal:abort.signal});
+        if(!res.ok) throw Error();
+        const blob=await res.blob();
+        if(abort.signal.aborted) return;
+        url=URL.createObjectURL(blob);
+        media.src=url;
+      }
+      if(!requested) return;
+      media.currentTime=offset;
+      await media.play();
+      if(requested){
+        status.textContent='';
+        play.textContent=sample?'قطع آزمایش':'مکث';
+      }
+    } catch {
+      if(requested){
+        pause();
+        status.textContent='صدا پخش نشد. اتصال و پشتیبانی MP3 را بررسی و دوباره تلاش کن.';
+        if(url) URL.revokeObjectURL(url);
+        url=null;
+      }
+    } finally {
+      pending=false;
+      play.disabled=ended&&limited;
+    }
+  });
+  disposePlayers.add(()=>{
+    abort.abort();
+    pause();
+    media.removeAttribute('src');
+    media.load();
+    if(url) URL.revokeObjectURL(url);
+  });
+  const controls=row(play,elapsed);
+  if(!limited&&!sample) {
+    controls.append(button('۱۰ ثانیه عقب',()=>{
+      if(!url||ended) return;
+      offset=Math.max(0,media.currentTime-10);
+      media.currentTime=offset;
+      time(offset);
+    }));
+  }
+  if(sample) return block('div','stack',controls,status);
+  const credits='https://github.com/Parsa-Emami/problem-solving-mastery/blob/main/docs/listening-credits.md';
+  return block('div','stack',p(source.reader+' · '+source.accent,'muted'),controls,status,
+    row(link('ضبط، گوینده و مجوز',credits),link('LibriSpeech · CC BY 4.0','https://www.openslr.org/12/')));
 }

@@ -4,7 +4,7 @@ import {state,save,schedule,review} from './state.mjs';
 import {lessons,resources} from './lessons.mjs';
 import {foundation,checkpoints,practice} from './plan.mjs';
 import {speaker,silence,recorder} from './sound.mjs';
-import {mocks,testPage,result,cleanup,historyList} from './exam.mjs';
+import {mocks,testPage,result,cleanup,leaveExam,historyList} from './exam.mjs';
 
 const done = l => !!state.lessons[keyOf(l)]?.date;
 const weekLessons = week => lessons.filter(l=>l.week===week);
@@ -37,7 +37,7 @@ function plan() {
   const title = Object.assign(el('h1','IELTS · Band 9'),{dir:'ltr',lang:'en'});
   const lead = block('div','',p('۱۲ هفته   /   چهار مهارت   /   شش روز در هفته','eyebrow'),title,
     p('اول یک نمونه از عملکردت ثبت کن. بعد هر هفته چهار درس را تمرین کن و روز ششم روی محتوای تازه نتیجه را بسنج.'),
-    row(action('تعیین سطح با فرم A','#mocks',true),next()?action('ادامهٔ درس‌ها',go(next())):action('بازآزمایی نهایی','#week/12')));
+    row(action('چهار ماک و بازخورد','#mocks',true),action('شروع با صدای انسانی','#test/c/'+state.track+'/listening'),next()?action('ادامهٔ درس‌ها',go(next())):action('بازآزمایی نهایی','#week/12')));
   const chooser = row();
   select(chooser,'مسیر آزمون',Object.entries(tracks),state.track,t=>{state.track=t;save();plan();});
   const setup = card(el('h2','هدف و نقطهٔ شروع'),chooser,
@@ -207,6 +207,7 @@ function sources() {
 route((page,a,b,c)=>{
   cleanup();
   silence();
+  leaveExam(page,a);
   const item=lessons.find(l=>l.week===Number(a)&&l.skill===b);
   if(page==='week') weekPage(checkpoints[+a-1]?+a:1);
   else if(page==='lesson'&&item) lesson(item);

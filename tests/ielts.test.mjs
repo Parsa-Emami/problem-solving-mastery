@@ -1,4 +1,6 @@
 import test from 'node:test';
+import {readFileSync,readdirSync} from 'node:fs';
+import {sources} from '../site/ielts/audio-sources.mjs';
 import assert from 'node:assert/strict';
 import {lessons,resources} from '../site/ielts/lessons.mjs';
 import {checkpoints,practice} from '../site/ielts/plan.mjs';
@@ -29,13 +31,20 @@ test('12 complete weeks, with a different attempt, worked answer, transfer and i
   }
 });
 
-test('two original forms with 240 unambiguous answer sets and complete productive tasks',()=>{
-  assert.deepEqual(forms.map(f=>f.id),['a','b']);
+test('four forms with 480 distinct keyed questions and complete productive tasks',()=>{
+  assert.deepEqual(forms.map(f=>f.id),['a','b','c','d']);
   const prompts=new Set(),reasons=new Set();
+  for(const category of ['academic','general','task2']){
+    assert.equal(new Set(forms.map(f=>f.writing[category])).size,4);
+  }
+  assert.equal(new Set(forms.flatMap(f=>f.speaking)).size,12);
   for(const f of forms) {
     assert.equal(f.speaking.length,3);
     assert.ok(f.speaking.every(t=>t.length>140));
     assert.match(f.writing.general,/Dear /);
+    assert.equal(f.writing.general.split('•').length,4);
+    const table=f.writing.academic.split('\n').filter(row=>row.includes('|'));
+    assert.ok(table.length>2 && table.every(row=>row.split('|').length===table[0].split('|').length));
     assert.match(f.writing.academic,/\|/);
     assert.match(f.writing.task2,/250/);
     assert.deepEqual(f.listening.map(p=>p.questions.length),[10,10,10,10]);
@@ -68,8 +77,8 @@ test('two original forms with 240 unambiguous answer sets and complete productiv
       assert.equal(grade(sections,questions.map(q=>q.answer[0])).correct,40);
     }
   }
-  assert.equal(prompts.size,240);
-  assert.equal(reasons.size,240);
+  assert.equal(prompts.size,480);
+  assert.equal(reasons.size,480);
 });
 
 test('overall uses four real half bands and rounds quarter boundaries, never raw marks',()=>{
@@ -97,4 +106,42 @@ test('three-result comparison is route-specific and excludes repeated forms, sel
   const sections=grade(forms[0].academic,[]).sections;
   assert.equal(repairPlan('reading',sections).reduce((a,[,count])=>a+count,0),40);
   assert.ok(repairPlan('reading',sections).every(([week])=>lessons.some(l=>l.week===week&&l.skill==='reading')));
+});
+
+test('eight human recordings match their source, speaker, duration, MPEG frames and form order',()=>{
+  const directory=new URL('../site/ielts/audio/',import.meta.url);
+  const readers=new Set(),accents=new Set(),transcripts=new Set();
+  const recorded=forms.filter(f=>['c','d'].includes(f.id));
+  const ids=recorded.flatMap(f=>f.listening.map((_,i)=>f.id+(i+1)));
+  assert.deepEqual(Object.keys(sources).sort(),ids);
+  assert.deepEqual(readdirSync(directory).filter(name=>name.endsWith('.mp3')).sort(),ids.map(id=>id+'.mp3'));
+  for(const f of recorded) for(const [i,part] of f.listening.entries()) {
+    const id=f.id+(i+1),audio=part.audio;
+    assert.deepEqual(audio,{...sources[id],file:id+'.mp3'});
+    assert.ok(audio.title.trim()&&audio.reader.trim()&&audio.accent.trim());
+    assert.match(audio.source,/LibriSpeech .*\d+-\d+/);
+    if(audio.evidence){
+      assert.equal(new URL(audio.evidence).protocol,'https:');
+      accents.add(audio.accent);
+    }else assert.equal(audio.accent,'Not documented');
+    readers.add(audio.reader);
+    transcripts.add(part.script);
+    assert.ok(words(part.script)>300,id);
+    const bytes=readFileSync(new URL(audio.file,directory));
+    // These exports use mono MPEG-2 Layer III at 16 kHz and 40 kb/s.
+    // Each 576-sample frame occupies 180 bytes, including one initial Info frame.
+    const info=bytes.indexOf('Info');
+    assert.ok(info>=13&&info<1024,id);
+    const start=info-13,frames=bytes.readUInt32BE(info+8);
+    assert.equal(bytes.length-start,bytes.readUInt32BE(info+12),id);
+    assert.equal(bytes.length-start,180*(frames+1),id);
+    assert.ok(audio.seconds>120&&Math.abs(frames*576/16000-audio.seconds)<.05,id);
+    for(let j=start;j<bytes.length;j+=180){
+      assert.equal(bytes.readUIntBE(j,3),0xfff358,id);
+      assert.equal(bytes[j+3]>>6,3,id);
+    }
+  }
+  assert.equal(readers.size,8);
+  assert.equal(transcripts.size,8);
+  assert.ok(accents.size>=2);
 });

@@ -9,7 +9,9 @@ A training lab for independent problem solving, engineering judgment and technic
 
 [**IELTS · Band 9**](https://parsa-emami.github.io/problem-solving-mastery/ielts.html) · [برنامه و راهنمای فارسی](docs/ielts-band-9-fa.md) · [Timed practice](https://parsa-emami.github.io/problem-solving-mastery/ielts.html#mocks)
 
-Choose Academic or General Training. Start with form A and keep form B unseen for a later checkpoint. Across 12 weeks, work through 48 bilingual lessons, two original practice forms with 240 keyed questions across both routes, speaking and writing tasks, and spaced error reviews. Browser voices vary. Use the linked official recordings and an independent evaluator to check progress. Only enter assessed component bands in the overall calculator. A practice score cannot guarantee an official result.
+Choose Academic or General Training. Across 12 weeks, use 48 bilingual lessons, four practice forms with 480 distinct keyed questions across the two routes, speaking and writing tasks, and spaced error reviews. Forms A and B use browser voices for scripted dialogue. [C](https://parsa-emami.github.io/problem-solving-mastery/ielts.html#test/c/academic/listening) and [D](https://parsa-emami.github.io/problem-solving-mastery/ielts.html#test/d/academic/listening) use [eight human audiobook recordings](docs/listening-credits.md). These shorter listening drills complement the official mocks linked in the course.
+
+Submit a mock to see local, rule-based Writing feedback or analyse a Speaking sample. Optional English transcription uses Whisper in a browser worker. A compatible browser can also suggest edits using its own language model. Practice indices are uncalibrated. Use an independent evaluator and assessed component bands for the overall calculator. See [scoring, privacy and build instructions](docs/ielts-feedback.md).
 
 [**Advanced challenges**](https://parsa-emami.github.io/problem-solving-mastery/challenges.html) · [بررسی دوره‌ها و محدودیت ادعای ۱٪](docs/course-audit-fa.md)
 
