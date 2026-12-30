@@ -51,14 +51,14 @@ test('timed listening survives reload, locks after the deadline and admits misse
   await page.clock.install();
   await page.goto('/ielts.html#test/a/academic/listening');
   await page.getByRole('button',{name:/شروع زمان/}).click();
-  await page.locator('input[type=text]').first().fill('FENNER');
+  await page.locator('input[type=text]').first().fill('NINE',{timeout:30000});
   await page.reload();
-  await expect(page.locator('input[type=text]').first()).toHaveValue('FENNER');
-  await expect(page.getByText(/Rita spells/)).toHaveCount(0);
+  await expect(page.locator('input[type=text]').first()).toHaveValue('NINE');
+  await expect(page.getByText(/different alarm/)).toHaveCount(0);
   await page.clock.fastForward(31*60*1000);
   await expect(page.getByRole('heading',{name:/۱ از ۴۰/})).toBeVisible();
   await page.locator('summary').first().click();
-  await expect(page.getByText(/Rita spells/)).toBeVisible();
+  await expect(page.getByText(/different alarm/)).toBeVisible();
   await page.getByRole('button',{name:'افزودن به مرور فردا'}).first().click();
   await page.goto('/ielts.html#progress');
   await expect(page.getByText(/مرورهای بعدی/)).toBeVisible();
@@ -153,7 +153,16 @@ test('local speech controls send only lesson text, and switch speakers without r
     }});
   });
   await page.goto('/ielts.html#test/a/academic/listening');
-  await page.getByRole('button',{name:/شروع زمان/}).click();
+  // An interrupted attempt from before the listening upgrade keeps its old
+  // keys, browser narration and deadline, even after the new bank ships.
+  await page.evaluate(()=>{
+    const active={'a/academic/listening':{form:'a',track:'academic',skill:'listening',
+      started:Date.now(),id:'old',timed:true,deadline:Date.now()+1800000,answers:[],played:[]}};
+    localStorage.setItem('mastery-ielts-v1',JSON.stringify({
+      track:'academic',lessons:{},active,history:[],bands:[],reviews:{},weekly:{}
+    }));
+  });
+  await page.reload();
   const play=page.getByRole('button',{name:'پخش انگلیسی'}).first();
   await play.click();
   await expect(play).toBeDisabled();
@@ -164,38 +173,80 @@ test('local speech controls send only lesson text, and switch speakers without r
   expect(lines.every(([text])=>!/^(Sam|Rita):/.test(text))).toBe(true);
 });
 
-test('timed human audio resumes where paused, locks after playback and remains available in review',async({page})=>{
+test('one live audio timeline schedules four tracks and a reload rejoins at the current offset',async({page})=>{
+  test.setTimeout(90000);
   await page.addInitScript(()=>{
-    const AudioClass=window.Audio;
-    window.Audio=class extends AudioClass {
-      constructor(){
-        super();
-        (window.players??=[]).push(this);
-      }
+    window.scheduled=[];
+    const start=AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start=function(...args){
+      window.scheduled.push([this.buffer.duration,args[0]-this.context.currentTime,args[1]]);
+      return start.apply(this,args);
     };
   });
   await page.goto('/ielts.html#mocks');
   await page.locator('a[href="#test/c/academic/listening"]').click();
   await page.getByRole('button',{name:/شروع زمان/}).click();
-  await expect(page.getByRole('button',{name:'پخش صدای انسانی'})).toHaveCount(4);
+  await expect(page.getByRole('timer')).toBeVisible({timeout:30000});
+  await expect(page.getByRole('button',{name:'پخش صدای انسانی'})).toHaveCount(0);
   await expect(page.getByText('متن برای هم‌تمرینی')).toHaveCount(0);
-  await page.getByRole('button',{name:'پخش صدای انسانی'}).first().click();
-  await expect.poll(()=>page.evaluate(()=>window.players.at(-4).currentTime)).toBeGreaterThan(.1);
-  await page.getByRole('button',{name:'مکث',exact:true}).click();
+  const clips=await page.evaluate(()=>window.scheduled);
+  expect(clips.length).toBe(4);
+  expect(clips.every(([duration,delay,offset],i)=>duration>290&&delay>0&&offset===0&&(!i||clips[i-1][1]<delay))).toBe(true);
+  await fits(page);
+  await page.evaluate(elapsed=>{
+    const saved=JSON.parse(localStorage.getItem('mastery-ielts-v1'));
+    const record=saved.active['c/academic/listening'];
+    record.started=Date.now()-Math.round(elapsed*1000);
+    record.deadline=record.started+1800000;
+    localStorage.setItem('mastery-ielts-v1',JSON.stringify(saved));
+  },clips[1][1]+8);
   await page.reload();
-  await page.getByRole('button',{name:'ادامهٔ پخش'}).click();
-  await page.getByRole('button',{name:'مکث',exact:true}).waitFor();
-  await page.evaluate(()=>{const sound=window.players[0];sound.currentTime=sound.duration-.1;});
-  await expect(page.getByText('پخش تمام شد.')).toBeVisible();
-  await page.reload();
-  await expect(page.getByText('پخش این بخش انجام شد.')).toBeVisible();
-  await expect(page.getByRole('button',{name:'پخش صدای انسانی'})).toHaveCount(3);
+  await page.getByRole('button',{name:'ادامهٔ صدا از زمان جاری'}).click();
+  await expect.poll(()=>page.evaluate(()=>window.scheduled.length),{timeout:30000}).toBe(3);
+  expect(await page.evaluate(()=>window.scheduled[0][2])).toBeGreaterThan(7);
+  await expect(page.getByText(/بخش ۲ · پخش ضبط/)).toBeVisible();
   page.once('dialog',dialog=>dialog.accept());
   await page.getByRole('button',{name:'پایان و ثبت'}).click();
   await page.locator('summary').first().click();
   await page.getByRole('button',{name:'پخش صدای انسانی'}).first().click();
   await expect(page.getByRole('button',{name:'مکث',exact:true})).toBeVisible();
   await fits(page);
+});
+
+test('failed audio preparation does not consume time or create a silent exam',async({page})=>{
+  await page.route('**/audio/full/d2.mp3',r=>r.abort());
+  await page.goto('/ielts.html#test/d/general/listening');
+  await page.getByRole('button',{name:/شروع زمان/}).click();
+  await expect(page.getByText(/آزمون شروع نشد/)).toBeVisible({timeout:15000});
+  await page.reload();
+  await expect(page.getByRole('button',{name:/شروع زمان/})).toBeEnabled();
+  await expect(page.getByRole('timer')).toHaveCount(0);
+});
+
+test('read-aloud is separate, loads no model until requested and rejects silent audio',async({page})=>{
+  const weights=[];
+  page.on('request',r=>{if(/pronunciation-weights|\/asr\//.test(r.url())) weights.push(r.url());});
+  await page.goto('/ielts.html#pronunciation');
+  const list=page.getByLabel('جملهٔ مرجع');
+  await expect(list.locator('option')).toHaveCount(13);
+  await list.selectOption('1');
+  const silent=await page.evaluate(()=>{
+    const bytes=new Uint8Array(44+32000);
+    const view=new DataView(bytes.buffer);
+    const tag=(i,s)=>bytes.set(new TextEncoder().encode(s),i);
+    tag(0,'RIFF');tag(8,'WAVEfmt ');tag(36,'data');
+    for(const [offset,value] of [[4,32036],[16,16],[24,16000],[28,32000],[40,32000]]) view.setUint32(offset,value,true);
+    for(const [offset,value] of [[20,1],[22,1],[32,2],[34,16]]) view.setUint16(offset,value,true);
+    return Array.from(bytes);
+  });
+  await page.locator('input[type=file]').setInputFiles({name:'empty.wav',mimeType:'audio/wav',buffer:Buffer.from(silent)});
+  await page.getByRole('button',{name:'ارزیابی تلفظ با صدا'}).click();
+  await expect(page.getByText(/صدای کافی در این فایل نیست/)).toBeVisible();
+  await list.selectOption('2');
+  await expect(page.getByRole('button',{name:'ارزیابی تلفظ با صدا'})).toBeDisabled();
+  expect(weights).toEqual([]);
+  await fits(page);
+  await accessibility(page);
 });
 
 test('writing gives separate rubric evidence and shows only grounded optional model edits',async({page})=>{
@@ -262,4 +313,78 @@ test('speaking measures a real MP3 locally, separates samples, and stores review
   await page.getByRole('button',{name:'حذف نمونهٔ این بخش'}).click();
   await page.reload();
   await expect(text).toHaveValue('');
+});
+
+test('a reviewed interview offers short references for a new take without disclosing the transcript',async({page})=>{
+  const requests=[];
+  page.on('request',r=>requests.push(r.url()));
+  await page.goto('/ielts.html#test/b/general/speaking');
+  await page.getByRole('button',{name:'تمرین آزاد'}).click();
+  await page.getByRole('button',{name:'پایان و ثبت'}).click();
+  const sentence='We often visit the local library.';
+  await page.getByLabel('متن انگلیسی بازبینی‌شدهٔ گفتار').fill('Hello. '+sentence+' '+sentence);
+  await page.getByRole('button',{name:'تحلیل و ثبت بازخورد'}).click();
+  await page.getByRole('link',{name:/تمرین جداگانه و امتیاز تلفظ/}).click();
+  const source=page.getByLabel('جملهٔ مرجع');
+  await expect(source.locator('option')).toHaveCount(14);
+  await source.selectOption('past0');
+  const own=page.getByLabel('متن برای بلندخوانی');
+  await expect(own).toHaveValue(sentence);
+  await expect(own).not.toBeEditable();
+  await source.selectOption('own');
+  await own.fill('How can we save more water?');
+  await expect(page.getByRole('button',{name:'ارزیابی تلفظ با صدا'})).toBeDisabled();
+  await fits(page);
+  await accessibility(page);
+  expect(requests.some(url=>/library|dictionary|pronunciation-weights/.test(url))).toBe(false);
+  await page.getByRole('link',{name:'بازگشت',exact:true}).click();
+  await expect(page.getByLabel('متن انگلیسی بازبینی‌شدهٔ گفتار')).toHaveValue('Hello. '+sentence+' '+sentence);
+});
+
+// Optional offline reproduction using the downloaded, unmodified test corpus.
+// No learner or corpus recordings belong in the repository or browser traces.
+if(process.env.MASTERY_SPEECHOCEAN) test('real read-aloud recordings reach the local acoustic model through Whisper',async({page})=>{
+  test.setTimeout(360000);
+  const {join}=await import('node:path');
+  const requests=[];
+  page.on('request',r=>{if(/^https?:/.test(r.url())) requests.push([r.method(),new URL(r.url()).origin]);});
+  await page.goto('/ielts.html#pronunciation');
+  const source=page.getByLabel('جملهٔ مرجع');
+  const computer='SPEAKER0157/001570212.WAV';
+  for(const [id,path,expected] of [['10',computer,'۸٫۲'],['11','SPEAKER0457/004570256.WAV','۸'],['own',computer,'۸٫۲']]){
+    await source.selectOption(id);
+    if(id==='own') await page.getByLabel('متن برای بلندخوانی').fill('I want to buy a new computer!');
+    await page.locator('input[type=file]').setInputFiles(join(process.env.MASTERY_SPEECHOCEAN,'WAVE',path));
+    await page.getByRole('button',{name:'ارزیابی تلفظ با صدا'}).click();
+    await expect(page.getByText('شاخص تمرینی خواندن · '+expected+' از ۱۰')).toBeVisible({timeout:115000});
+    await page.getByRole('button',{name:'بازشنوی عبارت پیشنهادی'}).click();
+    await page.getByRole('button',{name:'ثبت شاخص خواندن'}).click();
+    await fits(page);
+  }
+  await page.reload();
+  await source.selectOption('10');
+  await page.getByRole('button',{name:'حذف این نتیجه'}).click();
+  const entries=await page.evaluate(()=>JSON.parse(localStorage.getItem('mastery-ielts-v1')).readAloud);
+  expect(entries).toHaveLength(2);
+  expect(Object.keys(entries[0]).sort()).toEqual(['date','reference','score']);
+  expect(requests.every(([method,origin])=>method==='GET'&&origin==='http://127.0.0.1:4173')).toBe(true);
+});
+
+test('an earlier listening result keeps its own key without marking the replacement as seen',async({page})=>{
+  await page.goto('/ielts.html#mocks');
+  await page.getByRole('heading',{name:'ماک‌های چهارمهارتی'}).waitFor();
+  await page.evaluate(()=>localStorage.setItem('mastery-ielts-v1',JSON.stringify({
+    track:'academic',lessons:{},active:{},bands:[],reviews:{},weekly:{},
+    history:[{id:'1234',form:'a',skill:'listening',track:'academic',timed:false,elapsed:5000,
+      date:'2026-12-28',answers:['Fenner'],played:[]}]
+  })));
+  await page.reload();
+  await expect(page.getByText('انجام شد',{exact:true})).toHaveCount(0);
+  await page.locator('a[href="#result/1234"]').click();
+  await expect(page.getByRole('heading',{name:/۱ از ۴۰/})).toBeVisible();
+  await page.locator('summary').first().click();
+  await expect(page.getByText(/Key — Fenner/)).toBeVisible();
+  await page.goto('/ielts.html#test/a/academic/listening');
+  await page.getByRole('button',{name:'تمرین آزاد'}).click();
+  await expect(page.getByText(/The traveller got up at/)).toBeVisible();
 });

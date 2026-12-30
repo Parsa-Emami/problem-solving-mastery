@@ -247,7 +247,16 @@ export function humanPlayer(source,{limited=false,sample=false,offset=0,checkpoi
     }));
   }
   if(sample) return block('div','stack',controls,status);
-  const credits='https://github.com/Parsa-Emami/problem-solving-mastery/blob/main/docs/listening-credits.md';
-  return block('div','stack',p(source.reader+' · '+source.accent,'muted'),controls,status,
-    row(link('ضبط، گوینده و مجوز',credits),link('LibriSpeech · CC BY 4.0','https://www.openslr.org/12/')));
+  const dialogue=source.source.startsWith('Open Yap');
+  const legacy=!source.file.includes('/');
+  const credits='https://github.com/Parsa-Emami/problem-solving-mastery/blob/main/docs/'+(legacy?'listening-credits':dialogue?'ielts-listening':'ielts-monologues')+'.md';
+  const widget=block('div','stack',p(source.reader+' · '+source.accent,'muted'),controls,status,
+    row(link('ضبط، گوینده و مجوز',credits),...(legacy?[link('LibriSpeech · CC BY 4.0','https://www.openslr.org/12/')]:dialogue?[link('Open Yap · CC BY 4.0',source.evidence)]:[])));
+  if(!limited) widget.replayAt=position=>{
+    if(pending) return;
+    pause();
+    offset=Math.max(0,position-3);
+    play.click();
+  };
+  return widget;
 }

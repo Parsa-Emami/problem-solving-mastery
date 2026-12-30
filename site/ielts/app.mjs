@@ -4,6 +4,7 @@ import {state,save,schedule,review} from './state.mjs';
 import {lessons,resources} from './lessons.mjs';
 import {foundation,checkpoints,practice} from './plan.mjs';
 import {speaker,silence,recorder} from './sound.mjs';
+import {pronunciationLab,leaveLab} from './pronunciation-lab.mjs';
 import {mocks,testPage,result,cleanup,leaveExam,historyList} from './exam.mjs';
 
 const done = l => !!state.lessons[keyOf(l)]?.date;
@@ -37,7 +38,7 @@ function plan() {
   const title = Object.assign(el('h1','IELTS · Band 9'),{dir:'ltr',lang:'en'});
   const lead = block('div','',p('۱۲ هفته   /   چهار مهارت   /   شش روز در هفته','eyebrow'),title,
     p('اول یک نمونه از عملکردت ثبت کن. بعد هر هفته چهار درس را تمرین کن و روز ششم روی محتوای تازه نتیجه را بسنج.'),
-    row(action('چهار ماک و بازخورد','#mocks',true),action('شروع با صدای انسانی','#test/c/'+state.track+'/listening'),next()?action('ادامهٔ درس‌ها',go(next())):action('بازآزمایی نهایی','#week/12')));
+    row(action('چهار ماک و بازخورد','#mocks',true),action('ماک با گفت‌وگوی واقعی','#test/a/'+state.track+'/listening'),action('تلفظ و آهنگ خواندن','#pronunciation'),next()?action('ادامهٔ درس‌ها',go(next())):action('بازآزمایی نهایی','#week/12')));
   const chooser = row();
   select(chooser,'مسیر آزمون',Object.entries(tracks),state.track,t=>{state.track=t;save();plan();});
   const setup = card(el('h2','هدف و نقطهٔ شروع'),chooser,
@@ -86,7 +87,7 @@ function lesson(l) {
   const practice=card(step(2,'تمرین مستقل'));
   if(listening) practice.append(p(l.task),speaker(l.example),fold('متن شنیداری برای بررسی یا هم‌تمرینی',en(l.example)));
   else practice.append(en(l.example),p(l.task));
-  if(speaking) practice.append(recorder());
+  if(speaking) practice.append(recorder(),action('آزمایشگاه تلفظ','#pronunciation'));
   const output=p('','muted');
   const input=note(practice,speaking?'پیاده‌سازی بخشی از گفتار یا یادداشت ارزیابی':'پاسخ من',work.answer,v=>{change('answer')(v);count();},{rows:5,spellcheck:false,maxLength:8000});
   function count(){output.textContent=fa(words(input.value))+' واژهٔ تقریبی';}
@@ -206,11 +207,13 @@ function sources() {
 
 route((page,a,b,c)=>{
   cleanup();
+  leaveLab();
   silence();
   leaveExam(page,a);
   const item=lessons.find(l=>l.week===Number(a)&&l.skill===b);
   if(page==='week') weekPage(checkpoints[+a-1]?+a:1);
   else if(page==='lesson'&&item) lesson(item);
+  else if(page==='pronunciation') pronunciationLab(a);
   else if(page==='mocks') mocks();
   else if(page==='test') testPage(a,b,c);
   else if(page==='result') result(a);

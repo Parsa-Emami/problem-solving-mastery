@@ -108,10 +108,10 @@ test('three-result comparison is route-specific and excludes repeated forms, sel
   assert.ok(repairPlan('reading',sections).every(([week])=>lessons.some(l=>l.week===week&&l.skill==='reading')));
 });
 
-test('eight human recordings match their source, speaker, duration, MPEG frames and form order',()=>{
+test('eight archived human recordings match their source, speaker, duration, MPEG frames and form order',()=>{
   const directory=new URL('../site/ielts/audio/',import.meta.url);
   const readers=new Set(),accents=new Set(),transcripts=new Set();
-  const recorded=forms.filter(f=>['c','d'].includes(f.id));
+  const recorded=forms.filter(f=>['c','d'].includes(f.id)).map(f=>({...f,listening:f.original}));
   const ids=recorded.flatMap(f=>f.listening.map((_,i)=>f.id+(i+1)));
   assert.deepEqual(Object.keys(sources).sort(),ids);
   assert.deepEqual(readdirSync(directory).filter(name=>name.endsWith('.mp3')).sort(),ids.map(id=>id+'.mp3'));

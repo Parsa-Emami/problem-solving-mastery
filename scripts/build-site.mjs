@@ -52,14 +52,18 @@ const studio = javascript.filter(([name]) => name.startsWith('data/studio/'));
 const social = javascript.filter(([name]) => name.startsWith('data/social/'));
 const compressed = files => files.reduce((bytes,[,source]) => bytes+gzipSync(source).length,0);
 // These workspaces have separate entry points and never load on the home page.
-const recordedBank = name => /^ielts\/(?:extra-|heard-|audio-sources)/.test(name);
+const recordedBank = name => /^ielts\/(?:extra-|heard-|audio-sources|conversations|monologues)/.test(name);
 const bankSize = compressed(javascript.filter(([name])=>recordedBank(name)));
-if (!bankSize || bankSize>60000) throw Error('Check the recorded IELTS question bank.');
+if (!bankSize || bankSize>140000) throw Error('Check the recorded IELTS question bank.');
 const clips=bundle.filter(([name])=>name.startsWith('ielts/audio/'));
-if (clips.length!==8 || clips.some(([,bytes])=>bytes.length>1200000)) throw Error('Check IELTS audio inventory and file sizes.');
-console.log('Recorded question bank '+bankSize+' / 60000 bytes · '+clips.length+' clips');
+if (clips.length!==24 || clips.some(([,bytes])=>bytes.length>1600000)) throw Error('Check IELTS audio inventory and file sizes.');
+console.log('Recorded question bank '+bankSize+' / 140000 bytes · '+clips.length+' clips');
+const acoustic = 'ielts/pronunciation-weights.mjs';
+const weightSize = compressed(javascript.filter(([name])=>name===acoustic));
+if (!weightSize || weightSize>420000) throw Error('Check local pronunciation weights.');
+console.log('Optional acoustic network '+weightSize+' / 420000 bytes');
 for (const [group,limit] of [['extension/',16000],['ielts/',165000],['transfer-cases.mjs',36000]]) {
-  const size = compressed(javascript.filter(([name]) => name.startsWith(group)&&!recordedBank(name)));
+  const size = compressed(javascript.filter(([name]) => name.startsWith(group)&&name!==acoustic&&!recordedBank(name)));
   if (!size || size > limit) throw Error(group+' exceeds its separate gzip budget.');
   console.log(group+' '+size+' / '+limit+' bytes');
 }
@@ -134,7 +138,9 @@ const worker = await readFile(new URL('./offline-worker.js',import.meta.url),'ut
 const pages = await Promise.all(workspaces.map(async name => [name,await readFile(join(source,name),'utf8')]));
 const hash = createHash('sha256').update(rootIndex).update(worker);
 for (const [name,content] of [...bundle,...pages]) hash.update(name).update('\0').update(content).update('\0');
-hash.update(await readFile(new URL('./whisper-assets.json',import.meta.url)));
+for(const manifest of ['whisper-assets.json','rewrite-assets.json']) {
+  hash.update(await readFile(new URL(manifest,import.meta.url)));
+}
 const version = hash.digest('hex').slice(0,16);
 const prefix = 'assets/'+version;
 const offline = 'const workspaces = '+JSON.stringify(workspaces)+';\nconst directory = '+JSON.stringify(prefix)+';\nconst files = '
@@ -156,7 +162,7 @@ await Promise.all([
   copyFile(join(source,'data/daily.json'),join(dist,'data/daily.json')),
   writeFile(join(dist,'release.json'),JSON.stringify({revision:process.env.MASTERY_RELEASE_SHA ?? 'local', assets:prefix})+'\n'),
 ]);
-// Separate downloads. The ASR model is never part of the application shell or offline prefetch.
+// Separate downloads. The inference runtime is never part of the application shell or offline prefetch.
 if (process.env.MASTERY_ASR === '1' || (process.env.GITHUB_ACTIONS==='true' && process.env.GITHUB_JOB==='pages')) {
   execFileSync('python3',[fileURLToPath(new URL('./prepare-whisper.py',import.meta.url)),join(dist,prefix,'ielts/asr')],{stdio:'inherit'});
 }

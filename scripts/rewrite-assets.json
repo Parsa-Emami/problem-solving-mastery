@@ -1,0 +1,32 @@
+[
+  {
+    "file": "gec/config.json",
+    "url": "https://huggingface.co/JonaWhisper/jonawhisper-gec-t5-small-onnx/resolve/240e0e34d7638690212367d9ecfcd501c9327cc9/config.json",
+    "sha256": "1a759ab83fa77f0e59a81380883bfc895c646191e16c745c904fa91000f5a4d0"
+  },
+  {
+    "file": "gec/generation_config.json",
+    "url": "https://huggingface.co/JonaWhisper/jonawhisper-gec-t5-small-onnx/resolve/240e0e34d7638690212367d9ecfcd501c9327cc9/config.json",
+    "sha256": "1a759ab83fa77f0e59a81380883bfc895c646191e16c745c904fa91000f5a4d0"
+  },
+  {
+    "file": "gec/onnx/decoder_model_merged_quantized.onnx",
+    "url": "https://huggingface.co/JonaWhisper/jonawhisper-gec-t5-small-onnx/resolve/240e0e34d7638690212367d9ecfcd501c9327cc9/decoder_model_int8.onnx",
+    "sha256": "7c5823a6c3a05c88fb350f6133d6101ca664bcfec8642b07a29a9a3dd4bb5450"
+  },
+  {
+    "file": "gec/onnx/encoder_model_quantized.onnx",
+    "url": "https://huggingface.co/JonaWhisper/jonawhisper-gec-t5-small-onnx/resolve/240e0e34d7638690212367d9ecfcd501c9327cc9/encoder_model_int8.onnx",
+    "sha256": "9f3b2457334d0a2a90132ec786924abe1a3082f00164246be8c4578871d5433c"
+  },
+  {
+    "file": "gec/tokenizer.json",
+    "url": "https://huggingface.co/JonaWhisper/jonawhisper-gec-t5-small-onnx/resolve/240e0e34d7638690212367d9ecfcd501c9327cc9/tokenizer.json",
+    "sha256": "5a1e6d0393c72d2c17483eddef327a7090c9a51989f8f2ebc52d5322dcbcacac"
+  },
+  {
+    "file": "gec/tokenizer_config.json",
+    "url": "https://huggingface.co/JonaWhisper/jonawhisper-gec-t5-small-onnx/resolve/240e0e34d7638690212367d9ecfcd501c9327cc9/tokenizer_config.json",
+    "sha256": "ca2f975f9be9ebaee8a4952487f34c91e824ccf67b24eb2cc45f656e3ba7804c"
+  }
+]

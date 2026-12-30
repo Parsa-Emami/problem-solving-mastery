@@ -1,4 +1,6 @@
-# Human recordings for IELTS listening practice
+# Archive of earlier IELTS listening recordings
+
+These files support historical results and the audio check. See [the current four papers and their sources](ielts-listening.md).
 
 Forms C and D use eight human narrators. Each track contains one reader, including when the text quotes several characters. The passages are edited audiobook excerpts covering stories, instructions, observations and a lecture. Some transitions are abrupt because the recordings contain selected sentences from longer chapters. The questions test what the narrator says. Historical descriptions and advice should be understood in their original context.
 

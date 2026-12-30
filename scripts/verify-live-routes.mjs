@@ -147,6 +147,28 @@ try {
   await page.getByRole('button',{name:'تحلیل و ثبت بازخورد'}).click();
   await page.getByText('Pronunciation · ارزیابی انسانی').waitFor();
   console.log('Verified recorded listening, local speech recognition and feedback');
+  await page.goto(new URL('ielts.html#test/a/academic/writing',base).href);
+  await page.getByRole('button',{name:'تمرین آزاد'}).click();
+  await page.locator('textarea').first().fill('Many people is using the library today.');
+  await page.locator('textarea').last().fill('Other people prefer a quiet place to read.');
+  await page.getByRole('button',{name:'پایان و ثبت'}).click();
+  const coach=page.locator('.rewrite').first();
+  await coach.getByRole('button',{name:'بازنویسی با مدل T5'}).click();
+  await coach.getByText(/پیشنهاد مدل/).waitFor({timeout:185000});
+  await coach.getByText('Many people are using the library today.',{exact:true}).waitFor();
+  await page.goto(new URL('ielts.html#pronunciation',base).href);
+  await page.getByRole('button',{name:'ارزیابی تلفظ با صدا'}).waitFor();
+  const ready=await page.evaluate(async()=>{
+    const root=document.querySelector('script[src*="ielts/app.mjs"]').src;
+    const {assessPronunciation,pronunciationPrompts,customReference}=await import(new URL('./pronunciation.mjs',root));
+    const reference=pronunciationPrompts[0];
+    const dictionary=await (await fetch(new URL('./pronunciation-dictionary.json',root))).json();
+    if(customReference('I often study in the local library.',dictionary)?.words.length!==7) return false;
+    const silence=assessPronunciation({pcm:new Float32Array(30000),reference,transcript:reference});
+    return pronunciationPrompts.length===12&&silence.score===null&&silence.warnings.length>0;
+  });
+  if(!ready) throw Error('Published read-aloud assessment failed');
+  console.log('Verified live T5 inference, pronunciation module and silence rejection');
   await page.goto(new URL('challenges.html#all',base).href);
   await page.locator('a.tile').first().waitFor();
   if (await page.locator('a.tile').count() < 86) throw Error('Missing advanced challenges');

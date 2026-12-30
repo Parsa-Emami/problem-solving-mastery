@@ -1,4 +1,5 @@
-import {el,field,block,button,card,en,fa,fold,note,p,row,select,submit} from '../extension/common.mjs';
+import {action,el,field,block,button,card,en,fa,fold,note,p,row,select,submit} from '../extension/common.mjs';
+import {rewriteCoach,disposeRewrite} from './rewrite.mjs';
 import {save} from './state.mjs';
 import {clock} from './model.mjs';
 import {assessWriting} from './writing-feedback.mjs';
@@ -24,7 +25,7 @@ export function writingReport(record,prompts) {
     const section=block('section','stack',el('h3','Task '+(i+1)+' · '+scoreLabel(score)+' · '+fa(words)+' واژه'),
       ...breakdown(criteria));
     section.querySelector('details').open=true;
-    if(words) section.append(suggestions({answer,prompt:prompts[i],skill:'writing'}));
+    if(words) section.append(rewriteCoach({answer,prompt:prompts[i],skill:'writing'}),suggestions({answer,prompt:prompts[i],skill:'writing'}));
     panel.append(section);
   });
   return panel;
@@ -32,7 +33,7 @@ export function writingReport(record,prompts) {
 
 let cleanupAudio;
 export function disposeFeedback() {
-  disposeSuggestions();
+  disposeSuggestions();disposeRewrite();
   cleanupAudio?.();
   cleanupAudio=null;
 }
@@ -44,6 +45,8 @@ export function speakingReport(record,prompts,clips) {
   const panel=card(el('h2','بازخورد خودکار Speaking'),
     p('برای هر بخش یک نمونه فقط از صدای خودت انتخاب کن. فایل تا ۵ دقیقه و ۲۰ مگابایت پذیرفته می‌شود. می‌توانی فقط متن را هم بررسی کنی.'),
     p('شاخص تمرینی از میانگین سه معیار قابل‌بررسی در این نمونه ساخته می‌شود. این عدد Band نیست. پیوستگی معنا و تلفظ را با شنونده بررسی کن.','muted'));
+  panel.append(action('تمرین جداگانه و امتیاز تلفظ از ۱۰','#pronunciation/'+record.id),
+    p('برای خواندن دوبارهٔ جمله‌های کوتاه، اول متن بازبینی‌شده را ثبت کن. اگر اینجا ضبط تازه داری، قبل از رفتن به تمرین تلفظ، آن را از پخش‌کننده ذخیره کن. صدای موقت با رفتن به صفحهٔ دیگر پاک می‌شود.','muted'));
   const options=prompts.map((_,i)=>[String(i+1),'Part '+(i+1)+(clips.has(i+1)?' · ضبط تازه':'')]);
   const defaultPart=[...clips.keys()].at(-1)??record.lastSample??2;
   const choose=select(panel,'بخش گفتار برای تحلیل',options,String(defaultPart),()=>openPart());
@@ -65,7 +68,7 @@ export function speakingReport(record,prompts,clips) {
   cleanupAudio=reset;
   function openPart() {
     reset();
-    disposeSuggestions();
+    disposeSuggestions();disposeRewrite();
     const part=Number(choose.value);
     const stored=record.spoken?.[part];
     const prompt=prompts[part-1];
@@ -81,7 +84,7 @@ export function speakingReport(record,prompts,clips) {
     const text=note(edit,'متن انگلیسی بازبینی‌شدهٔ گفتار',drafts.get(part)??stored?.transcript,()=>{
       drafts.set(part,text.value);
       report.replaceChildren();
-      disposeSuggestions();
+      disposeSuggestions();disposeRewrite();
     },{dir:'ltr',lang:'en',spellcheck:false,rows:6,maxLength:10000});
     const progress=p('','muted');
     progress.setAttribute('role','status');
@@ -113,7 +116,7 @@ export function speakingReport(record,prompts,clips) {
             text.value=data.text.slice(0,text.maxLength);
             drafts.set(part,text.value);
             report.replaceChildren();
-            disposeSuggestions();
+            disposeSuggestions();disposeRewrite();
             progress.textContent='متن آماده است. صدا را با متن مقایسه کن و خطاهای مدل را پیش از تحلیل اصلاح کن.';
             return;
           }
@@ -145,7 +148,7 @@ export function speakingReport(record,prompts,clips) {
         }
         report.append(p('طولانی‌ترین بازه‌های کم‌صدا، به ترتیب طول مکث'),jumps);
       }
-      if(transcript) report.append(suggestions({answer:transcript,prompt,skill:'speaking'}));
+      if(transcript) report.append(rewriteCoach({answer:transcript,prompt,skill:'speaking'}),suggestions({answer:transcript,prompt,skill:'speaking'}));
     }
     const run=submit('تحلیل و ثبت بازخورد',()=>{
       const transcript=text.value.trim();
@@ -154,7 +157,7 @@ export function speakingReport(record,prompts,clips) {
       record.lastSample=part;
       record.spoken[part]={transcript,metrics};
       save();
-      disposeSuggestions();
+      disposeSuggestions();disposeRewrite();
       draw(transcript);
       progress.textContent='تحلیل این بخش انجام شد. برای دیدن شاهد و پیشنهاد، هر معیار را باز کن.';
     });
@@ -174,7 +177,7 @@ export function speakingReport(record,prompts,clips) {
     async function load(blob,returning=false){
       reset();
       const current=generation;
-      disposeSuggestions();
+      disposeSuggestions();disposeRewrite();
       progress.textContent='';
       if(!returning){text.value='';drafts.set(part,'');}
       report.replaceChildren();
