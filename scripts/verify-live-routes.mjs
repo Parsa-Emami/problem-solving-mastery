@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { chromium } from '@playwright/test';
 
 const [address] = process.argv.slice(2);
@@ -126,6 +127,26 @@ try {
   await page.getByRole('heading',{level:1,name:'IELTS · Band 9'}).waitFor();
   await page.goto(new URL('ielts.html#week/12',base).href);
   await page.locator('a.tile.speaking').waitFor();
+  await page.goto(new URL('ielts.html#test/c/academic/listening',base).href);
+  await page.getByRole('button',{name:'تمرین آزاد'}).click();
+  await page.getByRole('button',{name:'پخش صدای انسانی'}).first().click();
+  await page.getByRole('button',{name:'مکث',exact:true}).waitFor();
+  await page.goto(new URL('ielts.html#test/d/general/speaking',base).href);
+  await page.getByRole('button',{name:'تمرین آزاد'}).click();
+  await page.getByRole('button',{name:'پایان و ثبت'}).click();
+  // Credited course speech only. Exercise actual same-origin model loading,
+  // decoding and transcription after deployment without microphone permissions.
+  const sample=await readFile(new URL('../site/ielts/audio/c2.mp3',import.meta.url));
+  await page.locator('input[type=file]').setInputFiles({
+    name:'sample.mp3',mimeType:'audio/mpeg',buffer:sample.subarray(0,50000)
+  });
+  await page.getByRole('button',{name:'تبدیل صدا به متن در دستگاه'}).click();
+  await page.getByText(/متن آماده است/).waitFor({timeout:120000});
+  const transcript=await page.getByLabel('متن انگلیسی بازبینی‌شدهٔ گفتار').inputValue();
+  if (!/weather|change|distance/i.test(transcript)) throw Error('Check published speech recognition');
+  await page.getByRole('button',{name:'تحلیل و ثبت بازخورد'}).click();
+  await page.getByText('Pronunciation · ارزیابی انسانی').waitFor();
+  console.log('Verified recorded listening, local speech recognition and feedback');
   await page.goto(new URL('challenges.html#all',base).href);
   await page.locator('a.tile').first().waitFor();
   if (await page.locator('a.tile').count() < 86) throw Error('Missing advanced challenges');

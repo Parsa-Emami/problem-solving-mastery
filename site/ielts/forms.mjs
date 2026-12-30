@@ -1,7 +1,21 @@
-// Original practice only. The organisations, studies and numerical data are fictional.
+// Independent practice. See docs/listening-credits.md for the human recordings and transcripts.
 // Both tracks share Listening, Speaking and the essay prompt within each form.
 import { listeningA, academicA, generalA } from './form-a.mjs'
 import { listeningB, academicB, generalB } from './form-b.mjs'
+
+import {formC} from './extra-c.mjs'
+import {formD} from './extra-d.mjs'
+import {heardC} from './heard-c.mjs'
+import {heardD} from './heard-d.mjs'
+import {sources} from './audio-sources.mjs'
+
+function recorded(form,parts) {
+  const listening=parts.map((part,i)=>{
+    const key=form.id+(i+1);
+    return {...part,audio:{...sources[key],file:key+'.mp3'}};
+  });
+  return {...form,listening};
+}
 
 export const forms = [
   {
@@ -68,5 +82,7 @@ Why might a tourist and a commuter judge the same journey differently? How shoul
 Should public money go first to faster intercity travel or to reliable local routes? Who should have a say?
 If more people worked from home, how might smaller communities change? Would everyone benefit equally?`
     ]
-  }
+  },
+  recorded(formC,heardC),
+  recorded(formD,heardD)
 ]
