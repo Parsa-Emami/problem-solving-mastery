@@ -1,3 +1,4 @@
+import {openPicker} from './picker.mjs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect,test } from '@playwright/test';
 
@@ -6,7 +7,8 @@ const evidence = 'Used a small exhaustive example to disprove the initial hypoth
 const exercise = '#exercise/PSM90-DIAG-CODING';
 
 async function choosePrincipal(page) {
-  await page.getByRole('tab',{name:'Principal 90',exact:true}).click();
+  await openPicker(page);
+  await page.getByRole('tab',{name:'Principal Engineering',exact:true}).click();
 }
 
 async function submitEvidence(page,{review = false} = {}) {
@@ -40,7 +42,8 @@ test('Principal budgets constrain Stretch and the original track remains selecta
   await expect(page.getByText('Day 90',{exact:true}).first()).toBeVisible();
   await page.reload();
   await expect(budget).toHaveValue('35');
-  await page.getByRole('tab',{name:'Problem Solving',exact:true}).click();
+  await openPicker(page);
+  await page.getByRole('tab',{name:'Problem Solving & Algorithms',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Roadmap'})).toBeVisible();
 });
 
@@ -104,7 +107,8 @@ test('workspace notes, decisions and artifacts survive export, preview and impor
     await expect(other.getByRole('dialog',{name:'Preview backup merge'})).toBeVisible();
     await expect(other.getByText('Artifacts · 1 new · 0 existing')).toBeVisible();
     await other.getByRole('button',{name:'Cancel merge'}).click();
-    await expect(other.getByRole('tab',{name:'Problem Solving'})).toHaveAttribute('aria-selected','true');
+    await openPicker(other);
+    await expect(other.getByRole('tab',{name:'Problem Solving & Algorithms'})).toHaveAttribute('aria-selected','true');
     await other.locator('#import-file').setInputFiles(file);
     await other.getByRole('button',{name:'Merge backup',exact:true}).click();
     await expect(other.getByText('Backup merged into your progress.')).toBeVisible();

@@ -5,6 +5,14 @@ A training lab for independent problem solving, engineering judgment and technic
 [**Open Mastery Lab**](https://parsa-emami.github.io/problem-solving-mastery/) · [Practice library](https://parsa-emami.github.io/problem-solving-mastery/#practice) · [Roadmap](ROADMAP.md) · [Daily exercises](daily/) · [Progress and scoring](PROGRESS.md) · [Skill matrix](SKILL-MATRIX.md)
 
 
+## Find a course
+
+[**Course library**](https://parsa-emami.github.io/problem-solving-mastery/#courses) · [Languages](https://parsa-emami.github.io/problem-solving-mastery/#languages) · [IELTS coach](https://parsa-emami.github.io/problem-solving-mastery/ielts.html#coach) · [راهنمای انتخاب دوره](docs/course-library-fa.md)
+
+Browse seven subjects or search 49 entries, including programmes and their individual courses. The twelve engineering workspaces keep their previous links and records. Use **Switch course** for keyboard navigation. A [study recommendation](docs/course-coach.md) shows a next step, reason and time estimate based on this browser’s records. Follow an [applied exercise](docs/course-studios-fa.md) to predict a result, test the decision and record evidence. The main progress backup includes these checks.
+
+Choose a language for its own vocabulary queue, conversation and writing practice. The [IELTS tutor](docs/ielts-coach-fa.md) uses a separate record for short diagnostic checks, confidence, feedback and scheduled recall. Short checks do not count toward a band score.
+
 ## IELTS and advanced practice
 
 [**IELTS · Band 9**](https://parsa-emami.github.io/problem-solving-mastery/ielts.html) · [برنامه و راهنمای فارسی](docs/ielts-band-9-fa.md) · [Timed practice](https://parsa-emami.github.io/problem-solving-mastery/ielts.html#mocks)
@@ -105,7 +113,7 @@ node labs/transfer/practice.mjs backend 42 --show
 node labs/transfer/check.mjs all --reference
 ~~~
 
-## Q1 2027 engineering
+## Architecture & Full Stack · Q1 2027
 
 [Start day 1](https://parsa-emami.github.io/problem-solving-mastery/#q1/day/1) · [Open the calendar](https://parsa-emami.github.io/problem-solving-mastery/#q1/roadmap) · [Set up the project](labs/quarter/README.md) · [Review all 40 study areas](docs/catalog-audit.md)
 
@@ -138,7 +146,7 @@ Progress stays on this browser and origin. To move between a local build and Pag
 
 Problem Solving, Principal and Interview exercises include study guides by phase, week, interview skill and algorithm pattern. Each guide combines a worked example, a changed constraint and primary reading. Opening a guide during a new attempt counts as help. Independent retests stay separate. Use a new example and defend your result under changed assumptions before calling a skill reliable.
 
-Start with [Problem Solving](https://parsa-emami.github.io/problem-solving-mastery/#mastery/workspace) for the 24-week foundation. [Principal 90](https://parsa-emami.github.io/problem-solving-mastery/#principal/workspace) has 96 core exercises and 24 stretch exercises. Principal and Interview offer 15, 25 or 35 hours per week. The weekly planner is a personal time budget and leaves the course assessments intact.
+Start with [Problem Solving](https://parsa-emami.github.io/problem-solving-mastery/#mastery/workspace) for the 24-week foundation. [Principal Engineering](https://parsa-emami.github.io/problem-solving-mastery/#principal/workspace) has 96 core exercises and 24 stretch exercises. Principal and Interview offer 15, 25 or 35 hours per week. The weekly planner is a personal time budget and leaves the course assessments intact.
 
 [Principal 90 curriculum and evidence guide](docs/principal-90.md) · [Local lab fixtures](labs/principal/README.md) · [Verification and deployment](docs/principal-90-verification.md)
 

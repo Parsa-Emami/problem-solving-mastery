@@ -41,6 +41,7 @@ export function mountProgressBackup(store,workbench) {
       const incoming = readState(raw);
       const primary = store.value;
       const collections = [
+        ['Applied exercises',primary.applied,incoming.applied],
         ['Engineering · Node.js, Backend 90 and Q1 2027 plus Academy',primary.engineering,incoming.engineering],
         ['Professional reviews and follow-ups',primary.professional,incoming.professional],
         ['Transfer labs and retests',primary.transfer,incoming.transfer],

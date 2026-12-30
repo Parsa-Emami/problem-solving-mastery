@@ -13,12 +13,25 @@ try {
   page.on('pageerror',error => errors.push(error.message));
   const routes = ['workspace','practice','roadmap','progress'];
   const tracks = [
-    ['Problem Solving','mastery-24','Problem Solving Mastery'],
-    ['Principal 90','principal-90','Principal 90'],
-    ['Interview 90','interview-90','Interview Mastery 90'],
+    ['Problem Solving & Algorithms','mastery-24','Problem Solving & Algorithms'],
+    ['Principal Engineering','principal-90','Principal Engineering'],
+    ['Technical Interviews','interview-90','Technical Interviews'],
   ];
+  await page.goto(new URL('#courses',base).href);
+  await page.locator('.guide-topic').first().waitFor();
+  if(await page.locator('.guide-topic').count()!==7)throw Error('Directory incomplete');
+  await page.locator('.guide-topic[data-group="languages"]').click();
+  await page.locator('.guide-tile').first().waitFor();
+  if(await page.locator('.guide-tile').count()!==5)throw Error('Language library incomplete');
+  await page.locator('a[href="#languages/nl/1"]').click();
+  await page.locator('#language-nav').waitFor();
+  await page.locator('#language-nav a[href="#applied/nl"]').click();
+  await page.locator('#guide-screen fieldset input').first().waitFor();
   await page.goto(new URL('#workspace',base).href);
+  await page.locator('#workspace-coach .guide-title').waitFor();
+  console.log('Verified directory, dedicated language course, applied practice and study coach');
   for (const [label,track,title] of tracks) {
+    await page.locator('#track-picker > summary').click();
     await page.getByRole('tab',{name:label,exact:true}).click();
     await page.locator('html[data-curriculum="'+track+'"]').waitFor();
     for (const route of routes) {
@@ -125,6 +138,10 @@ try {
   await page.getByRole('button',{name:'Save weekly plan'}).waitFor();
   await page.goto(new URL('ielts.html',base).href);
   await page.getByRole('heading',{level:1,name:'IELTS · Band 9'}).waitFor();
+  await page.goto(new URL('ielts.html#coach',base).href);
+  await page.getByRole('link',{name:'شروع تمرین پیشنهادی'}).click();
+  await page.getByRole('button',{name:'بررسی پاسخ و دلیل'}).waitFor();
+  console.log('Verified adaptive IELTS coach and diagnostic activity');
   await page.goto(new URL('ielts.html#week/12',base).href);
   await page.locator('a.tile.speaking').waitFor();
   await page.goto(new URL('ielts.html#test/c/academic/listening',base).href);

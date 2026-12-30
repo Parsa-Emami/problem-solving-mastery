@@ -18,10 +18,10 @@ async function audit(page){
 test('language desk on a narrow phone, recall, private notes, routing and export',async({page})=>{
   await page.setViewportSize({width:320,height:800});
   await page.goto('/#academy/practice');
-  await page.getByRole('link',{name:'Europe · language & work'}).click();
-  await expect(page.locator(area+' h1')).toHaveText('زبان و مهاجرت کاری');
+  await page.getByRole('link',{name:'Language courses',exact:true}).click();
+  await expect(page.locator('#guide-screen h1')).toHaveText('Languages');
   await audit(page);
-  await page.getByRole('link',{name:'اولین درس هلندی'}).click();
+  await page.locator('a[href="#languages/nl/1"]').click();
   const answer=page.getByLabel('عبارت جاافتاده',{exact:false});
   await answer.fill('heb');
   await button(page,'بررسی پاسخ');
@@ -102,10 +102,10 @@ test('writing stays on demand, works offline and retains a private edit after re
   page.on('request',r=>requests.push(r.url()));
   await visit(page,'/nl','هلندی');
   expect(requests.some(r=>r.endsWith('/europe/writing.mjs'))).toBeFalsy();
-  await page.locator('#study-plan > summary').click();
+  await page.locator('#language-offline > summary').click();
   await button(page,'Save for offline use');
-  await expect(page.locator('.offline-kit [role=status]')).toContainText('Offline copy ready',{timeout:25000});
-  await page.locator('#study-plan > summary').click();
+  await expect(page.locator('#language-offline [role=status]')).toContainText('Offline copy ready',{timeout:25000});
+  await page.locator('#language-offline > summary').click();
   await context.setOffline(true);
   await page.reload();
   await page.getByRole('link',{name:'کارگاه نوشتن · B2',exact:true}).click();

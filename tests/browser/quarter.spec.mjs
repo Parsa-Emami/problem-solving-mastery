@@ -1,3 +1,4 @@
+import {openPicker} from './picker.mjs';
 import {expect,test} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import {readFile} from 'node:fs/promises';
@@ -17,7 +18,8 @@ test('phone moves between the three models and can adopt the calendar explicitly
   await click(page,'Save weekly plan');
   await expect(page.locator('#plan-summary')).toContainText('Node.js');
   await page.locator('#study-plan > summary').click();
-  await page.getByRole('tab',{name:'Q1 2027'}).click();
+  await openPicker(page);
+  await page.getByRole('tab',{name:'Architecture & Full Stack'}).click();
   const summary=page.locator('#plan-summary');
   await expect(page.getByRole('button',{name:'Start day 1'})).toBeVisible();
   await expect(summary).not.toContainText('Q1 2027');

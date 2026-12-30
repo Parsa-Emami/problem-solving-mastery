@@ -34,7 +34,7 @@ const javascript = bundle.filter(([name]) => name.endsWith('.mjs'));
 const workshop = name => name==='europe-views.mjs'||name.startsWith('workshops/')||name.startsWith('data/workshop/')||
   ['data/europe/launch.mjs','data/europe/practice.mjs'].includes(name);
 const extension = name => name.startsWith('ielts/') || name.startsWith('extension/') || name === 'transfer-cases.mjs';
-const application = javascript.filter(([name]) => !extension(name) && !name.startsWith('data/')&&!workshop(name));
+const application = javascript.filter(([name]) => !name.startsWith('guide/') && !extension(name) && !name.startsWith('data/')&&!workshop(name));
 const interview = javascript.filter(([name]) => name.startsWith('data/interview/'));
 const devops = javascript.filter(([name]) => name.startsWith('data/devops/'));
 const specializations = javascript.filter(([name]) => name.startsWith('data/specializations/'));
@@ -62,8 +62,14 @@ const acoustic = 'ielts/pronunciation-weights.mjs';
 const weightSize = compressed(javascript.filter(([name])=>name===acoustic));
 if (!weightSize || weightSize>420000) throw Error('Check local pronunciation weights.');
 console.log('Optional acoustic network '+weightSize+' / 420000 bytes');
+// Keep optional learning modules accountable separately from the base application.
+const guideBytes=key=>compressed(javascript.filter(([name])=>name.startsWith(key)));
+const guideShell=guideBytes('guide/')-guideBytes('guide/studios')-guideBytes('guide/coach');
+if(guideShell>18000||guideBytes('guide/studios')>75000||guideBytes('guide/coach')>18000||guideBytes('ielts/coach-')>75000)
+  throw Error('Guide modules exceed the separate gzip budget.');
+console.log('Guide shell, studios, coach, IELTS tutor',guideShell,guideBytes('guide/studios'),guideBytes('guide/coach'),guideBytes('ielts/coach-'));
 for (const [group,limit] of [['extension/',16000],['ielts/',165000],['transfer-cases.mjs',36000]]) {
-  const size = compressed(javascript.filter(([name]) => name.startsWith(group)&&name!==acoustic&&!recordedBank(name)));
+  const size = compressed(javascript.filter(([name]) => name.startsWith(group)&&!name.startsWith('ielts/coach-')&&name!==acoustic&&!recordedBank(name)));
   if (!size || size > limit) throw Error(group+' exceeds its separate gzip budget.');
   console.log(group+' '+size+' / '+limit+' bytes');
 }

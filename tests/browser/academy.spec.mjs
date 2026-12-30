@@ -1,3 +1,4 @@
+import {openPicker} from './picker.mjs';
 import {expect,test} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import {readFile} from 'node:fs/promises';
@@ -16,8 +17,9 @@ test('Academy phone catalog, project routes, editable models and every course ou
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   await page.goto('/');
-  await page.getByRole('tab',{name:'Academy',exact:true}).click();
-  await expect(page.getByRole('heading',{level:1,name:'Engineering Academy'})).toBeVisible();
+  await openPicker(page);
+  await page.getByRole('tab',{name:'Engineering Projects',exact:true}).click();
+  await expect(page.getByRole('heading',{level:1,name:'Engineering Projects'})).toBeVisible();
   await expect(page.locator('#workspace .academy-section a')).toHaveCount(17);
   const search=page.getByLabel('Find a course or lesson');
   await search.fill('PEN-210');

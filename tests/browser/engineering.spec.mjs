@@ -14,7 +14,7 @@ const choose=(p,name,value)=>p.getByRole('combobox',{name,exact:true}).selectOpt
 test('phone runs both counter schedules and saves a position with unknown location support',async({page})=>{
   await page.setViewportSize({width:320,height:760});
   await page.goto('/#backend/workspace');
-  await expect(page.getByRole('heading',{name:'Backend 90',level:1})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Backend Systems',level:1})).toBeVisible();
   await audit(page);
   await action(page,'Continue · Day 1');
   await action(page,'Run both schedules');

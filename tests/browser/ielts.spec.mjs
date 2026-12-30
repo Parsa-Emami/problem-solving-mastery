@@ -105,7 +105,7 @@ test('advanced challenges follow course navigation and keep a delayed evidence r
   const entry=page.getByRole('link',{name:'Advanced challenges'});
   await expect(entry).toHaveAttribute('href','./challenges.html#backend');
   await entry.click();
-  await expect(page.locator('h1')).toHaveText('Backend 90');
+  await expect(page.locator('h1')).toHaveText('Backend Systems');
   await fits(page);
   for(const message of ['Synthetic baseline','Reproduced by independent peer']){
     await page.locator('main textarea').first().fill(message);
@@ -131,6 +131,12 @@ test('versioned offline kit includes both new workspaces and unseen forms',async
   await page.getByRole('button',{name:'Save for offline use'}).click();
   await expect(page.locator('.offline-kit [role=status]')).toContainText('Offline copy ready',{timeout:30000});
   await context.setOffline(true);
+  await page.goto('/#courses');
+  await expect(page.locator('.guide-topic')).toHaveCount(7);
+  await page.goto('/#applied/architecture');
+  await expect(page.locator('#guide-screen fieldset input')).toHaveCount(3);
+  await page.goto('/ielts.html#coach');
+  await expect(page.getByRole('link',{name:'شروع تمرین پیشنهادی'})).toBeVisible();
   await page.goto('/ielts.html#test/b/general/reading');
   await page.getByRole('button',{name:'تمرین آزاد'}).click();
   await expect(page.locator('.reading-text')).toHaveCount(3);

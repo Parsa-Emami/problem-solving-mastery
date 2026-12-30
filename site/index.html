@@ -33,24 +33,34 @@
     <div id="app-fallback" class="notice">The interactive workspace requires a modern browser with JavaScript. You can read the <a href="https://github.com/Parsa-Emami/problem-solving-mastery/blob/main/ROADMAP.md">roadmap</a> and <a href="https://github.com/Parsa-Emami/problem-solving-mastery/tree/main/daily">daily archive</a> or the <a href="https://github.com/Parsa-Emami/problem-solving-mastery/blob/main/docs/academy.md">Academy guide</a> on GitHub.</div>
     <p id="storage-alert" class="notice" hidden role="status"></p>
 
+    <nav class="guide-nav" aria-label="Study areas" id="study-areas" hidden>
+      <a href="#courses" id="library-link"><span aria-hidden="true" class="guide-grid"></span>Course library</a>
+      <a href="#languages" id="languages-link">Languages</a>
+      <a href="./ielts.html">IELTS · Band 9</a>
+    </nav>
+    <div id="guide-screen" hidden></div>
+    <div id="language-nav" hidden></div>
     <div class="track-controls" id="track-controls" hidden>
+      <details id="track-picker">
+        <summary><span class="guide-current" id="current-track"></span><span class="guide-switch">Switch course</span></summary>
       <div class="curriculum-tabs" id="curriculum-tabs" role="tablist" aria-label="Curriculum tracks">
-        <button type="button" role="tab" id="tab-mastery" data-curriculum="mastery-24" aria-controls="curriculum-panel" aria-selected="true">Problem Solving</button>
-        <button type="button" role="tab" id="tab-principal" data-curriculum="principal-90" aria-controls="curriculum-panel" aria-selected="false" tabindex="-1">Principal 90</button>
-        <button type="button" role="tab" id="tab-devops" data-curriculum="devops-60" aria-controls="curriculum-panel" aria-selected="false" tabindex="-1">DevOps 60</button>
-        <button type="button" role="tab" id="tab-backend" data-curriculum="backend" aria-controls="curriculum-panel" aria-selected="false" tabindex="-1">Backend 90</button>
-        <button type="button" role="tab" id="tab-q1" data-curriculum="q1" aria-controls="curriculum-panel" aria-selected="false" tabindex="-1">Q1 2027</button>
-        <button type="button" role="tab" id="tab-academy" data-curriculum="academy" aria-controls="curriculum-panel" aria-selected="false" tabindex="-1">Academy</button>
-        <button type="button" role="tab" id="tab-node" data-curriculum="node" aria-controls="curriculum-panel" aria-selected="false" tabindex="-1">Node.js</button>
-        <button type="button" role="tab" id="tab-security" data-curriculum="security" aria-controls="curriculum-panel" aria-selected="false" tabindex="-1">Security 2027</button>
-        <button type="button" role="tab" id="tab-red-readiness" data-curriculum="red-readiness-90" aria-controls="curriculum-panel" aria-selected="false" tabindex="-1">Red Team Readiness</button>
-        <button type="button" role="tab" id="tab-reverse" data-curriculum="reverse-90" aria-controls="curriculum-panel" aria-selected="false" tabindex="-1">Reverse Engineering 90</button>
-        <button type="button" role="tab" id="tab-social" data-curriculum="social-90" aria-controls="curriculum-panel" aria-selected="false" tabindex="-1">Social Engineering</button>
-        <button type="button" role="tab" id="tab-interview" data-curriculum="interview-90" aria-controls="curriculum-panel" aria-selected="false" tabindex="-1">Interview 90</button>
+        <button type="button" role="tab" id="tab-mastery" data-curriculum="mastery-24" aria-controls="curriculum-panel" aria-selected="true">Problem Solving &amp; Algorithms</button>
+        <button type="button" role="tab" id="tab-principal" data-curriculum="principal-90" aria-controls="curriculum-panel" aria-selected="false" tabindex="-1">Principal Engineering</button>
+        <button type="button" role="tab" id="tab-devops" data-curriculum="devops-60" aria-controls="curriculum-panel" aria-selected="false" tabindex="-1">DevOps &amp; Reliability</button>
+        <button type="button" role="tab" id="tab-backend" data-curriculum="backend" aria-controls="curriculum-panel" aria-selected="false" tabindex="-1">Backend Systems</button>
+        <button type="button" role="tab" id="tab-q1" data-curriculum="q1" aria-controls="curriculum-panel" aria-selected="false" tabindex="-1">Architecture &amp; Full Stack</button>
+        <button type="button" role="tab" id="tab-academy" data-curriculum="academy" aria-controls="curriculum-panel" aria-selected="false" tabindex="-1">Engineering Projects</button>
+        <button type="button" role="tab" id="tab-node" data-curriculum="node" aria-controls="curriculum-panel" aria-selected="false" tabindex="-1">Node.js Fundamentals</button>
+        <button type="button" role="tab" id="tab-security" data-curriculum="security" aria-controls="curriculum-panel" aria-selected="false" tabindex="-1">Security Engineering</button>
+        <button type="button" role="tab" id="tab-red-readiness" data-curriculum="red-readiness-90" aria-controls="curriculum-panel" aria-selected="false" tabindex="-1">Red Team Readiness &amp; Defense</button>
+        <button type="button" role="tab" id="tab-reverse" data-curriculum="reverse-90" aria-controls="curriculum-panel" aria-selected="false" tabindex="-1">Reverse Engineering Foundations</button>
+        <button type="button" role="tab" id="tab-social" data-curriculum="social-90" aria-controls="curriculum-panel" aria-selected="false" tabindex="-1">Social Engineering Defense</button>
+        <button type="button" role="tab" id="tab-interview" data-curriculum="interview-90" aria-controls="curriculum-panel" aria-selected="false" tabindex="-1">Technical Interviews</button>
       </div>
+      </details>
       <p class="curriculum-pace" id="curriculum-pace"><span>Curriculum pace</span><strong>6 sessions/week</strong></p>
       <label id="budget-control" hidden>Study budget<select id="training-budget"><option value="15">15 hours/week</option><option value="25">25 hours/week</option><option value="35">35 hours/week</option></select></label>
-      <a href="./ielts.html" class="button primary" lang="en">IELTS · Band 9</a>
+      <a id="guide-case" class="button secondary">Applied exercise</a>
       <a href="./challenges.html" class="button secondary" id="track-challenges">Advanced challenges</a>
       <a id="track-studio" class="button secondary">Open coding studio</a>
     </div>
@@ -59,6 +69,7 @@
       <summary><span>Weekly planner</span><span id="plan-summary"></span></summary>
       <div id="plan-content"></div>
     </details>
+    <details id="help-panel" class="guide-help" hidden><summary>Ask for a study recommendation</summary><div id="detail-coach"></div></details>
     <div id="curriculum-loading" class="notice" hidden>
       <p id="curriculum-load-status" role="status"></p>
       <button class="button secondary" id="reload-curriculum" type="button" hidden>Reload workspace</button>
@@ -74,6 +85,7 @@
           <div class="hero-actions"><button class="button primary" id="start" type="button"></button><a class="button secondary" id="hero-roadmap" href="#roadmap">Explore roadmap <span class="arrow-icon" aria-hidden="true"></span></a></div>
         </div>
       </section>
+      <div id="workspace-coach" hidden></div>
       <section class="stats" id="workspace-stats" aria-label="Training statistics"></section>
       <div class="section-heading workspace-heading"><h2>Training desk</h2><time class="training-date" id="training-date"></time></div>
       <div id="principal-workspace" hidden></div>

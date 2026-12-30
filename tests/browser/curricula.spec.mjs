@@ -1,14 +1,15 @@
+import {openPicker} from './picker.mjs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect,test } from '@playwright/test';
 
 const tracks = [
-  {label:'Problem Solving',theme:'mastery-24',route:'mastery',title:'Problem Solving Mastery',color:'rgb(183, 161, 255)'},
-  {label:'Principal 90',theme:'principal-90',route:'principal',title:'Principal 90',color:'rgb(255, 146, 153)'},
-  {label:'DevOps 60',theme:'devops-60',route:'devops',title:'DevOps 60',color:'rgb(255, 218, 112)'},
-  {label:'Red Team Readiness',theme:'red-readiness-90',route:'red-readiness',title:'Red Team Readiness',color:'rgb(255, 154, 213)'},
-  {label:'Reverse Engineering 90',theme:'reverse-90',route:'reverse',title:'Reverse Engineering 90',color:'rgb(129, 236, 197)'},
-  {label:'Social Engineering',theme:'social-90',route:'social',title:'Social Engineering Defense',color:'rgb(114, 224, 244)'},
-  {label:'Interview 90',theme:'interview-90',route:'interview',title:'Interview Mastery 90',color:'rgb(138, 197, 255)'},
+  {label:'Problem Solving & Algorithms',theme:'mastery-24',route:'mastery',title:'Problem Solving & Algorithms',color:'rgb(183, 161, 255)'},
+  {label:'Principal Engineering',theme:'principal-90',route:'principal',title:'Principal Engineering',color:'rgb(255, 146, 153)'},
+  {label:'DevOps & Reliability',theme:'devops-60',route:'devops',title:'DevOps & Reliability',color:'rgb(255, 218, 112)'},
+  {label:'Red Team Readiness & Defense',theme:'red-readiness-90',route:'red-readiness',title:'Red Team Readiness & Defense',color:'rgb(255, 154, 213)'},
+  {label:'Reverse Engineering Foundations',theme:'reverse-90',route:'reverse',title:'Reverse Engineering Foundations',color:'rgb(129, 236, 197)'},
+  {label:'Social Engineering Defense',theme:'social-90',route:'social',title:'Social Engineering Defense',color:'rgb(114, 224, 244)'},
+  {label:'Technical Interviews',theme:'interview-90',route:'interview',title:'Technical Interviews',color:'rgb(138, 197, 255)'},
 ];
 
 const tab = (page,index) => page.getByRole('tab',{name:tracks[index].label,exact:true});
@@ -16,28 +17,31 @@ const active = page => page.getByRole('tab',{selected:true});
 
 test('curriculum tabs use the keyboard, preserve the section and follow browser history',async ({page}) => {
   await page.goto('/#mastery/practice');
-  await expect(active(page)).toHaveText('Problem Solving');
+  await openPicker(page);
+  await expect(active(page)).toHaveText('Problem Solving & Algorithms');
   await tab(page,0).focus();
   await page.keyboard.press('ArrowRight');
-  await expect(active(page)).toHaveText('Principal 90');
+  await expect(active(page)).toHaveText('Principal Engineering');
   await expect(active(page)).toBeFocused();
   await expect(page).toHaveURL(/#principal\/practice$/);
   await page.keyboard.press('End');
-  await expect(active(page)).toHaveText('Interview 90');
+  await expect(active(page)).toHaveText('Technical Interviews');
   await expect(page).toHaveURL(/#interview\/practice$/);
   await page.keyboard.press('Tab');
   await expect(page.getByLabel('Study budget')).toBeFocused();
   await page.goBack();
-  await expect(active(page)).toHaveText('Principal 90');
+  await expect(active(page)).toHaveText('Principal Engineering');
   await page.goBack();
-  await expect(active(page)).toHaveText('Problem Solving');
+  await openPicker(page);
+  await expect(active(page)).toHaveText('Problem Solving & Algorithms');
   await expect(page.getByRole('heading',{name:'Practice',level:1})).toBeVisible();
   await tab(page,0).focus();
   await page.keyboard.press('ArrowLeft');
-  await expect(active(page)).toHaveText('Interview 90');
+  await expect(active(page)).toHaveText('Technical Interviews');
   await expect(active(page)).toBeFocused();
   await page.keyboard.press('Home');
-  await expect(active(page)).toHaveText('Problem Solving');
+  await openPicker(page);
+  await expect(active(page)).toHaveText('Problem Solving & Algorithms');
   await expect(active(page)).toBeFocused();
 });
 
@@ -46,6 +50,7 @@ test('the shared workspace and accent cover every track at desktop and small wid
     await page.setViewportSize({width,height:900});
     for (const [index,track] of tracks.entries()) {
       await page.goto('/#'+track.route+'/workspace');
+      await openPicker(page);
       await expect(tab(page,index)).toHaveAttribute('aria-selected','true');
       const workspace = page.locator('#workspace');
       await expect(workspace.getByRole('heading',{name:track.title,level:1,exact:true})).toBeVisible();
@@ -74,19 +79,21 @@ test('the opening route loads its own catalog and rapid switching ignores stale 
   });
   try {
     await page.goto('/#mastery/workspace');
-    await expect(page.getByRole('heading',{name:'Problem Solving Mastery',exact:true})).toBeVisible();
+    await expect(page.getByRole('heading',{name:'Problem Solving & Algorithms',exact:true})).toBeVisible();
     expect(loaded('principal')).toBe(false);
     expect(loaded('interview')).toBe(false);
 
+    await openPicker(page);
     await tab(page,6).click();
     await expect(page.getByText('Loading curriculum…')).toBeVisible();
     await tab(page,0).click();
-    await expect(page.getByRole('heading',{name:'Problem Solving Mastery',exact:true})).toBeVisible();
+    await expect(page.getByRole('heading',{name:'Problem Solving & Algorithms',exact:true})).toBeVisible();
     const arrived = page.waitForResponse(response => response.url().endsWith(pathFor('interview')));
     resume();
     await arrived;
-    await expect(active(page)).toHaveText('Problem Solving');
-    await expect(page.getByRole('heading',{name:'Interview Mastery 90',exact:true})).toHaveCount(0);
+    await openPicker(page);
+    await expect(active(page)).toHaveText('Problem Solving & Algorithms');
+    await expect(page.getByRole('heading',{name:'Technical Interviews',exact:true})).toHaveCount(0);
 
     await page.goto('/#interview/exercise/algorithm-1-1');
     await expect(page.getByRole('dialog',{name:'Reverse words'})).toBeVisible();

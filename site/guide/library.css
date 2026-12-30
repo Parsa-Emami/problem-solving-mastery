@@ -1,0 +1,106 @@
+.topbar-inner:has(.navigation[hidden]) { display:flex; justify-content:space-between }
+.guide-head input::placeholder { color:var(--muted); opacity:1 }
+/* Directory and local tutors. Colours inherit the selected course theme. */
+.guide-nav,#language-nav,.guide-tools { display:flex; align-items:center; flex-wrap:wrap; gap:.6rem 1.2rem }
+.guide-nav { padding-bottom:.92rem; margin:0 0 1rem; border-bottom:1px solid var(--line); font-size:.94rem; font-weight:720 }
+.guide-nav a,#language-nav a { display:flex; align-items:center; min-height:38px; color:var(--muted) }
+.guide-nav a:first-child { margin-inline-end:auto; gap:.68rem; color:var(--text) }
+.guide-nav a:last-child { color:var(--mint) }
+.guide-nav a[aria-current],.guide-nav a:hover,#language-nav a:hover { color:var(--accent-text); text-decoration:underline; text-underline-offset:.35rem }
+.guide-grid { width:16px; height:16px; background:linear-gradient(90deg,transparent 43%,var(--bg) 43% 57%,transparent 57%),linear-gradient(0deg,transparent 43%,var(--bg) 43% 57%,transparent 57%),var(--accent); border-radius:3px }
+#language-nav { margin:0 0 1rem; font-weight:650; font-size:.91rem }
+#track-picker { flex:1 1 20rem; min-width:0 }
+#track-picker[open] { flex-basis:100% }
+#track-picker summary { display:flex; align-items:center; justify-content:space-between; gap:.7rem; cursor:pointer; min-height:48px; background:var(--panel); border-radius:12px; border:1px solid var(--strong-line); padding:.5rem .85rem }
+#track-picker[open] summary { margin-bottom:.5rem }
+#track-picker summary::-webkit-details-marker { display:none }
+.guide-current { font-family:var(--display); font-weight:700; color:var(--accent-text); line-height:1.2 }
+.guide-switch { display:inline-flex; align-items:center; justify-content:end; gap:.55rem; font-size:.78rem; color:var(--muted); font-weight:650; text-align:end }
+.guide-switch::after { content:""; flex:none; width:.42rem; height:.42rem; border:solid currentColor; border-width:0 2px 2px 0; transform:rotate(45deg); margin:0 .15rem .18rem }
+#track-picker[open] .guide-switch::after { transform:rotate(-135deg); margin-top:.35rem }
+#track-controls { gap:.62rem }
+#track-controls > .button { font-size:.8rem; min-height:42px; padding:.48rem .72rem }
+#track-controls .curriculum-pace,#track-controls label { margin:0 }
+#track-controls .curriculum-pace span { display:none }
+#track-picker .curriculum-tabs { grid-template-columns:repeat(4,minmax(0,1fr)); gap:.28rem }
+#track-picker .curriculum-tabs button { text-align:left; justify-content:flex-start; padding:.6rem; line-height:1.36; font-size:.82rem; gap:.6rem }
+.guide-coach { display:flex; gap:1rem 2rem; flex-wrap:wrap; align-items:center; padding:1.2rem 1.4rem; margin-top:1rem; background:linear-gradient(100deg,var(--accent-surface),var(--panel) 65%); border:1px solid var(--accent-line); border-radius:16px }
+.guide-copy { flex:1 1 22rem; min-width:0; overflow-wrap:anywhere }
+.guide-meta,.guide-kicker { font:650 .76rem/1.55 var(--mono); letter-spacing:.055em; color:var(--accent-text) }
+.guide-title { display:block; margin:.38rem 0; font:670 1.17rem/1.36 var(--display) }
+.guide-why,.guide-method { font-size:.88rem; color:var(--muted) }
+.guide-actions { flex:0 1 auto; min-width:0 }
+.guide-method { margin-top:.4rem; max-width:38rem }
+.guide-method summary,.guide-help summary { width:fit-content; cursor:pointer; font-weight:650; min-height:36px; align-content:center; color:var(--accent-text) }
+.guide-method p { margin-block:.65rem; overflow-wrap:anywhere }
+.guide-help { margin:0 0 1rem; font-size:.9rem }
+.guide-library { padding:.3rem 0 4rem; --accent:var(--violet) }
+.guide-head { display:flex; flex-wrap:wrap; align-items:end; justify-content:space-between; gap:1.4rem; margin:1.3rem 0 }
+.guide-lead,.guide-head label { min-width:0 }
+.guide-head label,.guide-options label { color:var(--muted); font-size:.87rem; font-weight:700; display:grid; gap:.35rem; width:min(100%,23rem) }
+.guide-head input,.guide-options select,.guide-check select,.guide-check textarea { display:block; width:100%; min-width:0; min-height:46px; background:var(--field); color:var(--text); border:1px solid var(--strong-line); border-radius:10px; font-size:1rem; padding:.7rem; font-weight:500 }
+.guide-library h1 { margin-top:.58rem; font-size:clamp(2rem,5.6vw,4rem); letter-spacing:-.062em }
+.guide-library h2 { font-size:1.32rem; line-height:1.22; letter-spacing:-.025em }
+.guide-topics,.guide-results { display:grid; gap:1rem; grid-template-columns:repeat(3,minmax(0,1fr)); margin-block:1.2rem 2.1rem }
+.guide-topic,.guide-tile,.guide-path,.guide-check { border:1px solid var(--strong-line); background:var(--panel); border-radius:16px; min-width:0; overflow-wrap:anywhere }
+.guide-topic,.guide-tile { display:flex; flex-direction:column; --tint:var(--violet); background:linear-gradient(135deg,color-mix(in srgb,var(--tint) 7%,var(--panel)),var(--panel) 75%) }
+[data-group="systems"] { --tint:var(--blue) }
+[data-group="platform"] { --tint:var(--yellow) }
+[data-group="security"] { --tint:var(--red) }
+[data-group="languages"] { --tint:var(--mint) }
+[data-group="career"] { --tint:var(--peach) }
+[data-group="ielts"] { --tint:#72e0f4 }
+.guide-topic { padding:1.2rem 1.3rem; gap:.65rem }
+.guide-topic:hover,.guide-tile:focus-within,.guide-tile:hover { border-color:var(--tint) }
+.guide-symbol { display:flex; align-items:center; justify-content:space-between; margin-bottom:.66rem; font:650 .82rem var(--mono); color:var(--tint) }
+.guide-symbol svg { fill:none; stroke:currentColor; stroke-width:1.7; stroke-linejoin:round; stroke-linecap:round; width:42px; height:42px; padding:9px; border-radius:12px; background:color-mix(in srgb,var(--tint) 10%,var(--panel)) }
+.guide-library p:not(.guide-kicker) { line-height:1.8; color:var(--muted); font-size:.94rem }
+.guide-library [lang="fa"] { font-family:Tahoma,sans-serif; text-align:start }
+.guide-library .guide-topic p { text-align:left }
+.guide-path { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem 1.65rem; padding:1.1rem; margin:.8rem 0 1rem }
+.guide-options { min-width:0; max-width:100% }
+.guide-path ol { display:flex; padding:0; margin:.8rem 0; gap:.66rem 2rem; flex-wrap:wrap; list-style-position:inside; font-size:.95rem }
+.guide-path li::marker { font-family:var(--mono); color:var(--muted) }
+.guide-text { font-size:.92rem; font-weight:700; color:var(--accent-text); text-underline-offset:.25em; overflow-wrap:anywhere }
+.guide-text:hover { text-decoration:underline }
+.guide-tools { gap:.5rem 1.35rem }
+.guide-tools a { display:inline-flex; align-items:center; min-height:32px; max-width:100% }
+.guide-extras { margin-bottom:1.1rem }
+.guide-tile :is(small,.guide-text) { color:var(--tint) }
+.guide-tile small { font:600 .82rem var(--mono) }
+.guide-tile h2 { margin:.6rem 0 }
+.guide-main-link { flex:1; padding:1.15rem 1.25rem .85rem }
+.guide-tile .guide-tools { margin-inline:1.2rem; padding:.58rem 0; border-top:1px solid var(--line); justify-content:space-between }
+.guide-tile .guide-tools a { font-size:.82rem }
+.guide-exercise { max-width:800px; margin:auto; padding:0 0 4rem; line-height:2; font-family:Tahoma,sans-serif; overflow-wrap:anywhere }
+.guide-exercise :is(h1,h2,h3) { font-family:inherit; line-height:1.55; letter-spacing:normal; margin:1rem 0 .5rem }
+.guide-exercise .button { letter-spacing:normal; margin:.6rem 0 }
+.guide-check { display:grid; gap:.65rem; padding:clamp(.9rem,3vw,1.6rem); margin:1.2rem 0 }
+.guide-check fieldset { padding:0; min-width:0; border:none }
+.guide-check legend { font-weight:bold; margin-bottom:.6rem }
+.guide-check fieldset label { display:flex; gap:.75rem; align-items:center; background:var(--field); border:1px solid var(--line); padding:.4rem .86rem; margin:.4rem 0; border-radius:10px; cursor:pointer }
+.guide-check fieldset label:has(:checked) { border-color:var(--accent); background:var(--accent-surface) }
+.guide-feedback { color:var(--accent-text) }
+.guide-check label,.guide-check .button { min-width:0 }
+.guide-check input { accent-color:var(--accent); width:18px; height:18px; flex-shrink:0 }
+@media(max-width:980px) {
+  #track-picker { flex-basis:100% }
+  .guide-topics,.guide-results { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  #track-picker .curriculum-tabs { grid-template-columns:repeat(3,minmax(0,1fr)) }
+}
+@media(max-width:680px) {
+  .guide-coach { padding:1rem }
+  .guide-topics,.guide-results { grid-template-columns:1fr; gap:.7rem }
+  .guide-nav { gap:.15rem .8rem; font-size:.83rem; margin-bottom:.7rem; padding-bottom:.6rem }
+  .guide-symbol { margin:0 }
+  #track-picker .curriculum-tabs { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  #track-controls > .button { flex:auto }
+  .guide-topic { padding:.88rem 1rem }
+  .guide-topic h2 { font-size:1.16rem }
+  .guide-topic p { margin:0 }
+  .guide-head { gap:1rem }
+}
+@media(max-width:400px) {
+  .guide-nav a:first-child { flex:1 0 100% }
+  #track-picker .curriculum-tabs button { font-size:.78rem; gap:.32rem; padding:.45rem }
+}
