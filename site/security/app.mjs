@@ -102,7 +102,9 @@ function overview(role){
     p(due.length?fa(due.length)+' مرور سررسیده':'مرور سررسیده نداری.'));
   const title=role?.fa??'مهندسی امنیت و بک‌اند';
   const intro=role?.focus??'از ردیابی یک درخواست تا تصمیم انتشار امن، با داده‌های ساختگی تمرین کن و برای نقش دلخواهت یک پروژهٔ قابل دفاع بساز.';
-  const nextLink=next?action((next.review?'مرور · ':'ادامه · ')+next.unit.title,unitURL(next.unit,role),true)
+  const started=path.some(u=>state.records[u.id]);
+  const prompt=next?.review?'مرور':started?'ادامه':'شروع';
+  const nextLink=next?action(prompt+' · '+next.unit.title,unitURL(next.unit,role),true)
     :action('انتخاب پروژه',role?'#project/'+role.id:'#roles',true);
   const countText=role?fa(role.weeks.length)+' هفتهٔ منتخب و '+fa(path.length-role.weeks.length)+' کارگاه':
     '۲۴ هفته، ۸ کارگاه تکمیلی و ۷ پروژهٔ شغلی';

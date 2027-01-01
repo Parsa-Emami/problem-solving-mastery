@@ -17,6 +17,7 @@ test('security library leads to a filterable role path on a phone and preserves 
   await page.getByLabel('Search courses').fill('Proofpoint');
   await page.locator('.guide-tile a[href="./security.html"]').click();
   await expect(page.locator('.unit')).toHaveCount(32);
+  await expect(page.locator('.hero .primary')).toContainText('شروع');
   await layout(page);
   await page.getByLabel('مسیر یادگیری').selectOption('cyber');
   await expect(page).toHaveURL(/#path\/cyber$/);
