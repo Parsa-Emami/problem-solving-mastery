@@ -1,13 +1,13 @@
 import {studio as s} from './studios-sources.mjs';
 
 export const controls={
-  'security-lab':s('آزمایش سیاست قرنطینه پیش از انتشار',
-    'در نمونهٔ مصنوعی ۲۰۰ پیام، ۱۰ پیام مشکوک را بازبین تأیید کرده است. سیاست جدید ۸ پیام مشکوک و ۲ پیام عادی را نگه می‌دارد. هدف تیم، حفظ دست‌کم ۹۰ درصد پیام‌های مشکوک در قرنطینه است.',
-    ['روی کاغذ پیام‌های نگه‌داشته و آزادشده را در دو ستون بنویس و هر ستون را به عادی و مشکوک تفکیک کن.','با افزودن یک پیام مشکوک دیگر به قرنطینه و ثابت نگه داشتن سایر برچسب‌ها، معیار انتشار را دوباره بسنج.'],
-    ['جدول چهاربخشی با مجموع ۲۰۰ و دو مخرج جدا برای دقت و فراخوانی','تصمیم انتشار پیش و پس از اصلاح همراه با یک شاخص برای اثر روی نامه‌های عادی'],
-    'کدام ارزیابی از سیاست نخست درست است؟',
-    ['فراخوانی ۹۹ درصد است و می‌توان منتشر کرد','فراخوانی ۸۰ درصد است و انتشار متوقف می‌شود','فراخوانی ۱۰۰ درصد است چون ۱۰ پیام نگه داشته شد'],1,
-    ['پیام عادیِ سالم وارد مخرج فراخوانی نمی‌شود.','از ده پیام مشکوک هشت مورد شناسایی شده است. برای رسیدن به هدف، نه مورد لازم است.','دو پیام از ده پیام نگه‌داشته‌شده عادی‌اند و دو مورد مشکوک آزاد شده‌اند.'],'alerting'),
+  'security-lab':s('Test a quarantine policy before rollout',
+    'A reviewer labels 10 of 200 synthetic messages as suspicious. A proposed rule holds eight suspicious messages and two legitimate ones. The team requires quarantine for at least 90% of suspicious mail.',
+    ['Create a table with columns for held and released mail and rows for legitimate and suspicious messages.','Move one more suspicious message into quarantine, keeping the labels unchanged. Recheck the release criterion.'],
+    ['A four-cell table totaling 200 messages, with separate denominators for precision and recall','A release decision before and after the change and one measure of impact on legitimate mail'],
+    'How does the original policy perform?',
+    ['Recall is 99%. Proceed with rollout.','Recall is 80%. Hold the release.','Recall is 100% because ten messages were held.'],1,
+    ['Only messages labeled suspicious belong in the recall denominator.','The rule catches eight of ten suspicious messages. It needs to catch at least nine.','Two held messages are legitimate and two suspicious messages were released.'],'alerting'),
   appsec:s('قرارداد اجازه برای گزارش سفارش',
     'سیاست یک فروشگاه فرضی، مشاهدهٔ سفارش را برای مالک و کارشناس مأمور همان پرونده مجاز می‌کند. بقیه فقط می‌توانند فهرست عمومی کالاها را ببینند.',
     ['برای چهار نقش مالک، مهمان، کارشناس مأمور و کارشناس دیگر جدول تصمیم بنویس.','با یک تابع خالص روی دادهٔ ساختگی، خروجی مجاز هر نقش و حالت نقش ناشناخته را بررسی کن.'],

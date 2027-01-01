@@ -1,35 +1,35 @@
 // Applied extensions use synthetic, precomputed reports. No account, cloud or live system is needed.
 export const platformSources = {
-  tGuard: ['AWS · GuardDuty', 'https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html', 'یک نمونهٔ تشخیص رفتاری انتخاب کن و بنویس برای تأیید اثر آن به چه شاهد دیگری نیاز داری.'],
-  tHub: ['AWS · Security Hub CSPM', 'https://docs.aws.amazon.com/securityhub/latest/userguide/what-is-securityhub.html', 'یافته‌های سرویس‌های متصل را از نتیجهٔ کنترل‌های خود مرکز جدا کن.'],
-  tAnalyzer: ['AWS · IAM Access Analyzer', 'https://docs.aws.amazon.com/IAM/latest/UserGuide/what-is-access-analyzer.html', 'دامنهٔ اعتماد و معنای دسترسی خارجی را برای یک نقش مشترک توضیح بده.'],
-  tInspector: ['AWS · Amazon Inspector', 'https://docs.aws.amazon.com/inspector/latest/user/what-is-inspector.html', 'دامنهٔ بارهای کاری تحت بررسی را بخوان و مشخص کن کدام یافته نیاز به تأیید نسخهٔ در حال اجرا دارد.'],
-  tTrail: ['AWS · CloudTrail concepts', 'https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-concepts.html', 'رویداد مدیریت و رویداد داده را مقایسه کن و برای هر نوع یک پرسش ممیزی بنویس.'],
-  tFlow: ['AWS · VPC Flow Logs', 'https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html', 'مشخص کن گزارش جریان چه اطلاعاتی دربارهٔ رابط شبکه دارد و برای تأیید رفتار برنامه چه مدرک دیگری لازم است.'],
-  tTests: ['GitLab · Application security testing', 'https://docs.gitlab.com/user/application_security/', 'تفاوت بررسی کد، وابستگی و رفتار برنامهٔ آزمایشی را بر اساس ورودی، زمان اجرا و دامنهٔ گزارش خلاصه کن.'],
-  tPlan: ['HashiCorp · Terraform policy enforcement', 'https://developer.hashicorp.com/terraform/cloud-docs/workspaces/policy-enforcement', 'برای یک برنامهٔ تغییر زیرساخت، یک قاعدهٔ توصیه‌ای و یک قاعدهٔ توقف اجباری تعریف کن.'],
-  tJenkins: ['Jenkins · Pipeline syntax', 'https://www.jenkins.io/doc/book/pipeline/syntax/', 'کاربرد بخش‌های stages و post و حالت always را برای حفظ گزارش اجرای ناموفق بررسی کن.'],
-  tActions: ['GitHub Actions · Workflow artifacts', 'https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts', 'روش انتخاب اجرای درست و محدودیت مدت نگهداری خروجی را در طرح بایگانی لحاظ کن.'],
-  tDeps: ['GitHub · Dependency review', 'https://docs.github.com/en/code-security/concepts/supply-chain-security/dependency-review', 'گزارش تغییر وابستگی‌های مستقیم و غیرمستقیم را با فهرست کل وابستگی‌های نسخه مقایسه کن.'],
-  tReview: ['GitHub Copilot · Agentic code review', 'https://docs.github.com/en/copilot/concepts/agent-capabilities/agent-powered-workflows-and-operations/code-review', 'شیوهٔ مرور تغییر و گزارش پیشنهاد را بخوان و دو تصمیمی را بنویس که در تمرین باید در اختیار انسان بماند.'],
-  tPermissions: ['GitHub Apps · Choosing permissions', 'https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/choosing-permissions-for-a-github-app', 'رویداد لازم برای آغاز بازبینی و حداقل دسترسی به مخزن را مشخص کن.'],
-  tProtected: ['GitHub · Protected branches', 'https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches', 'تفاوت بازبینی الزامی، آزمون الزامی و تأیید قدیمی پس از تغییر کد را مرور کن.'],
-  tPolicy: ['AWS IAM · Policy evaluation logic', 'https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html', 'در مثال‌های منبع، اثر منع صریح را روی یک درخواست نشان بده و مشخص کن کدام بخش از تصمیم به مدل رتبه‌بندی مربوط نیست.'],
-  tShadow: ['Amazon SageMaker AI · Shadow tests', 'https://docs.aws.amazon.com/sagemaker/latest/dg/shadow-tests.html', 'مسیر یک درخواست را در نسخهٔ جاری و آزمایشی دنبال کن. مشخص کن کدام خروجی به تصمیم واقعی راه می‌یابد.'],
-  tCanary: ['Amazon SageMaker AI · Canary traffic shifting', 'https://docs.aws.amazon.com/sagemaker/latest/dg/deployment-guardrails-blue-green-canary.html', 'برای انتقال سهم کوچک ترافیک، بازهٔ مشاهده و دو شرط بازگشت را طراحی کن.'],
-  tMonitor: ['Google ML Crash Course · Monitoring pipelines', 'https://developers.google.com/machine-learning/crash-course/production-ml-systems/monitoring', 'برای دادهٔ خام، ویژگی تبدیل‌شده و نتیجهٔ مدل هر کدام یک معیار پایش مستقل تعریف کن.']
+  tGuard: ['AWS · GuardDuty', 'https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html', 'Choose a behavioral detection example and identify the additional evidence needed to confirm its impact.'],
+  tHub: ['AWS · Security Hub CSPM', 'https://docs.aws.amazon.com/securityhub/latest/userguide/what-is-securityhub.html', 'Separate findings imported from connected services from results of the hub’s own controls.'],
+  tAnalyzer: ['AWS · IAM Access Analyzer', 'https://docs.aws.amazon.com/IAM/latest/UserGuide/what-is-access-analyzer.html', 'Define the zone of trust for a shared role and explain what external access means in that context.'],
+  tInspector: ['AWS · Amazon Inspector', 'https://docs.aws.amazon.com/inspector/latest/user/what-is-inspector.html', 'Review covered workloads and identify a finding that requires confirmation of the running version.'],
+  tTrail: ['AWS · CloudTrail concepts', 'https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-concepts.html', 'Compare management and data events. Write an audit question for each type.'],
+  tFlow: ['AWS · VPC Flow Logs', 'https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html', 'Determine what a flow record says about a network interface and what evidence would confirm application behavior.'],
+  tTests: ['GitLab · Application security testing', 'https://docs.gitlab.com/user/application_security/', 'Compare static, dependency and dynamic checks by input, when they run and the scope of their reports.'],
+  tPlan: ['HashiCorp · Terraform policy enforcement', 'https://developer.hashicorp.com/terraform/cloud-docs/workspaces/policy-enforcement', 'For one infrastructure change plan, define an advisory rule and a mandatory release blocker.'],
+  tJenkins: ['Jenkins · Pipeline syntax', 'https://www.jenkins.io/doc/book/pipeline/syntax/', 'Explore stages, post and always to decide how to keep reports when a build fails.'],
+  tActions: ['GitHub Actions · Workflow artifacts', 'https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts', 'Account for run selection and artifact retention limits in your archive plan.'],
+  tDeps: ['GitHub · Dependency review', 'https://docs.github.com/en/code-security/concepts/supply-chain-security/dependency-review', 'Compare the direct and transitive dependency changes in a review with a complete dependency inventory for the release.'],
+  tReview: ['GitHub Copilot · Agentic code review', 'https://docs.github.com/en/copilot/concepts/agent-capabilities/agent-powered-workflows-and-operations/code-review', 'Trace how a change becomes a review suggestion. Identify two decisions reserved for humans in the exercise.'],
+  tPermissions: ['GitHub Apps · Choosing permissions', 'https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/choosing-permissions-for-a-github-app', 'Identify the triggering event and minimum repository permissions needed to begin review.'],
+  tProtected: ['GitHub · Protected branches', 'https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches', 'Compare required reviews and status checks. Examine how a new change affects an earlier approval.'],
+  tPolicy: ['AWS IAM · Policy evaluation logic', 'https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html', 'Trace an explicit deny through a sample request and identify the authorization decision that remains independent of ranking.'],
+  tShadow: ['Amazon SageMaker AI · Shadow tests', 'https://docs.aws.amazon.com/sagemaker/latest/dg/shadow-tests.html', 'Follow one request through current and candidate versions. Identify which output can affect a live decision.'],
+  tCanary: ['Amazon SageMaker AI · Canary traffic shifting', 'https://docs.aws.amazon.com/sagemaker/latest/dg/deployment-guardrails-blue-green-canary.html', 'Define an observation window and two rollback conditions before shifting a small share of traffic.'],
+  tMonitor: ['Google ML Crash Course · Monitoring pipelines', 'https://developers.google.com/machine-learning/crash-course/production-ml-systems/monitoring', 'Choose one monitoring metric each for raw data, transformed features and model output.']
 };
 
 export const platform = [
   {
-    id:'aws', title:'پیوند شواهد هویت، بار کاری و شبکه در AWS', term:'AWS security posture & telemetry',
-    objective:'برای یک سرویس ابری، تغییر سیاست، هشدار رفتاری، یافتهٔ نسخه و جریان شبکه را کنار هم بگذار و دو گزارش تکراری را از شواهد مستقل تشخیص بده.',
+    id:'aws', title:'Correlate identity, workload and network evidence in AWS', term:'AWS security posture & telemetry',
+    objective:'Connect a policy change, behavior alert, software finding and network flow for one cloud service. Distinguish duplicate reports from independent evidence.',
     lesson:[
-      'برای پاسخ به پرسش «چه چیزی عوض شد؟» رویداد مدیریتی CloudTrail را با حساب، منطقه، هویت اجراکننده و زمان مرتبط کن. برای پرسش «سیاست چه دسترسی‌ای می‌دهد؟» از یافتهٔ IAM Access Analyzer و تعریف محدودهٔ اعتماد استفاده کن. مجوز احتمالی برای یک هویت بیرونی شاهد استفادهٔ واقعی از مجوز نیست. برای بررسی استفاده، ابتدا مطمئن شو ثبت رویداد متناسب با عملیات موردنظر فعال بوده و آن بازه را پوشش می‌دهد.',
-      'GuardDuty رفتار مشکوک را گزارش می‌کند. Inspector وضعیت آسیب‌پذیری نرم‌افزار یا مواجههٔ شبکه در بارهای پشتیبانی‌شده را بررسی می‌کند. Security Hub CSPM هم نتایج کنترل‌های خودش و یافته‌های دریافتی از سرویس‌های متصل را کنار هم می‌آورد. برای جلوگیری از دوباره‌شماری، شناسهٔ یافتهٔ اصلی و منبع را همراه حساب و منطقه نگه دار. وضعیت هر نسخهٔ گزارش را با زمان به‌روزرسانی آن مقایسه کن.',
-      'برای ارزیابی شبکهٔ خصوصی مجازی یا VPC، قواعد مؤثر گروه امنیتی و مسیر شبکه را با گزارش جریان رابط همان دارایی تطبیق بده. پذیرش جریان فقط از تصمیم شبکه خبر می‌دهد. برای نتیجهٔ ورود یا دریافت داده به رویداد برنامه نیاز داری. اگر ثبت در بخشی از بازه قطع بوده، این شکاف را مستقل از نتیجهٔ تحلیل ثبت کن.'
+      'To find what changed, match a CloudTrail management event to the account, region, acting identity and time. To establish what a policy permits, examine an IAM Access Analyzer finding and its zone of trust. Potential access by an external identity leaves actual usage unresolved. Before drawing conclusions about usage, confirm that the right type of event logging covered the operation and time window.',
+      'GuardDuty reports suspicious behavior. Inspector checks supported workloads for software vulnerabilities or network exposure. Security Hub CSPM brings together results from its own controls and findings from connected services. To avoid double counting, retain the original finding ID and source alongside account and region. Compare the status of each report version with its update time.',
+      'For a virtual private cloud (VPC), compare effective security group rules and the network route with flow records for the asset’s interface. An accepted flow describes a network decision. To confirm login or data receipt you need application events. Record any gaps in logging separately from the conclusions of your review.'
     ],
-    example:'دو گزارش با شناسهٔ یکسان از دو حساب مجزا به مرکز می‌رسد. نام نمایشی سرویس در هر دو حساب «رسید» است. با افزودن حساب و منطقه به کلید تشخیص تکرار، دو پرونده نگه می‌داریم. بازنشر همان یافتهٔ حساب اول در مرکز فقط یک ارجاع به پروندهٔ اول اضافه می‌کند.',
+    example:'Reports arrive at the hub from two accounts with the same finding ID and the service display name Receipts. Including account and region in the deduplication key preserves two cases. A hub copy of the first account’s finding adds only a reference to the first case.',
     fixture:`UTC / account PROD / region R1 / trust zone PROD
 Inventory: worker W1 uses role Pay, interface EN1
 10:00 CloudTrail  C1  deployer changed trust policy for Pay
@@ -42,26 +42,26 @@ Inventory: worker W1 uses role Pay, interface EN1
 Approved egress: billing only / destination mapping missing
 Application audit unavailable 10:02-10:07`,
     steps:[
-      'هفت سطر را به یافتهٔ اصلی، رونوشت تجمیعی یا شاهد زمینه‌ای تقسیم کن. برای هر رونوشت کلید ارجاع به اصل و برای هر شاهد کلید پیوند به دارایی را بنویس.',
-      'برای تغییر اعتماد، ارتباط با مقصد مجاز و دسترسی به داده سه ادعای مستقل با وضعیت معلوم یا نامعلوم بنویس. برای هر ابهام، منبع لازم و محدودهٔ زمانی را مشخص کن.',
-      'یک برنامهٔ بررسی محلی تهیه کن که شامل تطبیق با تغییر مصوب، تأیید نسخهٔ فعال، آزمون فرضی مسیر مجاز و مسیر خارج از دامنه و شاهد خاتمهٔ هر پرونده باشد. گزارش تازه از تغییر وضعیت همان مسئله را با نسخهٔ تکراری اشتباه نگیر.'
+      'Classify seven rows as original findings, aggregate copies or contextual evidence. Give each copy a reference key to its source and each context record a key to the asset.',
+      'Assess three separate claims about a trust change, communication with an approved destination and data access. Mark each as known or unknown. For each uncertainty, name the evidence source and time range needed.',
+      'Plan a local review covering the approved change, active version, hypothetical allowed and out-of-scope paths, and closure evidence for each case. Preserve status updates for existing issues while deduplicating repeated reports.'
     ],
-    evidence:'دفتر هفت رکورد با سه یافتهٔ اصلی، دو ارجاع و دو شاهد زمینه‌ای، سه ادعای مستدل و شرایط بستن هر مورد را ارائه کن. همهٔ داده‌ها ساختگی‌اند.',
-    transfer:'در حساب آزمایش هم یافته‌ای با شناسهٔ G5 ظاهر می‌شود. قاعدهٔ نگهداری سوابق را با این مورد و یک رونوشت دیررس از حساب تولید آزمایش کن.',
-    question:'گزارش جریان شبکه یک اتصال پذیرفته‌شده را نشان می‌دهد ولی دادهٔ مقصد و گزارش برنامه موجود نیست. کدام نتیجه قابل دفاع است؟',
-    options:['انتقال اطلاعات مشتری با موفقیت انجام شده است','شبکه عبور جریان را پذیرفته است و برای تعیین مقصد مجاز و اثر برنامه شاهد بیشتری لازم است','وجود جریان روی درگاه ۴۴۳ مجاز بودن مقصد را ثابت می‌کند'],
-    correct:1, why:'تصمیم شبکه، مجوز کسب‌وکار و نتیجهٔ برنامه سه موضوع جدا هستند. حتی نزدیکی زمانی یک هشدار رفتاری به جریان، رابطهٔ علت و معلولی را به‌تنهایی اثبات نمی‌کند.',
+    evidence:'Deliver a seven-record ledger with three findings, two references and two contextual records. Supply three supported claims and closure criteria for each case. Use only synthetic data.',
+    transfer:'A test account also reports finding G5. Test your history rules against this event and a delayed production copy.',
+    question:'A network flow was accepted, but destination mapping and application logs are missing. Which conclusion can you support?',
+    options:['Customer data was transferred successfully.','The network accepted the flow. Destination authorization and application impact still need evidence.','Port 443 proves the destination was authorized.'],
+    correct:1, why:'Network outcomes, business permissions and application results require separate evidence. Even a behavioral alert close in time to a flow cannot establish causation by itself.',
     sources:['tGuard','tHub','tAnalyzer','tInspector','tTrail','tFlow']
   },
   {
-    id:'pipeline', title:'یک سیاست انتشار برای دو خط ساخت', term:'IaC, SAST, SCA & DAST gates',
-    objective:'گزارش‌های آمادهٔ دو اجرای Jenkins و GitHub Actions را با سیاست یکسان ارزیابی کن و علت توقف یا مجوز انتشار را قابل بازبینی نگه دار.',
+    id:'pipeline', title:'Apply one release policy to two pipelines', term:'IaC, SAST, SCA & DAST gates',
+    objective:'Evaluate prepared Jenkins and GitHub Actions reports against the same policy. Record enough detail for a reviewer to reconstruct any release or hold.',
     lesson:[
-      'چهار بررسی به پرسش‌های متفاوتی پاسخ می‌دهند. سیاست زیرساخت به‌صورت کد یا IaC روی برنامهٔ تغییر می‌سنجد آیا منابع و مجوزها در دامنهٔ مصوب می‌مانند. تحلیل ایستای کد یا SAST الگوهای کد را ارزیابی می‌کند. تحلیل اجزای نرم‌افزار یا SCA نسخهٔ وابستگی‌های مستقیم و غیرمستقیم را با دادهٔ شناخته‌شده تطبیق می‌دهد. بررسی پویای برنامه یا DAST رفتار نسخهٔ اجراشده در محیط آزمایشی مجاز را می‌سنجد. اینجا فقط گزارش‌های مصنوعیِ از پیش آماده را بررسی می‌کنی.',
-      'در دو خط ساخت، قرارداد مشترک گزارش را با شناسهٔ تغییر، خروجی ساخت، برنامهٔ زیرساخت، محیط هدف، ابزار، زمان و نسخهٔ سیاست تعریف کن. نتیجهٔ بررسی کد را از مسیر ثبت‌شدهٔ ساخت به خروجی مربوط پیوند بده. گزارش پویا باید به همان خروجی اجراشده در محیط آزمایش اشاره کند. اگر گزارشی ناقص، قدیمی یا متعلق به خروجی دیگر است، مجوز انتشار تا تکمیل شواهد متوقف می‌ماند. توقف ابزار و یافتن نقض سیاست دو علت مستقل‌اند.',
-      'در Jenkins مرحلهٔ جمع‌آوری گزارش را طوری طراحی کن که در صورت شکست هم اجرا شود. در GitHub Actions نیز ثبت مدرک را از مجاز شدن انتشار جدا نگه دار. خروجی بایگانی باید شامل تصمیم، علت، مسئول و زمان بازبینی باشد. دسترسی و مدت نگهداری را محدود کن و مقادیر حساس را در گزارش قرار نده. بایگانی موفق جای تأیید بررسی‌ها را نمی‌گیرد.'
+      'Four checks answer different questions. An infrastructure as code (IaC) policy evaluates a change plan against approved resource and permission boundaries. Static application security testing (SAST) inspects code patterns. Software composition analysis (SCA) compares direct and transitive dependency versions with known data. Dynamic application security testing (DAST) observes the running build in an authorized test environment. Here you review precomputed synthetic reports only.',
+      'Use a shared report contract for both pipelines. Include revision, build artifact, infrastructure plan, target environment, tool, timestamp and policy version. Link code checks to artifacts through the recorded build history. The dynamic report must identify the actual artifact exercised in test. Hold the release when a report is incomplete, stale or bound to another artifact. Record tool failures separately from confirmed violations.',
+      'In Jenkins, collect reports even when a stage fails. In GitHub Actions, keep evidence collection independent of deployment approval. Archive the decision, rationale, owner and review time. Limit retention and access, and omit sensitive values. Confirm each check on its own merits even when archiving succeeds.'
     ],
-    example:'تغییر ۸ دو بار ساخته شد و خروجی‌های الف و ب پدید آمدند. نتیجهٔ آزمون پویای الف برای ب قابل استفاده نیست مگر آنکه هویت یکسان خروجی‌ها و شرایط اجرای آزمون اثبات شود. اگر چنین شاهدی نداریم برای ب گزارش تازه می‌خواهیم و علت را «نسخهٔ نامرتبط» ثبت می‌کنیم.',
+    example:'Revision 8 produced artifacts A and B from two builds. Reusing the dynamic result for A requires proof that the artifacts and relevant test conditions match. Without this evidence, request a new report for B and record a version mismatch.',
     fixture:`Policy v3: exact release bundle, all four reports required
 Bundle B7 = revision C7 + plan P7 + artifact A7 / target PROD
 Block: plan denial or confirmed high finding
@@ -71,26 +71,26 @@ Actions   P7:deny    C7:pass    missing    A7:pass
 A7:high confirmed / no exceptions
 Retest B8 = C8 + P8 + A8 / both runs: all pass for B8`,
     steps:[
-      'برای هر خط، نتیجهٔ هر چهار گزارش را به قبول، نقض تأییدشده، نسخهٔ اشتباه یا فقدان مدرک تبدیل کن. هر علت توقف را مستقل در خروجی نگه دار.',
-      'روی کاغذ یا در یک تابع محلی، قرارداد تصمیم مشترک بنویس و هر دو اجرا و بازآزمایی را به آن بده. مجوز یک اجرا نباید با کنار هم چیدن نتایج پراکندهٔ دو اجرای ناقص ساخته شود.',
-      'برای اجرای متوقف‌شده و بازآزمایی، نمونهٔ دفتر تصمیم با شناسهٔ اجرا، نسخهٔ سیاست، دامنهٔ نسخه‌ها، نتیجه، مسئول و زمان حذف مدرک تهیه کن. یک مورد شکست در بایگانی را هم مدل کن.'
+      'Classify the four reports in each run as pass, confirmed violation, version mismatch or missing evidence. Preserve every reason for stopping.',
+      'Write one decision contract on paper or as a local function. Evaluate both runs and their retests. Prevent partial results from different runs from being combined into a passing release.',
+      'Create sample decision records for the blocked runs and retests. Include run ID, policy version, covered versions, decision, owner and evidence deletion time. Include one archive failure scenario.'
     ],
-    evidence:'ماتریس هشت گزارش اولیه و چهار علت منع، نتیجهٔ بازآزمایی هر دو خط و نمونهٔ دفتر تصمیم با دامنهٔ دسترسی ارائه کن. این شواهد فقط اجرای سیاست تمرین را نشان می‌دهند.',
-    transfer:'اطلاعات وابستگی‌ها پس از ساخت تازه می‌شود و یک یافتهٔ مهم جدید گزارش می‌دهد. مشخص کن کدام تصمیم نیازمند بازبینی است و چه کسی باید انتشار را دوباره تأیید کند.',
-    question:'آزمون پویای خروجی قبلی موفق است و شناسهٔ تغییر کد با اجرای جدید یکی است، اما وابستگی‌ها دوباره حل شده‌اند. چه تصمیمی می‌گیری؟',
-    options:['برای خروجی جدید شاهد معتبر می‌خواهم و تا آن زمان انتشار را نگه می‌دارم','موفقیت قبلی را منتقل می‌کنم چون شناسهٔ تغییر ثابت مانده است','گزارش پویای قبلی را با بررسی ایستای فعلی جایگزین می‌کنم'],
-    correct:0, why:'یکسان بودن متن تغییر، یکسان بودن بستهٔ قابل اجرا و محیط آزمون را اثبات نمی‌کند. در سیاست تمرین، هر چهار شاهد باید با دامنهٔ همان نسخه تطبیق داشته باشند.',
+    evidence:'Deliver an eight-report matrix with four initial blockers, both retest outcomes and a sample decision log with access limits. The records demonstrate the exercise policy only.',
+    transfer:'Dependency data is refreshed after the build and reports a new high-impact finding. Identify which decision to revisit and who must reapprove the release.',
+    question:'The previous artifact passed dynamic tests. The revision ID is unchanged, but the build resolved dependencies again. What should you decide?',
+    options:['Hold release until valid evidence for the new artifact is available.','Carry the previous pass forward because the revision ID matches.','Substitute the current static check for the old dynamic report.'],
+    correct:0, why:'Identical code changes leave the executable package and test conditions unverified. The exercise requires all four reports to match the same release bundle.',
     sources:['tTests','tPlan','tJenkins','tActions','tDeps']
   },
   {
-    id:'review', title:'بازبینی درخواست ادغام با دستیار محدود', term:'AI review quality & human sign-off',
-    objective:'مسیر یک پیشنهاد دستیار را تا تعیین شدت، اصلاح و تأیید مستقل دنبال کن و بر پایهٔ خطاهای دستیار که بازبین تأیید کرده است دربارهٔ گسترش ابزار تصمیم بگیر.',
+    id:'review', title:'Review pull requests with a restricted assistant', term:'AI review quality & human sign-off',
+    objective:'Follow an assistant suggestion through severity assessment, remediation and independent verification. Use human-confirmed errors to decide whether to expand the pilot.',
     lesson:[
-      'دامنهٔ دستیار را به خواندن خلاصهٔ پالایش‌شدهٔ تغییرهای مجاز و ساخت پیش‌نویس خصوصی محدود کن. اگر یک برنامهٔ متصل داده را آماده می‌کند، دسترسی آن را هم به مخزن و رویداد لازم محدود کن. متن کد و توضیح درخواست ادغام دادهٔ غیرقابل اعتمادند. عامل برای تعیین شدت قطعی، انتشار پیام، تغییر مجوز یا ادغام اختیار ندارد. هر پیشنهاد باید به نسخه، بخش مشخص تغییر، ادعا، شاهد و پیامد قابل بررسی اشاره کند.',
-      'بازبین انسانی پیشنهاد را تأیید، رد یا برای اطلاعات بیشتر برمی‌گرداند. برای مورد تأییدشده، اثر و دامنه را توضیح می‌دهد، مسئول اصلاح و موعد تعیین می‌کند و پس از تغییر، آزمون بازگشتی را روی نسخهٔ تازه می‌بیند. در اختلاف‌های پراثر، نفر دوم مستقل نظر می‌دهد. بسته شدن گفت‌وگو در رابط کاربری برای اثبات رفع مشکل کافی نیست. وقتی کد عوض شود باید دید کدام شواهد و تأییدها هنوز معتبرند.',
-      'قبل از شروع دورهٔ آزمایشی، سقف پیشنهادهای اشتباه و حد موارد مهم ازدست‌رفته را مشخص کن. برای یافتن موارد ازدست‌رفته، تغییرهای بی‌هشدار هم باید به‌طور مستقل بررسی شوند. آمار هر تیم را جدا گزارش کن تا یک تیم پرحجم، مشکل تیم دیگر را پنهان نکند. زمان صرفه‌جویی‌شده را کنار وقت بررسی دوباره و آموزش بازبین قرار بده.'
+      'Limit the assistant to reading sanitized summaries of approved changes and drafting private findings. If a connected app prepares the input, restrict its repository and event access too. Treat code and pull request descriptions as untrusted input. Reserve final severity, publishing, permission changes and merging for people. Each draft should cite a revision, the relevant part of the change, a claim, evidence and an impact a reviewer can verify.',
+      'A human reviewer accepts, rejects or requests more information. For confirmed findings, document the impact and scope, assign a remediation owner and due date, then check regression results on the revised build. Ask an independent reviewer to resolve high-impact disagreements. A resolved conversation alone cannot prove remediation. Reassess which evidence and approvals remain valid after a code change.',
+      'Set limits for false suggestions and missed high-impact cases before the pilot begins. Independently inspect unflagged changes to measure misses. Report per team so a high-volume group cannot hide another team’s problems. Compare time saved with the cost of rechecking suggestions and training reviewers.'
     ],
-    example:'در ۲۰ پیشنهاد، چهار مورد اشتباه تشخیص داده شد. نسبت خطا در پیشنهادها ۲۰ درصد است. اگر هر مورد هفت دقیقه بررسی اضافه بخواهد، هزینهٔ تیم ۲۸ دقیقه می‌شود. با این داده‌ها هنوز نمی‌دانیم چه تعداد تغییر مهم بدون هشدار مانده است.',
+    example:'Reviewers reject four of 20 suggestions, a 20% rejection rate. Seven extra minutes per rejection cost the team 28 minutes. These figures leave the number of missed high-impact changes unknown.',
     fixture:`Synthetic pilot / each change has at most one suggestion
 Team    changes  suggestions  rejected  missed_high  cost_per_reject
 Orders     24       12           2           0             6 min
@@ -100,26 +100,26 @@ Per team: rejected/suggestions <= 25%, missed_high = 0
 Case R4: v1 human-confirmed high, v2 marked resolved, no retest
 Agent: read scoped summaries + draft only`,
     steps:[
-      'نسبت خطا و هزینهٔ بازبینی اضافه را برای هر تیم و کل دوره بسنج. هر دو شرط پذیرش را برای هر تیم جداگانه اعمال کن.',
-      'برای پروندهٔ بازبینی، توالی وضعیت از پیش‌نویس تا خاتمه را بنویس. تعیین کن اکنون کدام مدرک مفقود است و چه کسی می‌تواند نتیجهٔ نهایی را تأیید کند.',
-      'سه آزمون رد برای تعیین شدت نهایی، انتشار نظر و ادغام توسط عامل ثبت کن. برای تیمی که به هدف نرسیده یک مثال آموزشی و شرط قابل‌اندازه‌گیری برای تکرار آزمایش پیشنهاد بده.'
+      'Compute rejection rates and extra review time for each team and the whole pilot. Apply both acceptance conditions independently to each team.',
+      'Trace the review case from draft to closure. Identify the missing evidence at the current step and the person authorized to verify the final result.',
+      'Record three denial tests for an agent attempting to finalize severity, publish a comment and merge. Give the team that missed the target a training example and a measurable condition for repeating the pilot.'
     ],
-    evidence:'جدول دو تیم، هزینهٔ بررسی اشتباه، وضعیت مستدل پرونده، سه تصمیم مجوز و برنامهٔ ادامه یا توقف برای هر تیم را ثبت کن.',
-    transfer:'دو پیشنهاد یکسان برای یک تغییر ثبت می‌شوند. یک روش جداگانه برای شمارش مسئلهٔ یکتا و هزینهٔ تمام پیام‌های دریافتی طراحی کن.',
-    question:'نویسندهٔ تغییر گفت‌وگو را بسته و دستیار هم در نسخهٔ تازه هشداری نداده است. برای پروندهٔ مهم تأییدشده چه می‌کنی؟',
-    options:['با بسته شدن گفت‌وگو پرونده را خاتمه می‌دهم','با سکوت دستیار شدت را خودکار کم می‌کنم','شاهد اصلاح و آزمون نسخهٔ تازه را به بازبین انسانی ارجاع می‌دهم و تا تأیید، پرونده را باز نگه می‌دارم'],
-    correct:2, why:'وضعیت گفت‌وگو و خروجی مدل به‌تنهایی نتیجهٔ آزمون اصلاح نیستند. در این فرایند بازبین انسانی مسئول شدت و خاتمه است و باید نتیجه را به همان نسخه پیوند دهد.',
+    evidence:'Record a two-team comparison, the cost of reviewing false suggestions, a justified case status, three permission decisions and a decision on continuing each pilot.',
+    transfer:'Two identical suggestions appear for one change. Design separate measures for unique issues and the cost of reviewing every message.',
+    question:'An author closes the discussion and the assistant emits no warning on the new revision. How should you handle a confirmed high-severity case?',
+    options:['Close the case when the conversation is marked resolved.','Automatically lower severity when the assistant stays silent.','Send fix and retest evidence for the new revision to a human reviewer. Keep the case open until approval.'],
+    correct:2, why:'Conversation status and model output alone cannot verify a fix. The human reviewer owns severity and closure and must tie the evidence to the exact revision.',
     sources:['tReview','tPermissions','tProtected']
   },
   {
-    id:'ml', title:'انتشار ایمن مدل در سرویس امنیت مرکزی', term:'ML lifecycle for IAM & detection',
-    objective:'محدودیت‌های سامانهٔ دسترسی را هنگام تغییر مدل حفظ کن و با اندازه‌گیری تأخیر، کیفیت تشخیص و تغییر توزیع داده دربارهٔ بازگشت نسخه تصمیم بگیر.',
+    id:'ml', title:'Roll out a ranking model for central security', term:'ML lifecycle for IAM & detection',
+    objective:'Preserve access controls as the model changes. Measure latency, detection quality and shifts in input data to decide when to roll back.',
     lesson:[
-      'در سرویس مشترک، مجوز کاربر، سازمان، منبع و عملیات را سیاست قابل ممیزی تعیین می‌کند. مدل فقط اولویت صف بررسی را پیشنهاد می‌دهد. هر تصمیم را با شناسهٔ یکتای رویداد، نسخهٔ سیاست، نسخهٔ مدل و منشأ ویژگی‌ها ثبت کن. دسترسی دادهٔ آموزشی و مسیر انتشار مدل را تفکیک کن. برای ارزیابی، زمان و گروه‌های وابسته را طوری جدا کن که رویداد تکراری یا پاسخ نهایی پرونده به ورودی آموزش و ارزیابی نشت نکند.',
-      'در اجرای سایه، نسخهٔ جدید روی نمونه‌ای مجاز و پالایش‌شده از همان ورودی کار می‌کند اما خروجی آن اثر عملی ندارد. تصمیم متفاوت، تأخیر و هزینه را با نسخهٔ جاری مقایسه کن. پس از پذیرش این مرحله، نسخهٔ جدید را برای سهم کوچکی از صف هر سرویس فعال کن. پیش از گسترش، شروط بازگشت و نسخهٔ سازگار مدل، ویژگی‌ها و تنظیمات را تعیین کن. اگر مدل متوقف شد، رویدادها برای بررسی بعدی باقی می‌مانند. اگر مجوز معتبر در دسترس نباشد، عملیات حساس رد می‌شود.',
-      'در مقیاس بالا، تعداد ورودی به‌تنهایی کیفیت را نشان نمی‌دهد. صدک ۹۵ تأخیر، طول صف، سهم ویژگی‌های مفقود و کیفیت تشخیص را برای هر سرویس و نسخه جدا ثبت کن. تغییر توزیع ویژگی ممکن است به تغییر رفتار یا اشکال در محاسبه مربوط باشد. برای سنجش افت تشخیص به برچسب مستقل نیاز داری. نرخ اخیر دادهٔ ناقص را با خط مبنا مقایسه کن و قبل از بازآموزی، علت تغییر را بررسی کن.'
+      'An auditable policy determines permission for the user, tenant, resource and operation. The model only suggests review priority. Log the unique event ID, policy version, model version and feature provenance for each decision. Separate access to training data from model deployment rights. Split by time and related groups to prevent repeated events from crossing partitions. Keep final case outcomes out of input features.',
+      'During a shadow test, run the candidate on a permitted, sanitized sample of the same input without acting on its results. Compare disagreements, latency and cost with the current version. After it passes, activate it for a small share of each service’s queue. Before expanding, specify rollback conditions and a compatible set of model, feature and configuration versions. Preserve events during model outages. Deny sensitive actions when valid authorization is unavailable.',
+      'At scale, volume alone reveals little about quality. Track p95 latency, queue depth, missing feature rate and detection quality by service and model version. Changes in feature distributions may reflect a shift in behavior or an error in feature computation. Independent labels are needed to measure detection loss. Compare recent missingness with the baseline and investigate the cause before retraining.'
     ],
-    example:'ظرفیت پردازش ۸۰ رویداد در ثانیه و ورود ۱۰۰ رویداد در ثانیه است. با صف خالی پس از ۳۰ ثانیه ۶۰۰ مورد معوق داریم. اگر سپس ورود به ۶۰ برسد، ۲۰ جای خالی در ثانیه باقی می‌ماند و تخلیه ۳۰ ثانیه طول می‌کشد. این محاسبه ظرفیت ثابت و نبود پردازش تکراری را فرض می‌کند.',
+    example:'Processing capacity is 80 events per second against 100 arrivals per second. An empty queue grows to 600 events in 30 seconds. When arrivals fall to 60, spare capacity reaches 20 per second and drains the queue in another 30 seconds. This assumes constant capacity and no duplicate processing.',
     fixture:`Candidate M2 / shadow passed / canary 5% per service
 Labeled canary windows: 20 review-worthy events per service
 Service   p95_ms   detected   missing_before   missing_now
@@ -130,15 +130,15 @@ Gate per service: p95 <= 50 ms, recall >= 90%
 Pause on missing-rate increase > 3 percentage points
 Policy rejects: 40/40 enforced | shared rollout, rollback to M1`,
     steps:[
-      'بازیابی هر سرویس و بازیابی کل را حساب کن. اختلاف نرخ دادهٔ ناقص را بر حسب واحد درصد بسنج و سه شرط را برای هر سطر مستقل بررسی کن.',
-      'با فرض انتشار مشترک، تصمیم و مسیر بازگشت نسخه را بنویس. دو فرضیهٔ متفاوت برای تغییر دادهٔ ورودی ارائه کن و برای هر کدام یک شاهد ردکننده بخواه.',
-      'برای تکرار رویداد، قطع مدل و قطع مرجع مجوز سه آزمون مستقل طراحی کن. مشخص کن در هر مورد چند تصمیم مؤثر، چند پرونده و چه سابقه‌ای در صف انتظار می‌خواهی.'
+      'Calculate per-service and aggregate recall. Express the change in missing data in percentage points and check all three conditions independently for each row.',
+      'Decide whether to proceed with a shared release and describe the rollback path. Offer two explanations for the input change and identify evidence that could disprove each one.',
+      'Design independent tests for event replay, model outage and authorization service outage. Specify the expected number of effective decisions and cases and the records that should remain queued.'
     ],
-    evidence:'جدول سه سرویس و نتیجهٔ کل، تصمیم انتشار، برنامهٔ بازگشت با نسخهٔ ویژگی‌ها، دو فرضیهٔ قابل آزمون و سه آزمون خرابی را تحویل بده.',
-    transfer:'برچسب‌های انسانی با دو روز تأخیر می‌رسند. کدام معیارها می‌توانند زودتر انتشار را متوقف کنند و برای تأیید کیفیت تشخیص چه مدت و چه شواهدی لازم داری؟',
-    question:'بازیابی کل به هدف رسیده اما یک سرویس هم از هدف بازیابی و هم از بودجهٔ تأخیر خارج شده است. سیاست انتشار مشترک چه اقتضا می‌کند؟',
-    options:['نسخه را برای همه فعال کنیم چون میانگین کافی است','گسترش را متوقف کنیم، به نسخهٔ سالم برگردیم و مشکل همان سرویس را با دادهٔ مستقل بررسی کنیم','با تغییر خودکار سیاست هویت تعداد ورودی‌ها را کم کنیم'],
-    correct:1, why:'در این سیاست هر سرویس باید معیارها را مستقل بگذراند. میانگین، افت یک گروه را پنهان می‌کند. تصمیم هویتی مستقل می‌ماند و تغییر آن راه‌حل افت کیفیت مدل نیست.',
+    evidence:'Deliver per-service and aggregate results, a release decision, a rollback plan that includes feature versions, two testable hypotheses and three failure tests.',
+    transfer:'Human labels arrive two days late. Which metrics can stop a rollout sooner? How long must you wait and what evidence do you need to confirm detection quality?',
+    question:'Aggregate recall meets the target, but one service misses both recall and latency goals. What does the shared rollout policy require?',
+    options:['Activate the candidate for all services because the average is sufficient.','Stop expansion, restore the healthy version and investigate the affected service using independent data.','Automatically change identity policy to reduce input volume.'],
+    correct:1, why:'Each service must pass independently because an average can hide a local regression. Keep authorization independent of changes in model quality.',
     sources:['tPolicy','tShadow','tCanary','tMonitor']
   }
 ];

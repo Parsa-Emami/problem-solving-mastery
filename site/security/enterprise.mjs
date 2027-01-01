@@ -1,31 +1,31 @@
 // All records below are synthetic. The tables model decisions, not vendor APIs.
 export const enterpriseSources = {
-  eDmarc: ['IETF · RFC 9989 (DMARC)', 'https://www.rfc-editor.org/rfc/rfc9989.html', 'بخش ۴٫۴ را بخوان و هویت معتبر هر سازوکار را در دو ستون جدا بنویس. تفاوت هم‌ترازی دقیق و سازمانی را پیدا کن.'],
-  eForward: ['IETF · RFC 7960 (Indirect email flows)', 'https://www.rfc-editor.org/rfc/rfc7960.html', 'مسیر بازفرستادن و فهرست پستی را مقایسه کن و اثر تغییر واسطه بر نتیجهٔ اعتبارسنجی را توضیح بده.'],
-  eFlow: ['Proofpoint Essentials · Mail flow', 'https://help.proofpoint.com/Essentials/Support/Support_Knowledge_Base/Email_Security/KB_Understanding_Mail_Flow_with_Proofpoint_Essentials', 'مراحل ورودی و خروجی را مقایسه کن. کنار هر مرحله بنویس چه اطلاعاتی دربارهٔ مجوز محصول و پیکربندی لازم داری.'],
-  eTriage: ['Proofpoint Essentials · False positives and negatives', 'https://help.proofpoint.com/Essentials/Support/Support_Knowledge_Base/Email_Security/KB%3A_How_to_Report_a_False_Positive_or_False_Negative', 'تفاوت دو نوع خطا و اجازهٔ دسترسی ارائه‌دهنده به پیام را بررسی کن. گزارش این تمرین فقط روی کاغذ می‌ماند.'],
-  eProofpoint: ['Proofpoint Cybersecurity Academy · Technical training', 'https://www.proofpoint.com/us/cybersecurityacademy/technical-training', 'سرفصل‌های آموزش مدیران را با مسئولیت واحد پشتیبانی بسنج. دسترسی به محتوای آکادمی به وضعیت مشتری یا شریک تجاری وابسته است.'],
-  eXplore: ['IBM Z Xplore · Fundamentals & Extended', 'https://www.ibm.com/products/z/resources/zxplore', 'برای تمرین تکمیلی رایگان از Data sets و JCL شروع کن، سپس به TSO/ISPF و Db2 برو.'],
-  eAcf: ['Broadcom · ACF2', 'https://www.broadcom.com/products/mainframe/security/acf2', 'دامنهٔ مدیریت دسترسی و وابستگی به نسخه را بخوان. مشخص کن برای بازبینی یک مجموعه‌داده چه گزارشی از مدیر محلی لازم داری.'],
-  eTop: ['Broadcom · Top Secret', 'https://www.broadcom.com/products/mainframe/security/top-secret', 'بخش مدیریت مجوزها و مستندات محصول را ببین. مجوز حساب و مجوز حاصل از پروفایل را جدا ثبت کن.'],
-  eRacf: ['IBM · RACF', 'https://www.ibm.com/products/resource-access-control-facility', 'قابلیت‌های کنترل و ثبت تصمیم را مرور کن و برای یک درخواست ردشده شاهد موردنیاز را مشخص کن.'],
-  eJob: ['IBM z/OS · Job submission and output', 'https://www.ibm.com/docs/en/zos/3.1.0?topic=processing-customizing-how-users-submit-jobs-process-output', 'ببین در نمونهٔ RACF کدام وظایف به JESJOBS و کدام به JESSPOOL مربوط‌اند.'],
-  eDb: ['IBM Db2 13 · Table and view privileges', 'https://www.ibm.com/docs/en/db2-for-zos/13.0.0?topic=privileges-explicit-table-view', 'مجوز لازم برای خواندن یک نما را از تغییر جدول زیرین جدا کن.'],
-  eIms: ['IBM IMS · Resource access security', 'https://www.ibm.com/docs/en/ims/15.6.0?topic=resources-securing-dependent-regions-using-resource-access-security', 'برای دسترسی برنامه به یک تراکنش، هویت ناحیهٔ اجرایی را از شناسهٔ کاربر نهایی جدا کن.'],
-  eControl: ['NIST SP 800-53 Rev. 5 · Security and privacy controls', 'https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final', 'در AC-2 و PS-4 شواهد پایان دسترسی و در CM-3 و CP-10 شواهد تغییر و بازیابی را پیدا کن. شرایط اجرای محلی را جدا بنویس.'],
-  eCert: ['NIST SP 1800-16 · TLS server certificate management', 'https://csrc.nist.gov/pubs/sp/1800/16/final', 'از راهنمای مدیریت گواهی سرور، فیلدهای فهرست دارایی، مالک، موعد نوسازی و روش کنترل پس از نصب را بردار.']
+  eDmarc: ['IETF · RFC 9989 (DMARC)', 'https://www.rfc-editor.org/rfc/rfc9989.html', 'Read section 4.4. Give each mechanism a column and record the identity it authenticates. Compare strict alignment with organizational-domain alignment.'],
+  eForward: ['IETF · RFC 7960 (Indirect email flows)', 'https://www.rfc-editor.org/rfc/rfc7960.html', 'Compare forwarding with mailing lists. Explain how changes by an intermediary affect authentication.'],
+  eFlow: ['Proofpoint Essentials · Mail flow', 'https://help.proofpoint.com/Essentials/Support/Support_Knowledge_Base/Email_Security/KB_Understanding_Mail_Flow_with_Proofpoint_Essentials', 'Compare inbound and outbound processing. For each stage, note the product license and configuration details needed to interpret it.'],
+  eTriage: ['Proofpoint Essentials · False positives and negatives', 'https://help.proofpoint.com/Essentials/Support/Support_Knowledge_Base/Email_Security/KB%3A_How_to_Report_a_False_Positive_or_False_Negative', 'Compare the two error types and review what access a vendor may receive to message content. Keep the report local for this exercise.'],
+  eProofpoint: ['Proofpoint Cybersecurity Academy · Technical training', 'https://www.proofpoint.com/us/cybersecurityacademy/technical-training', 'Compare the administrator syllabus with the duties of the support team. Check customer or partner eligibility for academy access.'],
+  eXplore: ['IBM Z Xplore · Fundamentals & Extended', 'https://www.ibm.com/products/z/resources/zxplore', 'For extra practice, begin with data sets and JCL, then move to TSO/ISPF and Db2 in the free exercises.'],
+  eAcf: ['Broadcom · ACF2', 'https://www.broadcom.com/products/mainframe/security/acf2', 'Review the scope of access management and version dependencies. Identify which report to request from the local administrator for a data set review.'],
+  eTop: ['Broadcom · Top Secret', 'https://www.broadcom.com/products/mainframe/security/top-secret', 'Review permission management and the product documentation. Record direct account rights and profile-derived rights separately.'],
+  eRacf: ['IBM · RACF', 'https://www.ibm.com/products/resource-access-control-facility', 'Review how the product enforces and logs decisions. Specify the evidence needed for a denied request.'],
+  eJob: ['IBM z/OS · Job submission and output', 'https://www.ibm.com/docs/en/zos/3.1.0?topic=processing-customizing-how-users-submit-jobs-process-output', 'In the RACF example, identify which tasks involve JESJOBS and which involve JESSPOOL.'],
+  eDb: ['IBM Db2 13 · Table and view privileges', 'https://www.ibm.com/docs/en/db2-for-zos/13.0.0?topic=privileges-explicit-table-view', 'Distinguish permission to read a view from permission to change its underlying table.'],
+  eIms: ['IBM IMS · Resource access security', 'https://www.ibm.com/docs/en/ims/15.6.0?topic=resources-securing-dependent-regions-using-resource-access-security', 'For application access to a transaction, distinguish the execution region identity from the end user ID.'],
+  eControl: ['NIST SP 800-53 Rev. 5 · Security and privacy controls', 'https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final', 'Look for termination evidence in AC-2 and PS-4 and change and recovery evidence in CM-3 and CP-10. Record local implementation conditions separately.'],
+  eCert: ['NIST SP 1800-16 · TLS server certificate management', 'https://csrc.nist.gov/pubs/sp/1800/16/final', 'Use the server certificate guide to identify inventory fields, ownership, renewal deadlines and post-installation checks.']
 };
 
 export const enterprise = [
   {
-    id: 'mail', title: 'از فرستنده تا صندوق سازمانی', term: 'Email flow · SPF, DKIM & DMARC',
-    objective: 'در هر گام تحویل، هویت تأییدشده و ارتباط آن با دامنهٔ فرستندهٔ قابل‌مشاهده را تشخیص بده.',
+    id: 'mail', title: 'Trace an email from sender to corporate mailbox', term: 'Email flow · SPF, DKIM & DMARC',
+    objective: 'Identify the authenticated identity at each hop and its relationship to the visible sender domain.',
     lesson: [
-      'مسیر یک رسید خرید را از برنامهٔ فروشگاه تا سرویس ارسال، دروازهٔ گیرنده و صندوق مقصد رسم کن. برای هر تحویل، زمان، شناسهٔ محلی صف و نتیجهٔ همان گیرنده را نگه دار. پذیرش توسط دروازه نشان می‌دهد پیام به آن مرحله رسیده است. رخداد صندوق و سپس مشاهدهٔ کاربر به شواهد جدا نیاز دارند. گزارش احراز هویت را از سامانهٔ دریافت مورد اعتماد بخوان.',
-      'در پیام‌های معمول این تمرین، SPF مجاز بودن سرویس ارسال برای دامنهٔ پاکت SMTP را می‌سنجد. از DKIM نتیجهٔ اعتبارسنجی و دامنهٔ امضاکننده را می‌خوانیم. DMARC به دامنهٔ سرآیند From نگاه می‌کند. موفقیت دست‌کم یک سازوکار با دامنهٔ هم‌تراز کافی است. در حالت دقیق، دامنه‌ها برابرند. در حالت آسان‌گیر، دامنهٔ سازمانی مشترک طبق روش استاندارد سنجیده می‌شود. این نتیجه تضمینی دربارهٔ درستی محتوای رسید یا تصمیم نهایی فیلتر نمی‌دهد.',
-      'بازفرستادن می‌تواند سرور تحویل‌دهنده را عوض کند و بررسی SPF را تحت تأثیر قرار دهد. اگر محتوای تحت پوشش امضا حفظ شود، یک نتیجهٔ معتبر و هم‌تراز DKIM همچنان می‌تواند کافی باشد. اضافه شدن پاورقی توسط فهرست پستی گاهی آن نتیجه را نیز تغییر می‌دهد. برای تحلیل، نتیجهٔ دریافت اول و آخر را جدا نگه دار و زنجیرهٔ واسطه‌ها را با شواهد معتبر بررسی کن.'
+      'Sketch the route of a purchase receipt from the store app through the sending service and receiving gateway to the mailbox. At each handoff, retain the time, local queue ID and result for that recipient. Gateway acceptance confirms arrival at that stage. Mailbox delivery and the user seeing the message each require separate evidence. Take authentication results from the trusted receiver.',
+      'For the ordinary messages in this exercise, SPF checks whether the sending server is authorized for the SMTP envelope sender domain. For DKIM, record the signature verification result and signing domain. DMARC compares these identities with the From header domain. One passing, aligned mechanism suffices. Strict alignment requires identical domains. Relaxed alignment uses a common organizational domain determined by the standard. The receipt content and final filter decision still need separate checks.',
+      'Forwarding may change the delivering server and affect SPF. When the signed content survives, a valid aligned DKIM signature can still suffice. A mailing list footer can change that result too. Preserve separate results from the first and final receivers and verify the chain of intermediaries with trusted records.'
     ],
-    example: 'دامنهٔ From برابر store.example است. SPF برای relay.example موفق شده و DKIM برای store.example معتبر است. در حالت دقیق فقط DKIM هم‌تراز است و نتیجهٔ DMARC موفق می‌شود. اگر دریافت دوم همان پیام فقط SPF موفق برای relay.example داشته باشد، هیچ نتیجهٔ موفق هم‌ترازی باقی نمی‌ماند.',
+    example: 'The From domain is store.example. SPF passes for relay.example and DKIM validates for store.example. Under strict alignment, DKIM alone aligns and DMARC passes. If a second receiver sees only a passing SPF result for relay.example, no aligned pass remains.',
     fixture: `From domain = iris.example  |  strict SPF and DKIM alignment
 # trusted receiver summaries, one valid From, policy available
 id  route       MAIL FROM domain   SPF    DKIM d=          DKIM
@@ -36,27 +36,27 @@ D   list        list.example       pass   iris.example     fail
 E   receipts    b.iris.example     pass   -                none
 # For relaxed SPF in E, both organizational domains = iris.example`,
     steps: [
-      'برای هر ردیف ابتدا موفقیت فنی هر بررسی و سپس هم‌ترازی همان نتیجه را ثبت کن. در حالت none هیچ امضای معتبری برای تصمیم وجود ندارد.',
-      'نتیجهٔ DMARC پنج ردیف را حساب کن. فقط در ردیف E حالت SPF را آسان‌گیر در نظر بگیر و تغییر تصمیم را با فرض دامنهٔ سازمانی داده‌شده توضیح بده.',
-      'برای C و D دو مسیر فرضی تحویل بکش و کنار هر فرض بنویس کدام رخداد واسطه یا گزارش معتبر اول و آخر آن را تأیید می‌کند. از روی این جدول دربارهٔ سالم بودن محتوای پیام حکم نده.'
+      'For each row, record whether each check passed, then whether the authenticated domain aligned. A result of none supplies no valid signature for the decision.',
+      'Compute DMARC outcomes for all five rows. Change only row E to relaxed SPF alignment and explain the new result using the given organizational domain.',
+      'Sketch possible delivery paths for C and D. For each hypothesis, identify an intermediary event or trusted first and last receiver reports that would confirm it. Leave message content safety undecided.'
     ],
-    evidence: 'ماتریس پنج‌ردیفی با دو موفقیت در حالت دقیق و یک موفقیت اضافه پس از تغییر فرض E، به همراه دو فرض قابل‌آزمون دربارهٔ واسطه‌ها ارائه کن.',
-    transfer: 'اگر یک پیام دو نتیجهٔ معتبر DKIM با دامنه‌های متفاوت داشته باشد، چگونه معلوم می‌کنی کدام نتیجه در تصمیم دامنهٔ From نقش داشته است؟',
-    question: 'دروازه برای پیامی نتیجهٔ موفق DMARC ثبت کرده ولی کاربر آن را در صندوق نمی‌بیند. کدام بررسی کمک می‌کند؟',
-    options: ['موفقیت دامنه را معادل مشاهدهٔ کاربر بگیر.', 'احراز هویت فرستنده را علت قطعی تأخیر بدان.', 'رکورد صف، رأی فیلتر و پاسخ سامانهٔ مقصد را برای همان گیرنده و بازهٔ زمانی مقایسه کن.'],
+    evidence: 'Provide a five-row matrix with two passes under strict alignment and one more after changing E. Include two testable hypotheses about intermediaries.',
+    transfer: 'If two valid DKIM signatures have different domains, how would you identify which contributed to the DMARC outcome for the From domain?',
+    question: 'A gateway records a DMARC pass, but the user cannot find the message. What should you check?',
+    options: ['Treat the domain check as proof that the user saw the message.', 'Conclude that sender authentication caused the delay.', 'Compare the queue record, filter verdict and destination response for that recipient and time window.'],
     correct: 2,
-    why: 'بررسی دامنه فقط یکی از مراحل دریافت است. با دنبال کردن وضعیت هر گیرنده می‌توان توقف در قرنطینه، صف انتقال یا سامانهٔ مقصد را از هم جدا کرد.',
+    why: 'Domain authentication is one stage of receipt. Following each recipient through subsequent events distinguishes quarantine, transfer queue delays and destination problems.',
     sources: ['eDmarc', 'eForward', 'eFlow']
   },
   {
-    id: 'trace', title: 'بررسی قرنطینهٔ اشتباه و آزمایش تغییر', term: 'Proofpoint · Message trace & triage',
-    objective: 'گزارش توقف یک رسید را به تصمیم قابل‌پیگیری، مجوز تغییر، آزمایش محدود و معیار بازگشت تبدیل کن.',
+    id: 'trace', title: 'Investigate false quarantines and test a rule change', term: 'Proofpoint · Message trace & triage',
+    objective: 'Turn a report of a missing receipt into a traceable decision, an approved pilot and a rollback criterion.',
     lesson: [
-      'با زمان تقریبی و منطقهٔ زمانی، جهت پیام، گیرنده و شناسهٔ رهگیری شروع کن. در گزارش جست‌وجوی پیام، رخدادهای یک گیرنده را به ترتیب زمان قرار بده. برای هر مرحله نام سیاست، دلیل و آخرین وضعیت را بنویس. نبود ردیف در بازهٔ انتخابی می‌تواند از تفاوت زمان، دامنهٔ جست‌وجو یا پایان مهلت نگهداری باشد. مقالهٔ Proofpoint Essentials یک نمونهٔ محصول است. نام فیلدها، ترتیب پردازش و امکانات نسخه‌های دیگر را از مستندات همان محیط بگیر.',
-      'پیام سالمی که به اشتباه مسدود می‌شود مثبت کاذب و پیام نامجاز تحویل‌شده منفی کاذب است. برچسب مرجع را از بررسی مستقل بگیر. اگر بررسی هنوز تمام نشده، پرونده را جدا نگه دار. نرخ مثبت کاذب را با تعداد کل پیام‌های مجازِ بررسی‌شده و نرخ منفی کاذب را با کل پیام‌های نامجازِ بررسی‌شده بسنج. برای تحلیل تأخیر، زمان رسیدن رأی و زمان تحویل را جدا ثبت کن.',
-      'تغییر را روی دادهٔ برچسب‌خورده بازپخش کن و پیش از هر اجرای محدود، دامنه، تأییدکننده، آستانهٔ توقف و نسخهٔ قابل‌بازگشت را تعیین کن. برای ارجاع، زمان‌ها، کد تصمیم، اثر و نتایج آزمایش را خلاصه کن. ارسال پیام واقعی برای پشتیبانی ممکن است دسترسی ارائه‌دهنده به محتوا بدهد و تابع مجوز سازمان است. اینجا فقط با جدول ساختگی کار می‌کنی.'
+      'Start with the approximate time and time zone, direction, recipient and trace ID. Sort message search events for one recipient by time. Record the policy name, reason and latest status for each stage. If records are absent, check clock differences, query scope and retention limits. The Proofpoint Essentials article describes one product. Use documentation for your own environment to confirm field names, processing order and available features.',
+      'A legitimate message blocked in error is a false positive. Delivery of a prohibited message is a false negative. Obtain labels from an independent review and keep unresolved cases separate. Divide false positives by all reviewed legitimate messages. Divide false negatives by all reviewed prohibited messages. Measure verdict time separately from delivery time when analyzing delays.',
+      'Replay the proposed change on labeled data. Before the pilot, name its scope, approver, stop threshold and rollback version. For escalation, summarize times, decision codes, impact and test results. Sending a real message to support may expose its contents to the vendor and requires the appropriate organizational permission. Use only the synthetic table here.'
     ],
-    example: 'از ۴۰ پیام مجاز، دو پیام اشتباهاً قرنطینه شده‌اند. نرخ مثبت کاذب ۵ درصد است. سه مورد بی‌برچسب را جدا نگه می‌داریم. اگر سیاست تازه هر دو خطا را رفع کند اما یک پیام نامجاز را تحویل دهد، شرط «صفر تحویل نامجاز» نقض شده و گسترش متوقف می‌شود.',
+    example: 'Two of 40 legitimate messages were incorrectly quarantined, a 5% false positive rate. Keep three unlabeled cases separate. If a new policy fixes both errors but delivers one prohibited message, it violates the zero-delivery rule for prohibited messages. Stop the rollout.',
     fixture: `# Simulated trace. Times are seconds after receipt. All other checks complete.
 id  cohort  independentLabel  verdict@second  oldAction   rule
 M1  A       good              clean@4         deliver     R1
@@ -67,27 +67,27 @@ M5  B       good              clean@60        quarantine  R2
 M6  B       bad               block@7         quarantine  R3
 # Candidate R2 only: wait up to 90s, refer unresolved, keep confirmed blocks`,
     steps: [
-      'برای M2 و M4 خط زمانی بساز. علت توقف و زمان دریافت رأی را از هم جدا کن. دو نرخ خطا را برای سیاست فعلی حساب کن و تعداد موارد بلاتکلیف را بنویس.',
-      'پس از تأیید فرضی مالک تغییر، سیاست پیشنهادی را فقط برای گروه A بازپخش کن. برای هر شش ردیف، وضعیت تازه و اختلاف با قبلی را گزارش کن. شرط توقف را تحویل هر مورد نامجاز یا نامعلوم در نظر بگیر.',
-      'M4 را در ثانیهٔ ۹۰ با حداقل شواهد به مسئول شیفت ارجاع بده. سپس نسخهٔ قبلی را روی همان جدول برگردان و تصمیم‌ها را مقایسه کن. هیچ پیامی ارسال یا آزاد نمی‌شود.'
+      'Build timelines for M2 and M4. Distinguish the reason for the hold from the time of the verdict. Compute both baseline error rates and count unresolved cases.',
+      'Assume the change owner approved a pilot for cohort A only. Replay the proposal and report the new status and difference for all six rows. Stop if any prohibited or unresolved message is delivered.',
+      'Escalate M4 to the shift lead at second 90 with minimal evidence. Restore the previous version on the same table and compare decisions. Leave all real messages untouched.'
     ],
-    evidence: 'شش تصمیم، یک پروندهٔ ارجاع و یک گزارش بازگشت تحویل بده. در کل نمونه تعداد مثبت کاذب از ۲ در ۳ به ۱ در ۳ می‌رسد. هیچ پیام نامجاز یا بلاتکلیف تحویل نمی‌شود و گروه B ثابت می‌ماند.',
-    transfer: 'تیم مالی مدعی است تحویل دیرهنگام به‌اندازهٔ عدم تحویل زیان دارد. برای مقایسهٔ سیاست‌ها چه شاخص زمانی و چه حداقل حجم نمونه‌ای پیشنهاد می‌کنی؟',
-    question: 'گزارش مقصد برای یک رسید، تأخیر موقت انتقال را نشان می‌دهد و فیلتر رأی توقف نداده است. قدم مناسب چیست؟',
-    options: ['صف انتقال و پاسخ بعدی مقصد را بررسی و در صورت عبور از مهلت به مسئول تحویل ارجاع بده.', 'مورد را در شمار مثبت کاذب فیلتر ثبت کن.', 'بدون شاهد مقصد، زمان مشاهدهٔ کاربر را زمان پذیرش دروازه فرض کن.'],
+    evidence: 'Provide six decisions, one escalation record and a rollback report. Across the sample, false positives fall from 2/3 to 1/3. No prohibited or unresolved message is delivered. Cohort B stays unchanged.',
+    transfer: 'Finance says a late receipt costs as much as a missing one. Which latency metric and minimum sample size would you use to compare policies?',
+    question: 'The destination reports a temporary transfer delay. The filter issued no hold. What should you do?',
+    options: ['Inspect the transfer queue and subsequent destination response. Escalate to the delivery owner if the deadline passes.', 'Count it as a filter false positive.', 'Use gateway acceptance as the time the user saw the receipt without checking destination evidence.'],
     correct: 0,
-    why: 'شاهد فعلی به انتقال مربوط است. دسته‌بندی آن به‌عنوان خطای فیلتر، هم شاخص عملکرد را مخدوش می‌کند و هم پرونده را به گروه نامناسب می‌فرستد.',
+    why: 'The evidence points to the transfer stage. Classifying this as a filter error distorts performance metrics and sends the case to the wrong team.',
     sources: ['eFlow', 'eTriage', 'eProofpoint']
   },
   {
-    id: 'mainframe', title: 'هویت مؤثر در کارهای دسته‌ای و سامانه‌های داده', term: 'z/OS · ACF2, RACF & Top Secret',
-    objective: 'برای یک گزارش سازمانی مشخص کن کدام هویت در هر لایه به چه عملی روی چه منبعی نیاز دارد.',
+    id: 'mainframe', title: 'Identify effective permissions in batch jobs and data systems', term: 'z/OS · ACF2, RACF & Top Secret',
+    objective: 'Determine the identity, action and resource required at each layer to run a business report.',
     lesson: [
-      'در z/OS، برنامه می‌تواند از رابط SAF برای درخواست تصمیم امنیتی استفاده کند. برای تفسیر گزارش، ابتدا مدیر امنیت فعال و پیکربندی همان محیط را مشخص کن. در RACF از پروفایل منبع، کلاس آن و دسترسی حساب یا گروه سرنخ می‌گیری. در ACF2 رکورد Logonid، شناسهٔ UID و قواعد مجموعه‌داده یا منبع را بررسی می‌کنی. در Top Secret با شناسه‌های ACID، مالکیت منبع و مجوزهای مستقیم یا حاصل از پروفایل روبه‌رو هستی. تطابق نام یک حساب در دو محیط، یکسان بودن اختیارش را ثابت نمی‌کند.',
-      'TSO/E محیط کار تعاملی است و JCL مراحل یک کار دسته‌ای و ورودی و خروجی‌هایش را توصیف می‌کند. مجوز خواندن فایل حاوی شرح کار، ارسال کار به JES، خواندن مجموعه‌داده در زمان اجرا و دیدن خروجی صف چاپ چهار تصمیم جدا هستند. در یک پیاده‌سازی RACF ممکن است JESJOBS برای عملیات مربوط به کار و JESSPOOL برای خروجی به کار بروند. برای هر تصمیم هویت مؤثر همان مرحله را از گزارش تأیید کن.',
-      'در Db2 مجوز مشاهدهٔ یک نما را با اختیار تغییر جدول پایه جدا بررسی کن. در IMS بسته به تنظیمات، مجوز کاربر برای تراکنش و مجوز استفادهٔ برنامه از منابع در ناحیهٔ اجرایی می‌توانند بررسی‌های متفاوتی داشته باشند. در این مدل آموزشی، نیاز کاری فقط اجرای گزارش و خواندن خروجی خلاصه است. از هر مالک بخواه ضرورت هر دسترسی اضافی را مستقل توضیح دهد.'
+      'On z/OS an application can request a security decision through SAF. Before interpreting a report, identify the active security manager and local configuration. For RACF, examine the resource profile, class and account or group access. For ACF2, examine the Logonid record, UID and data set or resource rules. For Top Secret, look for ACIDs, resource ownership and permissions assigned directly or via profiles. Compare effective authority even when account names match across environments.',
+      'TSO/E provides an interactive work environment. JCL describes batch steps, inputs and outputs. Reading the file containing the job description, submitting to JES, reading an input data set at runtime and viewing spooled output are four separate decisions. A RACF installation may use JESJOBS for job operations and JESSPOOL for output. Confirm the effective identity for each stage from its records.',
+      'In Db2 check permission to read a view separately from authority to change a base table. Depending on IMS configuration, a user invoking a transaction and a program using resources in an execution region may face distinct checks. Here the business need covers running a report and reading its summary. Ask each owner to justify any additional access individually.'
     ],
-    example: 'کارشناس از TSO گزارش را درخواست می‌کند. زمان‌بند با هویت B7 ورودی را می‌خواند و خلاصه را می‌سازد. کارشناس فقط اجازهٔ خواندن خلاصه را دارد. اگر B7 به ورودی دسترسی نداشته باشد، دادن دسترسی به حساب انسانی خطای مرحلهٔ اجرا را رفع نمی‌کند و دامنهٔ مشاهدهٔ داده را بزرگ‌تر می‌کند.',
+    example: 'An analyst requests a report through TSO. The scheduler uses identity B7 to read the input and prepare a summary. The analyst can read only the summary. If B7 lacks input access, granting access to the human account leaves the runtime problem unresolved and exposes more data.',
     fixture: `# Normalized policy report, not native product syntax
 actor   layer     action    object            approved  effective
 H2      TSO       login     interactive       yes       yes
@@ -99,27 +99,27 @@ H2      Db2       update    PAY_TABLE         no        no
 H2      IMS       invoke    LOOKUP            yes       yes
 REG3    IMS       use       LOOKUP            yes       no`,
     steps: [
-      'هویت انسانی، هویت اجرای کار و هویت ناحیه را جدا کن. در هر ردیف تفاوت نیاز مصوب و اختیار مؤثر را به یکی از سه دستهٔ مطابق، اضافی یا ناکافی نسبت بده.',
-      'برای سه اختلاف، نام لایه، مسئول بررسی و شاهد پس از اصلاح را بنویس. بررسی کن رفع مشکل ورودی کار به حساب انسانی اختیار دیدن دادهٔ خام ندهد.',
-      'برای یکی از اختلاف‌ها سه برگهٔ مستقل بررسی در RACF و ACF2 و Top Secret تهیه کن. نام نوع رکورد یا قاعدهٔ مرتبط و پرسشی که از مدیر آن محیط داری را بنویس. هیچ دستور واقعی اجرا نکن.'
+      'Separate human, job execution and region identities. Classify each row by comparing approved need with effective authority. Use match, excess or missing.',
+      'For each of three discrepancies record the layer, review owner and evidence needed after the fix. Verify that fixing input access for the job keeps raw data hidden from the human account.',
+      'For one discrepancy prepare separate RACF, ACF2 and Top Secret review sheets. Identify the relevant record or rule type and one question for each administrator. Use paper records only.'
     ],
-    evidence: 'ماتریس هشت ردیفی با پنج تطابق، دو کمبود و یک دسترسی اضافی ارائه کن. یک آزمون مجاز برای اجرای صحیح و یک آزمون رد برای دیدن خروجی خام اضافه کن.',
-    transfer: 'فرض کن H2 جداگانه مجوز خواندن خلاصه در صف چاپ را دارد. برای انتقال خلاصه به مجموعه‌داده‌ای مستقل، چه مجوزی را لغو و چه مجوزی را اضافه می‌کنی؟',
-    question: 'ارسال کار موفق است ولی مرحلهٔ خواندن ورودی متوقف شده است. برای بررسی علت از کجا شروع می‌کنی؟',
-    options: ['مجوز مشاهدهٔ خروجی خام توسط کاربر را بررسی می‌کنم.', 'هویت واقعی اجرا، نام مجموعه‌داده و تصمیم مربوط به خواندن در همان مرحله را تطبیق می‌دهم.', 'موفقیت ارسال را دلیلی برای معتبر بودن همهٔ مجوزهای کار می‌گیرم.'],
+    evidence: 'Provide an eight-row matrix with five matches, two missing permissions and one excess grant. Include a successful execution test and a denial test for raw output.',
+    transfer: 'Suppose H2 has a separate right to read the spooled summary. Which permission would you revoke and which would you add if the summary moved to a dedicated data set?',
+    question: 'Submission succeeds, but the job stops while reading its input. Where should you begin?',
+    options: ['Check whether the user can view raw output.', 'Match the actual runtime identity, data set name and read decision at that step.', 'Assume submission proves all job permissions are valid.'],
     correct: 1,
-    why: 'ثبت کار در JES و خواندن ورودی در زمان اجرا دو تصمیم مستقل‌اند. هویت اجرا و منبع دقیق، مسیر بررسی را مشخص می‌کنند. هر تغییر به تطبیق با نیاز مصوب وابسته است.',
+    why: 'JES submission and reading an input at runtime are independent decisions. The execution identity and exact resource guide the investigation. Validate any change against approved need.',
     sources: ['eXplore', 'eRacf', 'eAcf', 'eTop', 'eJob', 'eDb', 'eIms']
   },
   {
-    id: 'recert', title: 'بازتأیید مجوزها و بازیابی پس از ارتقا', term: 'Access recertification & recovery',
-    objective: 'پس از خروج کارمند و ارتقای سامانه، اثبات کن تنها دسترسی‌های معتبر و گواهی‌های مورد انتظار فعال مانده‌اند.',
+    id: 'recert', title: 'Recertify access and verify recovery after an upgrade', term: 'Access recertification & recovery',
+    objective: 'After an employee leaves and a system upgrade takes place, prove that only valid grants and expected certificates remain active.',
     lesson: [
-      'در این سازمان فرضی هر مجوز به درخواست مصوب نمایندهٔ مجاز دستگاه و تأیید مالک منبع نیاز دارد. محدودهٔ اختیار نماینده، حساب، منبع، عمل، دلیل و زمان انقضا را در کنار شناسهٔ درخواست ثبت کن. هنگام بازبینی، اختیار مؤثر حاصل از مسیرهای مستقیم و گروهی را با همین مصوبه بسنج. کسی که تغییر را اعمال می‌کند نباید تنها بازبین نتیجهٔ خودش باشد.',
-      'با پایان همکاری، حساب فرد، نشست‌ها و اعتبارنامه‌های اختصاصی او را در محدودهٔ مصوب از دسترس خارج کن. مالکیت کارهای زمان‌بندی‌شده و گواهی‌های سرویس را به مسئول جدید بسپار. برای هر گواهی سرویس، وابستگی‌ها، تاریخ پایان، محل استفاده و مسئول نوسازی را فهرست کن. آزمون پس از نوسازی باید گواهی ارائه‌شده توسط هر گرهٔ سرویس را هم بررسی کند. کلید یا محتوای خصوصی در گزارش لازم نیست.',
-      'پیش از ارتقا، نسخهٔ قواعد، سازگاری روش بازیابی، نسخهٔ پشتیبان آزموده و دفتر تغییرات بعد از آن را آماده کن. در محیط جدا، آخرین وضعیت مصوب را بازسازی کن و تصمیم مؤثر هر هویت و عمل را با مرجع به‌روز بسنج. حتی اگر ارتقا به نسخهٔ قبلی برگردد، لغوهای پس از پشتیبان و نوسازی معتبر گواهی باید حفظ شوند. برای تصمیم نهایی، زمان بازیابی و اختلاف‌های باز را به بازبین مستقل ارائه کن.'
+      'This organization requires a request signed by an authorized agency representative and approval from the resource owner. Record the representative’s scope, account, resource, action, reason and expiry with the request ID. At review time, compare direct and inherited access against that approval. Assign an independent reviewer to check the work of the person who applies the change.',
+      'When employment ends, disable the individual account, sessions and personal credentials within the approved scope. Transfer scheduled jobs and service certificate ownership to a new owner. Inventory each certificate’s dependencies, expiry, deployment locations and renewal owner. After renewal verify the certificate presented by every serving node. Keep keys and private material out of the report.',
+      'Before upgrading, prepare a versioned rule set, confirm the restore procedure is compatible and have a tested backup with a log of subsequent changes. In isolation, reconstruct the latest approved state. Compare effective decisions for each identity and action with the current reference. Preserve subsequent revocations and valid certificate renewals even during rollback. Present recovery time and unresolved differences to an independent reviewer.'
     ],
-    example: 'ساعت ۸ نسخهٔ قواعد گرفته شده و ساعت ۹ مجوز فردی لغو شده است. بازیابی ساعت ۱۰ از نسخهٔ ۸ بدون دفتر تغییرات، یک اختیار اضافی برمی‌گرداند. با بازاعمال لغو و آزمون مسیر گروهی، هم حساب مستقیم و هم مسیر ارث‌برده رد می‌شوند. زمان آماده بودن سامانه را پس از تأیید این آزمون ثبت می‌کنیم.',
+    example: 'A snapshot taken at 08:00 predates a revocation at 09:00. At 10:00 a restore without the change log revives an extra grant. Replay the revocation and test the group path to confirm denial both directly and through inheritance. Record readiness only after verifying these results.',
     fixture: `# Day 20. Expiry day is exclusive. Both approvals are required.
 grant  actor  resource   agency  owner  until  snapshot@08
 G1     H1     SUMMARY    yes     yes    40     allow
@@ -132,16 +132,16 @@ G4     H4     REPORT     yes     yes    30     allow
 10:08  grants reconciled. 10:16 both nodes show C2 and review passes
 target: service ready within 15 min of restore start`,
     steps: [
-      'برای هر مجوز وضعیت جاری را تعیین کن. خروج و انقضا به لغو، تأیید ناقص به تعلیق و اعتبار کامل به حفظ منجر می‌شود. مسیر گروهی H1 را هم در آزمون بگنجان.',
-      'از نسخهٔ ساعت ۸ در یک جدول خالی شروع کن. رویدادهای بعدی را به ترتیب اعمال کن و برای هر تغییر، شناسهٔ مجوز، دلیل، وضعیت قبلی و تازه، مسئول اجرا و بازبین مستقل را ثبت کن.',
-      'شواهد دو گره را در آغاز بازیابی و ۱۶ دقیقه بعد مقایسه کن. زمان آماده شدن را از شروع بازیابی بسنج. اگر هدف محقق نشد، علت تأخیر را به‌عنوان فرض ثبت کن و برای تکرار تمرین معیار پذیرش بده.'
+      'Determine the current status of each grant. Revoke departures and expired grants, suspend incomplete approvals and retain valid grants. Include the H1 group path in your test.',
+      'Restore the 08:00 snapshot into an empty table. Apply later events in order. For each change record the grant ID, reason, previous and new status, operator and independent reviewer.',
+      'Compare both nodes at the start of recovery and 16 minutes later. Measure readiness from the start. If the target was missed, record a plausible reason for the delay and an acceptance criterion for the next rehearsal.'
     ],
-    evidence: 'دو لغو، یک تعلیق و یک حفظ ثبت کن. رد دسترسی H1 از هر دو مسیر و تطابق گواهی هر دو گره را نشان بده. زمان تأیید نهایی ۱۶ دقیقه است و یک دقیقه از هدف فراتر می‌رود.',
-    transfer: 'اگر نمایندهٔ یک دستگاه فقط مجاز به تأیید دسترسی خواندن باشد، چگونه درخواست تغییر داده را بدون از بین بردن ردپای تصمیم برای تأیید مجدد برمی‌گردانی؟',
-    question: 'پس از بازیابی، تعداد قواعد با نسخهٔ مصوب برابر است ولی لغو یک عضویت گروهی در گزارش دیده نمی‌شود. تصمیم مناسب چیست؟',
-    options: ['تطابق تعداد را برای پذیرش کافی بدان.', 'تا بازبینی فصلی بعدی همهٔ دسترسی‌ها را معتبر فرض کن.', 'پذیرش را متوقف کن، دفتر لغوها را تطبیق بده و نتیجهٔ مؤثر دسترسی را با بازبین دوم بسنج.'],
+    evidence: 'Show two revocations, one suspension and one retained grant. Verify denial for both H1 paths and matching certificates on both nodes. Final verification takes 16 minutes, one minute over target.',
+    transfer: 'An agency representative can approve reads only. How would you return a write request for fresh approval while keeping the decision trail?',
+    question: 'After recovery the rule count matches the approved version, but the report omits a group membership revocation. What should you do?',
+    options: ['Accept the recovery based on the matching count.', 'Assume all access remains valid until the next quarterly review.', 'Pause acceptance, reconcile the revocation log and verify effective access with a second reviewer.'],
     correct: 2,
-    why: 'برابری تعداد قواعد هیچ تضمینی دربارهٔ اعضای گروه یا اعتبار امروز نمی‌دهد. باید نشان دهیم هویت خارج‌شده از هیچ مسیر مرتبطی به منبع دسترسی ندارد.',
+    why: 'Equal rule counts cannot establish current membership or validity. Show that the departed identity has no remaining path to the resource.',
     sources: ['eControl', 'eCert', 'eRacf']
   }
 ];

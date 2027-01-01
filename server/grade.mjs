@@ -7,8 +7,8 @@ function equal(a,b) {
   return keys.length===Object.keys(b).length && keys.every(k=>Object.hasOwn(b,k)&&equal(a[k],b[k]));
 }
 
-export function validateExam(catalog,exam){
-  if(Object.keys(catalog).length!==40||Object.keys(exam).length!==40)throw Error('Expected 40 projects');
+export function validateExam(catalog,exam,count=40){
+  if(Object.keys(catalog).length!==count||Object.keys(exam).length!==count)throw Error('Incorrect project count');
   for(const [area,{sample}] of Object.entries(catalog)){
     const rows=exam[area];
     if(rows?.length!==20||bands.some(b=>rows.filter(([k])=>k===b).length!==4))

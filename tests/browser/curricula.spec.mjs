@@ -28,6 +28,8 @@ test('curriculum tabs use the keyboard, preserve the section and follow browser 
   await expect(active(page)).toHaveText('Technical Interviews');
   await expect(page).toHaveURL(/#interview\/practice$/);
   await page.keyboard.press('Tab');
+  await expect(page.getByRole('link',{name:/Security Engineering & Backend/})).toBeFocused();
+  await page.keyboard.press('Tab');
   await expect(page.getByLabel('Study budget')).toBeFocused();
   await page.goBack();
   await expect(active(page)).toHaveText('Principal Engineering');

@@ -11,7 +11,8 @@ const copy = value => JSON.parse(JSON.stringify(value));
 test('every published contract is portable JSON and matches its reference without mutation', () => {
   assert.deepEqual(Object.keys(drills), roles);
   for (const [id, drill] of Object.entries(drills)) {
-    assert.match(drill.title, /[آ-ی]/);
+    assert.match(drill.title, /[A-Za-z]/);
+    assert.doesNotMatch(JSON.stringify(drill), /\p{Script=Arabic}/u);
     assert.match(drill.task, /invalid/);
     assert.equal(drill.cases.length, 12);
     assert.equal(new Set(drill.cases.map(x => JSON.stringify(x.input))).size, 12);
@@ -19,7 +20,7 @@ test('every published contract is portable JSON and matches its reference withou
     assert.deepEqual(drill.sample, drill.cases[0].input);
     const original = copy(drill.cases);
     for (const {input, expected, reason} of drill.cases) {
-      assert.match(reason, /[آ-ی]/);
+      assert.match(reason, /[A-Za-z]/);
       assert.equal(typeof expected, 'string');
       assert.equal(drill.run(copy(input)), expected, id + ' ' + reason);
       assert.equal(drill.run(input), expected, id + ' ' + reason);

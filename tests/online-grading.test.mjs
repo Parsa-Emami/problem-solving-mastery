@@ -94,7 +94,7 @@ function setup(t) {
   };
   const service = createService({
     catalog:{ apples:{sample}, pears:{sample} }, exam:{apples:baskets,pears:baskets},
-    assets:{}, interpreters:{js:()=>interpreter,py:()=>interpreter}
+    assets:{}, references:{apples:{js:'pick 20',py:'pick 20'}}, interpreters:{js:()=>interpreter,py:()=>interpreter}
   });
   let now = 1_800_000_000_000;
   t.mock.method(Date,'now',() => now);
@@ -196,4 +196,21 @@ test('byte limits cover declared and streamed bodies, UTF-8 source and sample I/
   assert.deepEqual(await call('sample',{...body,input:'é'.repeat(8192)},{status:413}),{error:'size'});
   assert.deepEqual(await call('sample',{...body,code:'large'},{status:413}),{error:'size'});
   assert.deepEqual(await call('grade',{...body,code:'é'.repeat(12288)}),zero);
+});
+
+test('reference executions cannot earn credit and source unlocks only for a passed owner and project', async t => {
+  const {call}=setup(t);
+  const request={area:'apples',lang:'js'};
+  assert.deepEqual(await call('demo',{...request,input:{n:9},code:'echo'}),{output:answer(9)});
+  assert.deepEqual(await call('progress'),{attempts:[]});
+  assert.deepEqual(await call('reference',{...request,target:true},{status:403}),{error:'locked'});
+  assert.deepEqual(await call('demo',{...request,area:'pears'},{status:400}),{error:'submission'});
+  await call('grade',{...submission,code:'pick 0'});
+  await call('reference',request,{status:403});
+  await call('grade',submission);
+  assert.deepEqual(await call('reference',request),{code:submission.code});
+  await call('reference',request,{owner:'another',status:403});
+  await call('reference',{...request,area:'pears'},{status:400});
+  await call('demo',request,{owner:null,status:401});
+  await call('reference',request,{headers:{Origin:'https://elsewhere.test'},status:403});
 });
