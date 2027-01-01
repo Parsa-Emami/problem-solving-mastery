@@ -6,6 +6,8 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 root = Path(__file__).resolve().parent.parent
 paths = [
+    "docs/security-engineering-fa.md", "site/security/drills.mjs", "tests/security-drills.test.mjs",
+    "labs/security-lab/README.md", "labs/security-lab/check.mjs", "labs/security-lab/student.mjs",
     "labs/finals/Dockerfile",
     "labs/finals/README.md",
     "labs/finals/catalog.py",
@@ -125,7 +127,9 @@ paths = [
     "docs/specializations-90.md", "docs/interview-mastery-90.md",
 ]
 europe = subprocess.check_output(["node", "scripts/europe-audit.mjs", "--book"], cwd=root)
+security = subprocess.check_output(["node", "scripts/security-book.mjs"], cwd=root)
 with ZipFile(sys.stdout.buffer, "w") as kit:
+    kit.writestr(ZipInfo("SECURITY.md"), security, compress_type=ZIP_DEFLATED)
     kit.writestr(ZipInfo("EUROPE.md"), europe, compress_type=ZIP_DEFLATED)
     for name in paths:
         data = (root / name).read_bytes()

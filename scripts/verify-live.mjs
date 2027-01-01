@@ -16,7 +16,7 @@ for (let attempt=0; attempt<limit; attempt++) {
     const manifest = await response.json();
     if (manifest.revision !== revision || !/^assets\/[0-9a-f]{16}$/.test(manifest.assets)) throw Error('A previous Pages release is still cached.');
     const files = [manifest.assets+'/styles.css',manifest.assets+'/app.mjs','data/daily.json',
-      'ielts.html','challenges.html',manifest.assets+'/ielts/app.mjs',manifest.assets+'/extension/challenges.mjs'];
+      'ielts.html','challenges.html','security.html',manifest.assets+'/security/app.mjs',manifest.assets+'/security/desk.css',manifest.assets+'/ielts/app.mjs',manifest.assets+'/extension/challenges.mjs'];
     const fetched = await Promise.all(files.map(file => fetch(new URL(file,base),{signal:AbortSignal.timeout(8000)})));
     if (fetched.some(file => !file.ok)) throw Error('One or more published assets are unavailable.');
     const daily = await fetched[2].json();

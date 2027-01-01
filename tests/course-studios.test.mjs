@@ -10,9 +10,9 @@ const answer=id=>studios[id].choices[studios[id].correct];
 const numeral=value=>String(value).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
 
 test('every planner area, catalog course and cross-language practice has a durable exercise key',()=>{
-  const expected=new Set([...Object.keys(focusAreas),'academy','security','languages','ielts','nl','sv','fr','de','nb']);
+  const expected=new Set([...Object.keys(focusAreas),'academy','security','security-lab','languages','ielts','nl','sv','fr','de','nb']);
   const keys=new Set(Object.keys(studios));
-  assert.equal(keys.size,50);
+  assert.equal(keys.size,51);
   assert.deepEqual(keys,expected);
   assert.deepEqual(keys,supported);
   assert.deepEqual(keys,new Set([...courses.map(c=>c.id),'languages']));

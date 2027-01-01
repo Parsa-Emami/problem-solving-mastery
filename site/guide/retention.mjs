@@ -2,7 +2,7 @@ import {focusAreas} from '../plan-state.mjs';
 import {languages} from './tracks.mjs';
 import {addDays,isDate} from '../data/calendar.mjs';
 
-export const supported=new Set([...Object.keys(focusAreas),...Object.keys(languages),'ielts','languages','academy','security']);
+export const supported=new Set([...Object.keys(focusAreas),...Object.keys(languages),'ielts','languages','academy','security','security-lab']);
 const validDay=s=>isDate(s)&&s>='2000-01-01'&&s<'2200-01-01';
 const stamp=n=>Number.isSafeInteger(n)&&n>0&&n<8640000000000000;
 function pick(a,b,first=false){

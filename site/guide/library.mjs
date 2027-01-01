@@ -8,7 +8,7 @@ const paths={
   build:['Build a backend service','mastery-24 node backend stacklab'],
   systems:['Move into technical leadership','craft design architecture principal-90'],
   platform:['Operate a production service','network devops-60 ops cloudlab devsecops'],
-  security:['Design safer software','appsec identity supply response'],
+  security:['Design safer software','security-lab appsec identity supply response'],
   career:['Prepare for an international interview','interview-90 languages ielts']
 };
 const symbols={

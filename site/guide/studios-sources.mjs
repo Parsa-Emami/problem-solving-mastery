@@ -1,5 +1,6 @@
 // Public references, reviewed 2026-12-30. Inputs, thresholds and quizzes are local examples.
 const references={
+  alerting:['Google SRE · Precision and recall','https://sre.google/workbook/alerting-on-slos/'],
   bisect:['Python · bisect','https://docs.python.org/3/library/bisect.html'],
   heap:['Python · heapq','https://docs.python.org/3/library/heapq.html'],
   binary:['Python · struct','https://docs.python.org/3/library/struct.html'],
