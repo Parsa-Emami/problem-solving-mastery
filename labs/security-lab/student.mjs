@@ -1,3 +1,4 @@
+// Preparatory drills for the seven capstones.
 // Implement one pure, synchronous decision per role. Keep inputs unchanged.
 // Use "node labs/security-lab/check.mjs cyber --show" to read the full contract.
 export function cyber(input) {

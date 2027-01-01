@@ -1,29 +1,35 @@
-# آزمایشگاه تصمیم‌گیری امنیتی
+# Security decision drills
 
-هفت تابع جاوااسکریپت را روی داده‌های ساختگی بنویس. هر تابع یک شیء می‌گیرد و یک رشته برمی‌گرداند. ورودی را تغییر نده. برای تمرین به حساب ابری، کلید، نصب بسته یا اتصال شبکه نیاز نداری. شبیه‌ساز عملکرد محصولات واقعی را اندازه‌گیری نمی‌کند.
+Practice the seven decisions that underpin the capstone projects. Write one synchronous JavaScript function per role. Each accepts an object and returns a string. Keep the input unchanged. The drills use synthetic records and run offline, without packages, credentials, cloud accounts or vendor services.
 
-با Node.js 24 از ریشهٔ مخزن یا پوشهٔ استخراج‌شدهٔ بستهٔ تمرین شروع کن.
+Use Node.js 24 from the root of the repository or the extracted practice bundle.
 
 ~~~sh
 node labs/security-lab/check.mjs cyber --show
 node labs/security-lab/check.mjs cyber --mine
 ~~~
 
-دستور اول قرارداد، نمونه و دلیل هر پاسخ را نشان می‌دهد. اجرای دوم در نسخهٔ خام ۰ از ۱۲ می‌گیرد. تابع همان نقش را در `labs/security-lab/student.mjs` تکمیل کن و اجرای دوم را تکرار کن. نخستین اختلاف بین نتیجهٔ مورد انتظار و نتیجهٔ خودت را توضیح بده و برایش یک ورودی تازه بساز. بررسی‌کننده کد محلی خودت را اجرا می‌کند. فقط کدی را که بررسی کرده‌ای اجرا کن.
+The first command prints the contract, sample and reasoning for every public case. The second scores the untouched starter at 0/12. Implement the matching function in `labs/security-lab/student.mjs` and repeat the second command. Explain the first difference between your result and the expectation, then create a fresh input that tests the same rule. The checker executes local code. Run only code you have reviewed.
 
-| شناسه | تمرین | آزمون تازهٔ پیشنهادی |
+| Role ID | Decision | Extra test to design |
 | --- | --- | --- |
-| cyber | تحویل یا ارجاع رسید ایمیل | در ثانیهٔ ۱۲۰ فقط رأی اسکن را عوض کن و اثرش را توضیح بده. |
-| engineer | کنترل انتشار ابری | دو نسخهٔ هم‌نام در دو محیط را مدل کن و نشان بده چه شناسه‌ای در قرارداد فعلی کم است. |
-| senior | اختیار دستیار بازبینی کد | برای تغییر تازه، اعتبار تأیید نسخهٔ قبلی را بررسی کن. |
-| backend | تکرار درخواست انتقال | ترتیب دو ردیف متعارض را جابه‌جا کن و پایداری تصمیم را بسنج. |
-| central | اولویت بررسی با مدل محلی | مقایسه کن که قطع مدل و نامعلوم بودن مجوز چه تفاوتی دارند. |
-| specialist | بازبینی دسترسی مین‌فریم | دفتر مقصد را عوض کن و اثر لغو عضویت در مبدأ را بسنج. |
-| stores | تخفیف و مرجوعی دو قلم | بررسی کن که مجموع دو بازپرداخت با مبلغ خالص خرید برابر باشد. |
+| cyber | Deliver or escalate an email receipt | At second 120, change only the scan verdict and explain the effect. |
+| engineer | Gate a cloud release | Give two environments the same build number and identify the missing identifier in the contract. |
+| senior | Limit a code review assistant | Check whether approval of a previous revision covers a new change. |
+| backend | Handle transfer retries | Reverse two conflicting rows and check that the decision holds. |
+| central | Prioritize reviews with a local model | Compare model unavailability with unknown authorization. |
+| specialist | Recertify mainframe access | Change the target register and test the effect of revoked membership at the source. |
+| stores | Refund two discounted items | Verify that both refunds sum to the original net payment. |
 
-## بررسی نهایی
+## Move from a drill to a project
 
-هر نقش ۱۲ مورد عمومی دارد. پاسخ‌ها را از روی قرارداد محاسبه کن. در آزمون‌های همراه، تغییر ورودی، یک خطای منطقی برای هر نقش و چندین مبلغ مرزی نیز بررسی می‌شوند. اجرای مرجع صحت نمونه‌های همراه را می‌سنجد. امتیاز پیاده‌سازی خودت را فقط از اجرای `--mine` بگیر.
+Use the contract in the online IDE when you move to a capstone. The drills isolate a single decision. The projects process batches and define their own input shapes, precedence rules and outputs.
+
+For example, the two-item drill gives the last unit of a 101-unit coupon to the second item, yielding refunds of 540 and 359. The Stores AppSec project uses the largest fractional remainder across all items. For prices of 600 and 400 the first item has the larger fractional share, so the project pays 539 and 360. Both preserve the same 899-unit total.
+
+## Verify your work
+
+Each role has 12 public cases. Derive the result from the contract. The repository tests check input mutation, a plausible regression for each role and several boundary amounts. The reference run verifies the supplied examples. Use `--mine` to score your own implementation.
 
 ~~~sh
 node labs/security-lab/check.mjs all --mine
@@ -31,6 +37,6 @@ node labs/security-lab/check.mjs all --reference
 node --test tests/security-drills.test.mjs
 ~~~
 
-گزینهٔ `--student` هم‌ارز `--mine` است. خروجی فرایند در صورت موفقیت صفر، در صورت شکست آزمون یک و برای گزینهٔ نادرست دو است. هر دو مسیر مرورگر و خط فرمان از قراردادهای `site/security/drills.mjs` استفاده می‌کنند.
+`--student` is an alias for `--mine`. Exit codes are 0 for success, 1 for a failed test and 2 for an invalid option. The browser drills and the command line share the contracts in `site/security/drills.mjs`.
 
-در گزارش پروژه، ورودی مرزی، پاسخ پیش‌بینی‌شده، دلیل اختلاف، اصلاح انجام‌شده و نتیجهٔ اجرای دوباره را ثبت کن. این تمرین‌ها تنها یک تصمیم محلی را می‌سنجند. هم‌زمانی واقعی، مجوزهای سرویس و کیفیت عملکرد در محیط عملیاتی به آزمون‌های جدا نیاز دارند.
+Record your boundary input, prediction, mismatch, fix and retest result in the project report. These public exercises assess individual decisions. Continue to the online capstone for its separate submission and grade. Test live concurrency, service permissions and operational performance independently.

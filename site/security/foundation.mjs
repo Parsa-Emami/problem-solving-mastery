@@ -1,96 +1,126 @@
 // Readings were checked on 2027-01-01. All scenarios and thresholds are instructional.
-export const foundationSources={
-  fCsf:['NIST CSF 2.0','https://www.nist.gov/cyberframework','برای یک خدمت، مالک تصمیم و دو نتیجهٔ قابل مشاهده در توابع شناسایی و حفاظت بنویس.'],
-  fZero:['NIST SP 800-207','https://csrc.nist.gov/pubs/sp/800/207/final','نقطهٔ تصمیم دربارهٔ دسترسی را از نقطهٔ اجرای آن جدا کن.'],
-  fTls:['IETF · RFC 9525','https://www.rfc-editor.org/rfc/rfc9525.html','بخش ۶ را برای تمایز شناسهٔ مورد انتظار و هویت ارائه‌شده بخوان.'],
-  fTransport:['OWASP · Transport Layer Security','https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html','برای پایان ارتباط امن در واسط و اتصال بعدی، دو بررسی مستقل تعریف کن.'],
-  fLinux:['Linux · capabilities(7)','https://man7.org/linux/man-pages/man7/capabilities.7.html','امتیاز ویژهٔ فرایند را از دسترسی عادی مالک فایل تفکیک کن.'],
-  fSystemd:['systemd.exec','https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html','اثر User، ProtectSystem، ReadWritePaths و NoNewPrivileges را با محدودیت هر کدام یادداشت کن.'],
-  fAuth:['NIST SP 800-63B-4','https://pages.nist.gov/800-63-4/sp800-63b.html','در بخش مدیریت نشست، مهلت کلی، بی‌فعالیتی و احراز هویت مجدد را مقایسه کن.'],
-  fCookie:['OWASP · Session Management','https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html','چرخهٔ ایجاد، تعویض و ابطال نشست را روی کاغذ بکش.'],
-  fHttp:['IETF · RFC 9110','https://www.rfc-editor.org/rfc/rfc9110.html','بخش‌های ۹ و ۱۵ را برای معنای روش‌ها و پاسخ‌های HTTP بررسی کن.'],
-  fProblem:['IETF · RFC 9457','https://www.rfc-editor.org/rfc/rfc9457.html','با بخش‌های ۳ و ۵ یک پاسخ خطای ماشین‌خوان بدون جزئیات داخلی بساز.'],
-  fIso:['PostgreSQL · Transaction isolation','https://www.postgresql.org/docs/current/transaction-iso.html','رفتار UPDATE هم‌زمان و تکرار تراکنش در خطای سریال‌سازی را مقایسه کن.'],
-  fUnique:['PostgreSQL · Constraints','https://www.postgresql.org/docs/current/ddl-constraints.html','دامنهٔ کلید یکتا، مقدار تهی و قیدهای چندستونی را در مثال دفتر عملیات مشخص کن.'],
-  fQueue:['AWS · Transactional outbox','https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html','دو حالت شکست بین ثبت سفارش و انتشار رویداد را دنبال کن.'],
-  fRetry:['Amazon Builders’ Library · Timeouts, retries and backoff with jitter','https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/','اثر چند لایهٔ تلاش مجدد را با یک لایهٔ مسئول مقایسه کن.'],
-  fSlo:['Google SRE Workbook · Implementing SLOs','https://sre.google/workbook/implementing-slos/','رویداد خوب و رویداد معتبر را تعریف کن و بودجهٔ خطا را حساب کن.'],
-  fTelemetry:['OpenTelemetry · Handling sensitive data','https://opentelemetry.io/docs/security/handling-sensitive-data/','دادهٔ غیرضروری را پیش از جمع‌آوری حذف کن و مسیرهای خروجی را جداگانه بررسی کن.']
+export const foundationSources = {
+  fCsf: ['NIST CSF 2.0', 'https://www.nist.gov/cyberframework', 'Choose a service. Identify its decision owner and two observable outcomes under Identify and Protect.'],
+  fZero: ['NIST SP 800-207', 'https://csrc.nist.gov/pubs/sp/800/207/final', 'Mark where an access decision is made and where it is enforced.'],
+  fTls: ['IETF · RFC 9525', 'https://www.rfc-editor.org/rfc/rfc9525.html', 'Read Section 6 and compare the reference identifier with the identity presented by the service.'],
+  fTransport: ['OWASP · Transport Layer Security', 'https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html', 'Describe separate checks for the TLS connections on either side of a terminating proxy.'],
+  fLinux: ['Linux · capabilities(7)', 'https://man7.org/linux/man-pages/man7/capabilities.7.html', 'Identify which privileges a process gains from capabilities and which follow from ordinary file ownership.'],
+  fSystemd: ['systemd.exec', 'https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html', 'Explain how User, ProtectSystem, ReadWritePaths and NoNewPrivileges interact and what each leaves unchanged.'],
+  fAuth: ['NIST SP 800-63B-4', 'https://pages.nist.gov/800-63-4/sp800-63b.html', 'Use the session management guidance to compare overall timeouts, inactivity limits and reauthentication.'],
+  fCookie: ['OWASP · Session Management', 'https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html', 'Draw the lifecycle of a session from creation through identifier renewal and revocation.'],
+  fHttp: ['IETF · RFC 9110', 'https://www.rfc-editor.org/rfc/rfc9110.html', 'Read Sections 9 and 15 to match HTTP methods and response codes to their intended semantics.'],
+  fProblem: ['IETF · RFC 9457', 'https://www.rfc-editor.org/rfc/rfc9457.html', 'Use Sections 3 and 5 to write a machine-readable error response that protects internal details.'],
+  fIso: ['PostgreSQL · Transaction isolation', 'https://www.postgresql.org/docs/current/transaction-iso.html', 'Trace two concurrent UPDATE statements. Identify when a serialization failure requires a complete transaction retry.'],
+  fUnique: ['PostgreSQL · Constraints', 'https://www.postgresql.org/docs/current/ddl-constraints.html', 'Choose a composite unique key for the operation ledger and check how null values affect uniqueness.'],
+  fQueue: ['AWS · Transactional outbox', 'https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html', 'Trace two failures between saving an order and publishing its event.'],
+  fRetry: ['Amazon Builders’ Library · Timeouts, retries and backoff with jitter', 'https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/', 'Compare the number of attempts when every layer retries with the count when one layer owns retries.'],
+  fSlo: ['Google SRE Workbook · Implementing SLOs', 'https://sre.google/workbook/implementing-slos/', 'Define good events and eligible events, then calculate the error budget.'],
+  fTelemetry: ['OpenTelemetry · Handling sensitive data', 'https://opentelemetry.io/docs/security/handling-sensitive-data/', 'Remove unnecessary fields before collection and inspect each export destination independently.']
 };
 
-export const foundation=[
+export const foundation = [
   {
-    week:1,title:'از سفارش تا مرز اعتماد',term:'Assets & trust boundaries',
-    objective:'برای هر گام سفارش مشخص کن چه کسی دربارهٔ دسترسی به کدام داده تصمیم می‌گیرد.',
-    lesson:[
-      'با یک تعهد قابل آزمون شروع کن. مشتری باید فقط رسید متعلق به حساب خودش را ببیند. دارایی در این مثال «رسید و رابطهٔ آن با مالک» است. مالک سرویس باید هم راه خواندن رسید و هم رونوشت‌های آن در صف، گزارش و پشتیبان را بشناسد. از هر کپی بپرس چه کسی آن را می‌سازد، چه مدت می‌ماند و حذف چگونه اثبات می‌شود.',
-      'عبور از مرورگر به API یک مرز اعتماد است. عبور از سرویس همگام به مصرف‌کنندهٔ صف نیز می‌تواند مرز مستقلی باشد چون هویت اجرا عوض می‌شود. هویت فراخوان، عملی که درخواست می‌کند و دامنهٔ مجاز را در هر مرز ثبت کن. محل شبکه به‌تنهایی حق مشاهده ایجاد نمی‌کند. اگر هویت معتبر نیست، مسیر حساس باید متوقف شود و مسیر بازبینی روشن بماند.'
+    week: 1, title: 'Follow an order across trust boundaries', term: 'Assets & trust boundaries',
+    objective: 'Identify who decides which data each caller can access at every step of an order.',
+    lesson: [
+      'Start with a promise you can test. A buyer may only read receipts for their own account. Protect both the receipt and the link to its owner. Trace copies through queues, reports and backups. For each copy, record who creates it, how long it persists and how the service owner can verify deletion.',
+      'A request crosses a trust boundary when it moves from a browser to an API. A queue can introduce another boundary when the consumer runs under a different identity. Record the caller, requested action and permitted scope at each crossing. Even an internal caller must establish its identity. If verification fails, stop the sensitive operation and record enough context for review.'
     ],
-    example:'فرض کن ۴ مسیر خواندن داری. دو مسیر مالکیت را می‌سنجند، یکی برای کارشناس با شمارهٔ پرونده محدود است و از مسیر گزارش اطلاعاتی نداری. پوشش بررسی ۳ از ۴ است. مسیر چهارم را «نامعلوم» ثبت کن و پیش از فعال‌کردن خروجی گزارش، آزمون و مالک تعیین کن.',
-    fixture:`edge       actor       data                owner
+    example: 'Of four read paths, two check account ownership and a third restricts support staff to an assigned case. The reporting path has no evidence. Record review coverage as 3/4 and mark the fourth path unknown. Assign an owner and a test before enabling exports.',
+    fixture: `edge       actor       data                owner
 web→api    buyer-7     order-8             orders
 api→queue  order-svc   order-8,email       orders
 queue→BI   report-svc  daily count         analytics
 api→audit  order-svc   actor,order,reason  ?`,
-    steps:['برای چهار اتصال، فرستنده، گیرنده، کنترل و مالک پاسخ‌گو را جدولی کن. مالک ناشناخته را با فرض پر نکن.','خروجی گزارش را به شمار سفارش محدود کن. برای حذف ایمیل از این مسیر، نمونهٔ رویداد پیش و پس از تغییر بنویس.','یک درخواست متعلق به خریدار و یک درخواست متعلق به دیگری بساز. محل کنترل و اثر مورد انتظار بر گزارش را پیش‌بینی کن.'],
-    evidence:'نقشهٔ چهار اتصال، یک ابهام با مسئول پیگیری و دو تصمیم متقابل همراه با علت.',
-    transfer:'اگر صدور رسید به پیمانکار سپرده شود، حداقل دادهٔ لازم و راه لغو دسترسی او را مشخص کن.',
-    question:'مصرف‌کننده فقط شمار روزانه می‌سازد. بهترین تغییر برای مسیر گزارش چیست؟',
-    options:['ارسال همهٔ اطلاعات با دسترسی شبکهٔ داخلی','تعریف رویداد حداقلی و مجوز خواندن محدود به همان جریان','ارسال ایمیل و حذف آن هنگام نمایش'],correct:1,
-    why:'مصرف‌کنندهٔ شمارش به ایمیل نیازی ندارد. حذف در زمان نمایش همچنان یک کپی در صف باقی می‌گذارد.',sources:['fCsf','fZero']
+    steps: [
+      'Map each of the four edges to its sender, receiver, control and accountable owner. Mark missing information explicitly.',
+      'Limit the reporting output to an order count. Show the event before and after removing the email address from that flow.',
+      'Compare a buyer requesting their own receipt with another buyer requesting it. Locate the check and predict what each request contributes to the report.'
+    ],
+    evidence: 'Submit a four-edge map, one open question with a follow-up owner and two access decisions with reasons.',
+    transfer: 'A contractor takes over receipt delivery. What data does the contractor need and how would you revoke access?',
+    question: 'A reporting consumer only calculates daily totals. Which design best limits its access?',
+    options: [
+      'Send the complete order over the internal network.',
+      'Publish a minimal event and restrict the consumer to that stream.',
+      'Send the email address and hide it in the final report.'
+    ],
+    correct: 1,
+    why: 'The count requires no email address. Hiding it during rendering still leaves a copy in the queue.',
+    sources: ['fCsf', 'fZero']
   },
   {
-    week:2,title:'ردیابی درخواست در شبکه',term:'DNS, TCP & TLS',
-    objective:'از روی شواهد اتصال، اولین مرحلهٔ ناموفق را پیدا کن و آزمون برگشت سرویس را طراحی کن.',
-    lesson:[
-      'در این تمرین، HTTP روی TLS و TCP اجرا می‌شود. DNS نشانی مقصد را می‌دهد، اتصال TCP قابل‌دسترس‌بودن درگاه را نشان می‌دهد و TLS قبل از مبادلهٔ محتوای برنامه هویت سرویس را بررسی می‌کند. دریافت پاسخ HTTP شاهد عبور از مراحل قبلی در همان اتصال است. دریافت نشانی IP به‌تنهایی چنین چیزی را اثبات نمی‌کند.',
-      'نامی را که برنامه قصد اتصال به آن دارد با هویت معتبر ارائه‌شده در گواهی تطبیق بده. اعتماد به صادرکننده، بازهٔ اعتبار و انطباق نام شرط‌های جدا هستند. درگاه معکوس ممکن است اتصال جدیدی به سرویس داخلی بسازد. آزمون کاربر تا درگاه فقط نیمی از مسیر را پوشش می‌دهد. در رخداد، نتیجهٔ کنترل را حفظ کن و پیکربندی سالم را بازگردان.'
+    week: 2, title: 'Diagnose a failed connection', term: 'DNS, TCP & TLS',
+    objective: 'Find the earliest unconfirmed step in a connection trace and design a recovery test.',
+    lesson: [
+      'This exercise uses HTTP over TLS over TCP. DNS resolves a name to an address. A successful TCP connection establishes that a listener is reachable. TLS verifies the service identity before application data is exchanged. An HTTP response on this path gives evidence of the preceding steps on that connection. A DNS result alone says little about service health.',
+      'Compare the hostname the client intended to reach with the identity in the certificate. Check issuer trust, validity dates and hostname matching independently. A reverse proxy can open a separate upstream connection, so test both hops. Preserve the failed check as evidence and restore the approved configuration with verification enabled.'
     ],
-    example:'برای shop.example ورودی درگاه در ۴۰ میلی‌ثانیه پاسخ می‌دهد. در اتصال دوم، نام مورد انتظار api.example است اما تنها نام معتبر گواهی test.example است. تصمیم درست توقف اتصال دوم و اصلاح هویت یا مقصد از روی تنظیمات مصوب است. افزایش مهلت انتظار این اختلاف را رفع نمی‌کند.',
-    fixture:`hop  host             dns  tcp  chain  date  SAN                HTTP
+    example: 'The gateway for shop.example responds in 40 ms. Its upstream connection expects api.example, yet the certificate only covers test.example. Stop that connection and reconcile the target and certificate with the approved configuration. A longer timeout cannot fix the name mismatch.',
+    fixture: `hop  host             dns  tcp  chain  date  SAN                HTTP
 a    cart.example     ok   ok   ok     ok    cart.example       200
 b    stock.example    ok   ok   ok     ok    old-stock.example  -
 c    mail.example     ok   -    -      -     -                  -
 d    order.example    ok   ok   ok     ok    order.example      503
 "-" = no success recorded`,
-    steps:['برای هر ردیف، آخرین موفقیت مشاهده‌شده را مشخص کن. از نبود ثبت، دلیل قطعی خرابی نساز.','برای b و d دو مسئول متفاوت و مدرک لازم برای ارجاع بنویس.','برای b نتیجهٔ مورد انتظار پس از بازگشت تنظیمات را با نمونهٔ نام اشتباه مقایسه کن.'],
-    evidence:'چهار تشخیص مرحله‌ای با یک آزمون مثبت و یک کنترل منفی برای نام مقصد.',
-    transfer:'اگر درگاه با مقصد داخلی اتصال از پیش باز دارد، برای ارزیابی تمدید گواهی چه اتصال تازه‌ای لازم است؟',
-    question:'برای ردیف d کدام نتیجه مستقیم از داده پشتیبانی می‌شود؟',
-    options:['نام مقصد تطبیق ندارد','قطعاً پایگاه داده از کار افتاده است','پاسخ HTTP دریافت شده و علت ۵۰۳ هنوز نیاز به بررسی دارد'],correct:2,
-    why:'در همان مسیر پاسخ ثبت شده است. خود کد ۵۰۳ لایه یا وابستگی مقصر را تعیین نمی‌کند.',sources:['fTls','fTransport']
+    steps: [
+      'Mark the last confirmed success on each row. Separate missing evidence from an observed failure.',
+      'Route b and d to the appropriate owners and list the evidence each needs.',
+      'For b, describe a fresh connection after rollback and a control using an incorrect hostname. Predict both outcomes.'
+    ],
+    evidence: 'Submit four diagnoses by stage, a successful hostname test and a negative control.',
+    transfer: 'The gateway keeps a connection pool. What new connection must you establish to verify a renewed upstream certificate?',
+    question: 'Which conclusion does row d directly support?',
+    options: [
+      'Certificate name validation failed.',
+      'The database is definitely down.',
+      'The client received HTTP 503. The cause still needs investigation.'
+    ],
+    correct: 2,
+    why: 'The recorded response confirms an HTTP exchange. A 503 alone cannot identify which layer or dependency failed.',
+    sources: ['fTls', 'fTransport']
   },
   {
-    week:3,title:'حداقل دسترسی فرایند',term:'Linux service isolation',
-    objective:'دسترسی لازم برای یک کارگر محلی را از مجوزهای اضافه جدا کن و آزمون زنده‌ماندن خدمت را بنویس.',
-    lesson:[
-      'برای تحلیل فرایند در لینوکس از هویت مؤثر، گروه‌ها، مالکیت و مجوزهای فایل شروع کن. در هر مؤلفهٔ مسیر، عبور از دایرکتوری به مجوز جست‌وجو نیاز دارد. خواندن فایل و حذف نام آن در دایرکتوری دو عملیات متفاوت‌اند. ظرفیت‌های ویژهٔ فرایند، ACL و سیاست‌های اجباری می‌توانند نتیجهٔ مدل ساده را تغییر دهند.',
-      'یک کارگر تبدیل گزارش به خواندن ورودی و ساخت خروجی نیاز دارد. مسیرهای پیکربندی و باینری را خارج از محدودهٔ نوشتن نگه دار. در systemd محدود کردن فضای فایل و جلوگیری از کسب امتیاز تازه مکمل هویت اختصاصی‌اند. استثنای مسیر قابل نوشتن در فضای محدود، مجوز مالکیت عادی را اعطا نمی‌کند.'
+    week: 3, title: 'Limit a worker’s file access', term: 'Linux service isolation',
+    objective: 'Give a report worker the permissions its job requires and check that it still runs after the change.',
+    lesson: [
+      'Start with the effective user, groups, ownership and mode bits. Traversing a path requires search permission on each directory. Reading a file depends on its permissions, while removing its name depends on the parent directory. Capabilities, access control lists and mandatory policies can change the result of this simplified model.',
+      'A report worker reads input and creates output. Keep configuration and binaries outside its writable area. In systemd, combine a dedicated identity with filesystem restrictions and limits on acquiring new privileges. A writable path exception in the service sandbox still requires ordinary filesystem permission to write there.'
     ],
-    example:'هویت پردازش report و گروه آن jobs است. فایل متعلق به root:jobs با مجوز 0640 برای پردازش خواندنی است. برای جایگزینی همان فایل، دسترسی دایرکتوری را بررسی کن. اگر گروه روی والد فقط r-x دارد، ایجاد نام جدید مجاز نیست.',
-    fixture:`uid=report groups=jobs   capabilities=none
+    example: 'The report user belongs to jobs and can read a root:jobs file with mode 0640. To replace the file by creating a new directory entry, inspect the parent directory. Group permissions of r-x prevent that creation.',
+    fixture: `uid=report groups=jobs   capabilities=none
 # owner:group   mode   path
 root:jobs       0750   /in
 root:jobs       0640   /in/a
 root:jobs       0750   /out
 root:root       0644   /settings
 # ordinary Unix permissions, no ACL, no other constraints`,
-    steps:['نتیجهٔ خواندن a، تغییر settings، ایجاد out/b و حذف in/a را با بیت‌های مجوز توجیه کن.','مالکیت یا مجوز /out را فقط برای نیاز report اصلاح کن و علت محدود ماندن سایر مسیرها را بنویس.','راه‌اندازی مجدد و ایجاد خروجی را پس از تغییر سیاست روی مدل بازبینی کن. شرط بازگشت را مشخص کن.'],
-    evidence:'جدول چهار عملیات قبل و بعد از اصلاح با یک تغییر حداقلی و یک شرط برگشت.',
-    transfer:'با اضافه شدن کارگر دوم که عضو jobs است، کدام تغییر به هر دو امکان نوشتن می‌دهد و چگونه دامنه را جدا می‌کنی؟',
-    question:'با فرض‌های جدول، برای نوشتن فقط توسط کارگر کدام انتخاب مناسب‌تر است؟',
-    options:['مالکیت /out برای report و مجوز 0700','اجرای کل کارگر با هویت ریشه','تغییر مجوز فایل ورودی به 0666'],correct:0,
-    why:'در این مدل فقط مالک /out نیاز به ساخت فایل دارد. تغییر ورودی بی‌اثر است و اجرای ریشه دامنهٔ اثر را بسیار بزرگ می‌کند.',sources:['fLinux','fSystemd']
+    steps: [
+      'Use the permission bits to predict reading /in/a, editing /settings, creating /out/b and deleting /in/a.',
+      'Change ownership or permissions on /out so only report gains the required write access. Explain why the other paths stay restricted.',
+      'Trace a service restart and an output write under the updated policy. Define a condition that would trigger rollback.'
+    ],
+    evidence: 'Submit a before-and-after table for all four operations, the minimal change and a rollback condition.',
+    transfer: 'A second worker joins jobs. Which group-level change would let both workers write, and how could you keep their outputs separate?',
+    question: 'Under the stated assumptions, which change limits output creation to the report worker among ordinary users?',
+    options: [
+      'Make report the owner of /out and set mode 0700.',
+      'Run the entire worker as root.',
+      'Set the input file to mode 0666.'
+    ],
+    correct: 0,
+    why: 'Only the worker needs to create entries in /out. Changing the input file leaves the output directory unchanged, and running as root grants much broader privileges.',
+    sources: ['fLinux', 'fSystemd']
   },
   {
-    week:4,title:'ورود، نشست و لغو اختیار',term:'Authentication & sessions',
-    objective:'چرخهٔ یک نشست را روی محور زمان بساز و میان هویت معتبر و مجوز جاری تمایز بگذار.',
-    lesson:[
-      'احراز هویت، کنترل عامل ورود را بررسی می‌کند. نشست به درخواست‌های بعدی زمینهٔ هویتی می‌دهد. مجوز انجام عملیات به نقش جاری، منبع و زمینهٔ همان درخواست بستگی دارد. پس از افزایش سطح اختیار شناسهٔ نشست را عوض کن و نشست قبلی را در سمت سرور بی‌اعتبار کن. برای تغییرات حساس، تازگی احراز هویت را هم بررسی کن.',
-      'مهلت بی‌فعالیتی از آخرین فعالیت معتبر و مهلت مطلق از نقطهٔ آغاز تعریف‌شده محاسبه می‌شود. در این مدل اولین سررسید غالب است و خود لحظهٔ سررسید خارج از بازه است. ویژگی‌های Secure و HttpOnly کوکی دو محدودیت متفاوت‌اند. خروج سمت کاربر به‌تنهایی لغو سمت سرویس یا پایان نشست تمام دستگاه‌ها را ثابت نمی‌کند.'
+    week: 4, title: 'Trace session renewal and access revocation', term: 'Authentication & sessions',
+    objective: 'Build a session timeline and evaluate identity and current permissions separately.',
+    lesson: [
+      'Authentication verifies control of an authenticator. A session carries that identity into later requests. For each action, evaluate the current role, target resource and request context. Rotate the session identifier after a privilege increase and invalidate the old identifier on the server. Sensitive changes can also require recent authentication.',
+      'The idle deadline runs from the last qualifying activity. The absolute deadline runs from a defined starting point. In this exercise the earlier deadline wins and the session expires at that instant. Secure limits cookie transmission to secure connections. HttpOnly restricts script access to the cookie. Clearing one browser’s cookie gives no proof of server-side revocation on other devices.'
     ],
-    example:'نشست در دقیقهٔ ۰ ساخته شده و در دقیقهٔ ۲۷ فعال است. اگر مهلت سکون ۱۰ و سقف مطلق ۳۰ باشد و نشست تا آن لحظه زنده مانده باشد، پایان برابر کمینهٔ ۳۷ و ۳۰ یعنی ۳۰ است. هیچ درخواست دقیقهٔ ۳۰ با نشست قبلی مجاز نیست.',
-    fixture:`idle=10m  absolute=30m  [start,end)
+    example: 'A session created at minute 0 remains active through minute 27. With a 10-minute idle limit and a 30-minute absolute limit, the next deadline is the earlier of minutes 37 and 30. A request at minute 30 must authenticate again.',
+    fixture: `idle=10m  absolute=30m  [start,end)
 00 login A, role=support
 07 read using A
 12 step-up, replace A with B (same absolute deadline)
@@ -98,96 +128,146 @@ root:root       0644   /settings
 16 read ticket with B (requires support)
 17 read ticket with A
 22 check B (denied reads do not refresh idle)`,
-    steps:['با فرض شروع زمان سکون B در دقیقهٔ ۱۲، آخرین فعالیت معتبر هر شناسه را مشخص کن.','برای سه رویداد آخر، اعتبار نشست و حق خواندن را جداگانه تعیین کن.','برای خروج از همهٔ دستگاه‌ها یک شرط قابل آزمون و برای ثبت آن یک شناسهٔ غیرحساس پیشنهاد بده.'],
-    evidence:'خط زمانی با علت رد درخواست، زمان انقضای B و آزمون عدم پذیرش نشست قدیمی.',
-    transfer:'اگر مجوزها پنج دقیقه در حافظه بمانند، چگونه فاصلهٔ لغو واقعی با لغو در سامانهٔ هویت را اندازه می‌گیری؟',
-    question:'در دقیقهٔ ۱۶ با بررسی فوری نقش جاری چه می‌شود؟',
-    options:['تا پایان اعتبار B می‌توان پرونده را دید','نشست B معتبر است ولی حق خواندن پرونده لغو شده','شناسهٔ A دوباره فعال است'],correct:1,
-    why:'اعتبار زمانی نشست برای دسترسی کافی نیست. حذف نقش باید در تصمیم مربوط به منبع اعمال شود.',sources:['fAuth','fCookie']
+    steps: [
+      'Start B’s idle timer at minute 12. Mark the last qualifying activity for each identifier.',
+      'For the last three events, evaluate session validity and permission to read a ticket independently.',
+      'Specify a test for signing out on all devices and choose a non-sensitive identifier to correlate the results.'
+    ],
+    evidence: 'Submit the timeline, the reason for each denial, B’s expiry time and a test that rejects the old identifier.',
+    transfer: 'Permissions can stay cached for five minutes. How would you measure the delay between identity-system revocation and enforcement by the application?',
+    question: 'What happens at minute 16 if the application checks the current role immediately?',
+    options: [
+      'Ticket access continues until B expires.',
+      'B remains valid, but the user has lost permission to read the ticket.',
+      'A becomes active again.'
+    ],
+    correct: 1,
+    why: 'The role removal changes the authorization decision for the ticket even while B remains within its time limits.',
+    sources: ['fAuth', 'fCookie']
   },
   {
-    week:5,title:'قرارداد قابل اتکای API',term:'HTTP contracts & errors',
-    objective:'برای ایجاد سفارش، اعتبار ورودی، پاسخ موفق، تعارض و خطای قابل پیگیری را به قرارداد تست تبدیل کن.',
-    lesson:[
-      'قرارداد از مرز مسئولیت شروع می‌شود. خریدار شناسهٔ محصول و تعداد را می‌دهد. سرویس قیمت واحد را از منبع مجاز می‌گیرد و مبلغ را با واحد صحیح پول محاسبه می‌کند. نوع، دامنه، اندازهٔ بدنه و رفتار با فیلد ناشناخته را صریح بنویس. این تصمیم‌ها باید در سطح سرویس هم اجرا شوند، چون فرم تنها مصرف‌کننده نیست.',
-      'پاسخ HTTP را به نتیجهٔ کار متصل کن. ۲۰۱ برای منبع ساخته‌شده و ۲۰۲ برای درخواست پذیرفته‌شده‌ای است که ممکن است هنوز کامل نشده باشد. خطای ساختاری را از تعارض با وضعیت موجود جدا کن. در قالب Problem Details یک نوع خطای پایدار و شناسهٔ پیگیری غیرحساس بده. جزئیات داخلی را در پاسخ منتشر نکن.'
+    week: 5, title: 'Define an order API contract', term: 'HTTP contracts & errors',
+    objective: 'Turn input validation, successful creation, conflicts and traceable errors into contract tests.',
+    lesson: [
+      'For this endpoint the buyer supplies a product identifier and quantity. The service reads the trusted unit price and computes the total in integer minor units. Specify types, ranges, body size and how to handle unknown fields. Enforce the contract in the service so every client follows the same rules.',
+      'Choose the HTTP status that describes the outcome. Use 201 once a resource exists and 202 for accepted work that may still fail. Distinguish malformed input from a conflict with existing state, such as a duplicate order reference. Return a stable problem type and a non-sensitive tracking identifier in a Problem Details response. Keep internal diagnostics private.'
     ],
-    example:'در سفارش ۳ عددی با قیمت ۱۲۵ واحد خرد، مبلغ مورد انتظار ۳۷۵ است. اگر کلاینت مبلغ ۳ را هم بفرستد، طبق سیاست سخت‌گیرانهٔ مثال درخواست را با ۴۲۲ رد می‌کنیم. سیاست نادیده گرفتن فیلد اضافه هم ممکن است اما باید جداگانه مستند و آزموده شود.',
-    fixture:`POST /orders  {sku: string, qty: integer 1..5}
+    example: 'Three items at 125 cents cost 375 cents. If the client also supplies a total of 3, this strict contract rejects the unexpected field with 422. A service that ignores extra fields needs a documented policy and tests for that behavior.',
+    fixture: `POST /orders  {sku: string, qty: integer 1..5}
 catalog A=240 cents | unknown fields rejected | sync create
 R1 {"sku":"A","qty":5}
 R2 {"sku":"A","qty":"2"}
 R3 {"sku":"A","qty":1,"price":1}
 R4 {"sku":"A","qty":0}
 R5 {"sku":"A","qty":2`,
-    steps:['برای دادهٔ معتبر ۲۰۱، دادهٔ نامنطبق ۴۲۲ و JSON ناقص ۴۰۰ در نظر بگیر. قبل از اجرا پاسخ هر پنج ردیف را بنویس.','تابع تبدیل ورودی به نتیجه را بدون شبکه بنویس. برای مقدار ۱ و ۶ و نوع بولی آزمون تازه بگذار.','برای R3 بدنهٔ خطای استاندارد بساز و بررسی کن در رکوردهای ماندگار فقط سفارش‌های موفق نوشته می‌شوند.'],
-    evidence:'هشت آزمون با نتیجهٔ مورد انتظار و واقعی، مبلغ R1 و یک پاسخ خطای بدون اطلاعات داخلی.',
-    transfer:'اگر ایجاد غیرهمگام شود، قرارداد کدام نشانی را برای مشاهدهٔ وضعیت و کنترل مالکیت معرفی می‌کند؟',
-    question:'صف درخواست را گرفته ولی هنوز سفارش ایجاد نشده است. کدام پاسخ وضعیت را دقیق‌تر بیان می‌کند؟',
-    options:['۲۰۲ با راه پیگیری و وضعیت فعلی','۲۰۱ با شناسهٔ سفارش ساخته‌نشده','۵۰۰ چون کار تمام نشده است'],correct:0,
-    why:'پذیرش کار با اتمام آن متفاوت است. قرارداد باید راه مشاهدهٔ نتیجه و شکست احتمالی را روشن کند.',sources:['fHttp','fProblem']
+    steps: [
+      'Predict the response for each row. Use 201 for valid orders, 422 for schema violations and 400 for incomplete JSON.',
+      'Write a local function that maps input to a result. Add tests for quantities of 1, 6 and a Boolean.',
+      'Write a Problem Details body for R3 and check that only successful requests create durable orders.'
+    ],
+    evidence: 'Submit expected and actual outcomes for eight tests, the R1 total and an error response that keeps internal data private.',
+    transfer: 'If order creation becomes asynchronous, where can a buyer check progress and how will the service enforce ownership there?',
+    question: 'The queue accepted the request and the order has yet to be created. Which response best describes the outcome?',
+    options: [
+      '202 with the current status and a way to track progress.',
+      '201 with an identifier for the future order.',
+      '500 because processing is incomplete.'
+    ],
+    correct: 0,
+    why: 'Acceptance leaves the outcome open. A status resource lets the caller discover later success or failure.',
+    sources: ['fHttp', 'fProblem']
   },
   {
-    week:6,title:'تراکنش و اثر یکتای درخواست',term:'Concurrency & idempotency',
-    objective:'در حضور اجرای هم‌زمان و قطع پاسخ، مانع کسر دوبارهٔ موجودی شو.',
-    lesson:[
-      'خواندن موجودی و سپس نوشتن عدد محاسبه‌شده بیرون از یک کنترل هم‌زمانی می‌تواند دو فروش را از یک واحد بپذیرد. یک روش، کم کردن مشروط موجودی در همان دستور تغییر و بررسی تعداد سطرهای تغییر یافته است. این تغییر و ثبت سفارش را در یک تراکنش قرار بده. شکست تراکنش به معنای بازگرداندن تمام تغییرهای آن است.',
-      'برای درخواست‌های تکراری، کلید یکتا را با سازمان و نوع عملیات محدود کن و اجزای آن را غیرتهی بگیر. یک نسخهٔ مقایسه‌پذیر از ورودی معتبر و نتیجهٔ نهایی را همراه تغییر ثبت کن. همان کلید و همان ورودی نتیجهٔ قبلی را برمی‌گرداند. تغییر ورودی با همان کلید تعارض است. در رقابت، خواندن نتیجهٔ برنده به پایان تراکنش آن و سطح جداسازی وابسته است.'
+    week: 6, title: 'Make order retries safe under concurrency', term: 'Concurrency & idempotency',
+    objective: 'Keep inventory accurate when orders race or a response disappears after commit.',
+    lesson: [
+      'If two buyers read stock and write back their own totals independently, both can purchase the same last unit. Use a conditional update that checks available stock and decrements it in a single statement. Inspect the affected row count. Commit the change and corresponding order together so a rollback undoes the entire operation.',
+      'Scope each idempotency key to its tenant and operation. Require a non-null value for every part of the unique key. Save the normalized, validated input and final result alongside the change. A matching retry gets the original result. Reusing the key with changed input causes a conflict. When transactions race, visibility of the winner’s result depends on commit timing and isolation.'
     ],
-    example:'موجودی ۳ است. دو درخواست مستقل هر کدام ۲ واحد می‌خواهند. پس از اولین ثبت موفق، یک واحد می‌ماند. شرط موجودی دست‌کم ۲ برای درخواست دوم برقرار نیست. اگر پاسخ موفق اول گم شود، تکرار با همان کلید باید رسید پیشین را بدهد و موجودی همچنان ۱ بماند.',
-    fixture:`initial stock[A]=4, shared across tenants
+    example: 'Two independent orders each request two of the three available units. After the first commits, one remains. The second fails the stock check. If the first response disappears, a retry with the same key and input returns the existing receipt and leaves stock at one.',
+    fixture: `initial stock[A]=4, shared across tenants
 tenant  key  qty    order of arrival
 red     k1    2     commit, response lost
 red     k1    2     retry
 red     k1    1     changed request
 blue    k1    1     independent tenant
 red     k2    2     new request`,
-    steps:['برای پنج ردیف، پاسخ، رسید، موجودی پس از هر رویداد و تعداد تغییرهای واقعی را ثبت کن.','در یک پایگاه محلی، قید یکتایی چندستونی و تغییر مشروط موجودی را داخل تراکنش پیاده کن. همهٔ داده‌ها مصنوعی باشند.','دو اتصال محلی را برای آخرین واحد به رقابت بگذار. نتیجهٔ هر تراکنش را ثبت کن و در خطای سریال‌سازی کل تراکنش را با سقف تلاش محدود تکرار کن.'],
-    evidence:'پنج نتیجهٔ ترتیبی، دو اجرای هم‌زمان، مجموع فروش و دلیل اینکه هیچ رسیدی دوبار اثر نکرده است.',
-    transfer:'اگر دورهٔ نگهداری کلید یک روز و تأخیر صف دو روز باشد، چگونه از تکرار اثر پس از حذف رکورد جلوگیری می‌کنی؟',
-    question:'بعد از ردیف چهارم چه مقدار موجودی باقی است؟',
-    options:['صفر چون کلید تغییر کرده است','دو چون نام کلیدها یکی است','یک چون کلید در دامنهٔ سازمان تفسیر می‌شود'],correct:2,
-    why:'سفارش red فقط دو واحد اثر دارد. کلید هم‌نام در blue مستقل است و یک واحد دیگر کم می‌کند.',sources:['fIso','fUnique']
+    steps: [
+      'For each row, record the response, receipt, remaining stock and cumulative number of stock changes.',
+      'In a local database with synthetic data, implement the composite unique constraint and transactional stock check.',
+      'Race two local connections for the last unit. Record both results. On a serialization failure, retry the entire transaction with a fixed attempt limit.'
+    ],
+    evidence: 'Submit the five sequential outcomes, two concurrent traces, total sales and evidence that each receipt affected inventory only once.',
+    transfer: 'Keys expire after one day and queue delivery can take two. How could you prevent a late duplicate from taking effect after its record expires?',
+    question: 'How much stock remains after row four?',
+    options: [
+      'Zero, because the changed quantity counts as a new order.',
+      'Two, because both tenants use the same key string.',
+      'One, because each tenant has its own key scope.'
+    ],
+    correct: 2,
+    why: 'The first red order removes two units. Its retry and conflicting request leave stock unchanged. The independent blue order removes one more unit.',
+    sources: ['fIso', 'fUnique']
   },
   {
-    week:7,title:'صف، تکرار و فشار بار',term:'Outbox & backpressure',
-    objective:'برای شکست بین ثبت و ارسال، مسیر ترمیم طراحی کن و زمان تخلیهٔ صف را برآورد کن.',
-    lesson:[
-      'اگر ثبت سفارش و ارسال پیام دو عمل مستقل باشند، شکست میان آن‌ها می‌تواند سفارش بی‌پیام یا پیام بدون سفارش بسازد. الگوی صندوق خروجی، رکورد رویداد و سفارش را در یک تراکنش محلی ثبت می‌کند. ناشر رکوردها را می‌فرستد و وضعیت ارسال را به‌روز می‌کند. اگر بعد از ارسال متوقف شود، همان رویداد ممکن است دوباره به مصرف‌کننده برسد.',
-      'در مصرف‌کننده، شناسهٔ رویداد را با اثر محلی آن به‌صورت اتمی ثبت کن. برای اثر خارجی، قرارداد تکرارپذیری طرف مقابل یا سازوکار تطبیق لازم است. برای خطاهای گذرا تعداد تلاش‌ها را محدود کن و میان آن‌ها فاصلهٔ متغیر بگذار. صف بی‌انتها فقط تأخیر را پنهان می‌کند. سن قدیمی‌ترین پیام و ظرفیت خالص تخلیه را هم بسنج.'
+    week: 7, title: 'Recover from duplicate delivery and backlog', term: 'Outbox & backpressure',
+    objective: 'Plan recovery when publishing fails after commit and estimate how long a queue takes to drain.',
+    lesson: [
+      'Separate order writes and message sends create a failure window. One can succeed while the other fails. A transactional outbox saves the event and order in one local transaction. A publisher sends pending events and marks them sent. A crash after delivery and before that update can cause another delivery of the same event.',
+      'At the consumer, record each event ID atomically with its local effect. External effects require an idempotency agreement with the recipient or a reconciliation process. Limit retries for transient failures and add jitter to the delay. Monitor the age of the oldest message and the spare processing capacity. An unbounded queue can conceal growing delays.'
     ],
-    example:'ورود ۷۰ و پردازش ۱۰۰ پیام در ثانیه با بار ثابت، ظرفیت خالص ۳۰ می‌دهد. صف ۹۰۰تایی در ۳۰ ثانیه تخلیه می‌شود. اگر دو لایه هر کدام تا سه بار یک کار را فراخوانی کنند، در بدترین حالت ۹ تلاش به پایین‌دست می‌رسد.',
-    fixture:`commit order=40 event=E1
+    example: 'At a steady 70 arrivals and 100 completions per second, 30 messages per second of capacity remain. A backlog of 900 clears in 30 seconds. If two nested layers each make up to three attempts, a single operation can generate nine downstream attempts.',
+    fixture: `commit order=40 event=E1
 publish E1 → delivered, publisher stops before marking sent
 restart → publish E1 again
 commit order=41 event=E2
 consumer sees E1, E1, E2
 backlog=1200, incoming=90/s, processing=110/s`,
-    steps:['تعداد تحویل‌ها و اثرهای مستقل را پس از هر پیام بنویس. برای توقف مصرف‌کننده بین اثر و تأیید، یک اجرای دوم بساز.','زمان تخلیه را برای نرخ ورودی ۹۰، ۱۱۰ و ۱۲۰ محاسبه کن. هزینهٔ تلاش مجدد را در برآورد اول صفر فرض کن.','با فرض سقف صف ۱۵۰۰ و ورود ۱۲۰، زمان پرشدن را حساب کن. قاعده‌ای برای محدودکردن بار و حفظ کارهای حیاتی پیشنهاد بده.'],
-    evidence:'رد سه تحویل با دو اثر، سه حالت ظرفیت و آستانهٔ اقدام قبل از پرشدن صف.',
-    transfer:'اگر رویداد لغو قبل از ایجاد به مقصد برسد، نسخهٔ سفارش چگونه در تصمیم مصرف‌کننده استفاده می‌شود؟',
-    question:'اگر پردازش و ورود هر دو ۱۱۰ پیام در ثانیه باشند چه می‌شود؟',
-    options:['صف در حدود ۱۱ ثانیه خالی می‌شود','در مدل ثابت، عقب‌ماندگی ۱۲۰۰ باقی می‌ماند','پردازش متوقف می‌شود'],correct:1,
-    why:'تمام ظرفیت صرف جبران ورود تازه می‌شود. برای کاهش عقب‌ماندگی، ظرفیت مؤثر باید از ورود بیشتر باشد.',sources:['fQueue','fRetry']
+    steps: [
+      'Track deliveries and distinct effects after each message. Repeat with a consumer crash between committing the effect and acknowledging delivery.',
+      'Estimate drain time at 90, 110 and 120 arrivals per second, initially ignoring retry costs. State when a backlog cannot drain.',
+      'At 120 arrivals per second and a queue limit of 1,500, calculate time to capacity. Propose a load limit that protects critical work.'
+    ],
+    evidence: 'Submit a trace of three deliveries and two effects, all three capacity estimates and a trigger for intervention before the queue fills.',
+    transfer: 'A cancellation arrives before its creation event. How could the consumer use order versions to prevent a stale update?',
+    question: 'What happens when arrivals and processing both stay at 110 messages per second?',
+    options: [
+      'The queue empties in about 11 seconds.',
+      'The backlog stays at 1,200 in the steady-state model.',
+      'Processing stops.'
+    ],
+    correct: 1,
+    why: 'New arrivals use all available capacity. Reducing existing backlog requires an effective processing rate above the arrival rate.',
+    sources: ['fQueue', 'fRetry']
   },
   {
-    week:8,title:'پایش تجربهٔ کاربر بدون افشای داده',term:'SLIs, SLOs & telemetry',
-    objective:'با یک تعریف عملیاتی، بودجهٔ خطا را بسنج و ثبت رویداد را به حد لازم کاهش بده.',
-    lesson:[
-      'شاخص سطح خدمت یا SLI کسر رویدادهای خوب از رویدادهای واجد شرایط است. هدف سطح خدمت یا SLO حد مورد انتظار برای یک پنجرهٔ زمانی است. اگر خوب یعنی موفق و زیر ۳۰۰ میلی‌ثانیه، اجتماع خطاها و کندی‌ها را بشمار. یک رویداد ممکن است هر دو باشد. معیار خروج درخواست از مخرج را پیش از مشاهدهٔ نتیجه تعیین کن.',
-      'برای عیب‌یابی، روند را در سنجه‌ها، مسیر را در رد توزیع‌شده و علت محلی را در رخداد ساخت‌یافته جست‌وجو کن. شناسهٔ پیگیری رخداد و رد درخواست را به هم وصل می‌کند. برای تطبیق سنجه با آن‌ها، از مسیر و پنجرهٔ زمانی مشترک یا نمونهٔ پیوندخورده به رد استفاده کن. برچسب شناسهٔ هر سفارش روی سنجه هم هزینهٔ زیادی دارد و هم ممکن است حساس باشد. پیش از خروج داده از فرایند، فهرست فیلدهای مجاز را مشخص کن.'
+    week: 8, title: 'Measure customer experience with minimal telemetry', term: 'SLIs, SLOs & telemetry',
+    objective: 'Calculate an error budget from a precise service objective and limit the data exported for diagnosis.',
+    lesson: [
+      'A service level indicator (SLI) here measures the fraction of eligible events that are good. A service level objective (SLO) sets a target over a time window. If a good request must succeed in under 300 ms, count each request that fails or runs slowly once, including those that do both. Define eligibility before looking at results.',
+      'Use metrics to spot a trend, a distributed trace to follow the request and structured logs to investigate local causes. A correlation ID links logs and spans. Connect a metric to a trace through a shared route and time window or a linked exemplar. Per-order metric labels are expensive and can disclose identifiers. Choose permitted fields before exporting data.'
     ],
-    example:'از ۱۰هزار درخواست معتبر، ۲۴ خطا و ۱۸ کندی داریم. شش مورد مشترک‌اند. پس ۳۶ درخواست بد و ۹۹٫۶۴٪ خوب داریم. با هدف ۹۹٫۵٪ سقف ۵۰ درخواست بد است و ۱۴ مورد از بودجه باقی می‌ماند.',
-    fixture:`window=7d eligible=20000 target=99.9%
+    example: 'Among 10,000 eligible requests, 24 failed, 18 ran slowly and six did both. That gives 36 bad requests and 99.64% good. A 99.5% target allows 50 bad requests, leaving a budget of 14.',
+    fixture: `window=7d eligible=20000 target=99.9%
 errors=14 slow=11 both=4
 good = successful AND latency_ms < 300
 trace fields: route_template, duration, result, request_id,
               authorization, buyer_email, full_url`,
-    steps:['تعداد رویدادهای بد یکتا، درصد خوب، بودجه و اختلاف با سقف را حساب کن.','فهرست فیلد برای سنجه و رد درخواست را جدا کن. از دادهٔ مصنوعی برای آزمودن حذف فیلدهای اضافی پیش از خروج استفاده کن.','اگر ۱۰۰ رویداد وارد سامانهٔ پایش نشده باشند، دو سناریوی خوش‌بینانه و بدبینانه را با فرض گم شدن از مخرج هم مقایسه کن.'],
-    evidence:'محاسبهٔ بدون دوباره‌شماری، سیاست توقف تغییر، نمونهٔ خروجی کمینه و محدودهٔ عدم قطعیت.',
-    transfer:'اگر فقط خرید با موبایل کند شده باشد، دو برش جمعیتی کم‌هزینه برای بررسی بدون ثبت هویت پیشنهاد بده.',
-    question:'قبل از فرض گم شدن رویدادها، وضعیت هدف چگونه است؟',
-    options:['یک رویداد از بودجه فراتر رفته‌ایم','چهار رویداد بودجه باقی مانده است','دقیقاً به هدف رسیده‌ایم'],correct:0,
-    why:'۱۴ و ۱۱ را جمع کن و ۴ مشترک را یک بار کم کن. ۲۱ رویداد بد از سقف ۲۰ می‌گذرد. گرد کردن درصد پیش از مقایسه این اختلاف را پنهان می‌کند.',sources:['fSlo','fTelemetry']
+    steps: [
+      'Calculate distinct bad events, the good percentage, the budget and the difference from the limit.',
+      'Choose separate allowlists for metrics and traces. Use synthetic values to verify that unapproved fields disappear before export.',
+      'Suppose 100 additional eligible requests are missing from both the measurements and the denominator. Recalculate the best and worst cases.'
+    ],
+    evidence: 'Submit the calculation without double counting, a release pause rule, a minimal export sample and bounds on uncertainty.',
+    transfer: 'Only mobile checkout appears slow. Suggest two low-cardinality breakdowns that can test this observation without recording identities.',
+    question: 'What does the observed data show before considering missing events?',
+    options: [
+      'The service exceeded its budget by one event.',
+      'Four events remain in the budget.',
+      'The service met its target exactly.'
+    ],
+    correct: 0,
+    why: 'Count 14 + 11 − 4 = 21 distinct bad events. The budget allows 20. Rounding the percentage before comparing it with the target can hide the extra event.',
+    sources: ['fSlo', 'fTelemetry']
   }
 ];

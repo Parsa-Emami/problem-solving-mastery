@@ -15,7 +15,7 @@ export function merge(...snapshots){
   const out=empty();
   for(const value of snapshots){
     if(value?.course!==storageKey||!value.records||Array.isArray(value.records)||typeof value.records!=='object')
-      throw Error('فرمت پشتیبان این دوره معتبر نیست.');
+      throw Error('Invalid Security Engineering backup.');
     for(const id of keys){
       const row=value.records[id];
       if(!row)continue;

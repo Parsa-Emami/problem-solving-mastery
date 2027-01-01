@@ -24,6 +24,12 @@
 #track-controls .curriculum-pace span { display:none }
 #track-picker .curriculum-tabs { grid-template-columns:repeat(4,minmax(0,1fr)); gap:.28rem }
 #track-picker .curriculum-tabs button { text-align:left; justify-content:flex-start; padding:.6rem; line-height:1.36; font-size:.82rem; gap:.6rem }
+.security-track { display:flex; align-items:center; justify-content:space-between; gap:.35rem 1rem; flex-wrap:wrap; margin-top:.42rem; padding:.7rem .95rem; min-height:48px; border:1px solid var(--strong-line); border-radius:12px; background:var(--panel); color:var(--text); font-weight:750; font-size:.86rem; line-height:1.4 }
+.security-track span { display:flex; align-items:center; gap:.6rem }
+.security-track span::before { content:""; flex:none; width:.45rem; height:.45rem; border-radius:50%; background:var(--mint) }
+.security-track small { font-size:.78rem; font-weight:650; color:var(--mint) }
+.security-track:hover,.security-track:focus-visible { border-color:var(--mint); background:var(--field) }
+.security-track:hover span { text-decoration:underline; text-underline-offset:.2rem }
 .guide-coach { display:flex; gap:1rem 2rem; flex-wrap:wrap; align-items:center; padding:1.2rem 1.4rem; margin-top:1rem; background:linear-gradient(100deg,var(--accent-surface),var(--panel) 65%); border:1px solid var(--accent-line); border-radius:16px }
 .guide-copy { flex:1 1 22rem; min-width:0; overflow-wrap:anywhere }
 .guide-meta,.guide-kicker { font:650 .76rem/1.55 var(--mono); letter-spacing:.055em; color:var(--accent-text) }

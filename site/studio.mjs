@@ -1,10 +1,8 @@
+import {connect,hosted,server,nonce} from './role-projects/bridge.mjs';
 const $=id=>document.getElementById(id);
 const el=(name,text='',cls='')=>Object.assign(document.createElement(name),{textContent:text,className:cls});
 const n=value=>value.toLocaleString('fa-IR');
 const opt=(select,values)=>$(select).replaceChildren(...values.map(([key,title])=>new Option(title,key)));
-const hosted=document.documentElement.hasAttribute('data-hosted');
-const server='https://mastery-lab-parsaaemm.solar-ant-6095.chatgpt.site';
-const campus='https://parsa-emami.github.io';
 const params=new URLSearchParams(location.search);
 const bands={baseline:'پایه',boundary:'مرزی',conflict:'تعارض',recovery:'بازیابی',transfer:'انتقال'};
 const templates={js:'export function solve(data) {\n  // Write your solution here\n  return null;\n}\n',
@@ -22,79 +20,17 @@ const messages={
 const inform=message=>{$('status').textContent=message;};
 const warn=err=>inform(messages[err.message]||messages.unavailable);
 const code=$('code');
-let catalog,tracks,track,idx,area,lang,historyRows=[],linked=false,busy=false,popup,token;
-const pending=new Map();
+let catalog,tracks,track,idx,area,lang,historyRows=[],linked=false,busy=false;
 const read=key=>{try{return localStorage.getItem('studio.v1.'+key);}catch{return null;}};
 function save(key,value){
   try{localStorage.setItem('studio.v1.'+key,value);return true;}catch{return false;}
 }
-async function api(path,data){
-  const response=await fetch('/api/'+path,data?{
-    method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)
-  }:{cache:'no-store'});
-  const result=await response.json();
-  if(!response.ok)throw Error(result.error);
-  return result;
-}
-
-// A private top-level window keeps the login on the hosting origin. Neither code nor
-// session credentials go in links. No wildcard receivers or client-chosen endpoints.
-const nonce=params.get('bridge');
-if(hosted&&window.opener&&/^[0-9a-f-]{36}$/.test(nonce)){
-  $('bridge').hidden=false;
-  const send=payload=>window.opener?.postMessage({...payload,token:nonce},campus);
-  addEventListener('message',async event=>{
-    if(event.origin!==campus||event.source!==window.opener||event.data?.token!==nonce)return;
-    const {id,path,data}=event.data;
-    if(!['sample','grade','progress'].includes(path)||typeof id!=='string')return;
-    try{
-      const result=await api(path,path==='progress'?undefined:data);
-      send({id,result});
-      if(path==='grade')await refresh();
-    }catch(err){send({id,error:err.message});}
-  });
-  send({ready:true});
-}
-if(!hosted)addEventListener('message',event=>{
-  if(event.origin!==server||!popup||event.source!==popup||event.data?.token!==token)return;
-  const {id,ready,result,error}=event.data;
-  if(ready){
-    for(const job of pending.values())job.send();
-    return;
-  }
-  const job=pending.get(id);
-  if(job)job.settle(error,result);
+const call=connect({
+  direct:()=>$('direct').href,
+  inform:()=>inform('در پنجرهٔ خصوصی وارد حساب شو و سپس به این صفحه برگرد. پنجره را باز نگه دار.'),
+  onLinked:()=>{$('bridge').hidden=false;},
+  refresh:()=>refresh()
 });
-function call(path,data){
-  if(hosted)return api(path,data);
-  return new Promise((resolve,reject)=>{
-    const id=crypto.randomUUID();
-    const fresh=!popup||popup.closed;
-    if(fresh){
-      token=crypto.randomUUID();
-      const url=new URL($('direct').href);
-      url.searchParams.set('bridge',token);
-      popup=window.open(url.href,'_blank','popup,width=660,height=720');
-      if(!popup){reject(Error('bridge'));return;}
-      inform('در پنجرهٔ خصوصی وارد حساب شو و سپس به این صفحه برگرد. پنجره را باز نگه دار.');
-    }
-    const timer=setTimeout(()=>settle('bridge'),fresh?90000:30000);
-    function settle(error,result){
-      clearTimeout(timer);
-      pending.delete(id);
-      if(error==='bridge')popup=null;
-      if(error)reject(Error(error));else resolve(result);
-    }
-    let sent=false;
-    function send(){
-      if(sent)return;
-      sent=true;
-      popup.postMessage({id,path,data,token},server);
-    }
-    pending.set(id,{send,settle});
-    if(!fresh)send();
-  });
-}
 
 const recent=id=>historyRows.filter(a=>a.area===id);
 const latest=id=>recent(id)[0];

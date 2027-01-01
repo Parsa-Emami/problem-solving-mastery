@@ -1,10 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
-import {units,roleMap,weeks,workshops,sources,training,pathFor} from '../site/security/course.mjs';
+import {units,roleMap,weeks,workshops,sources,training,pathFor,roadmap,studyPlan,hostedIDE} from '../site/security/course.mjs';
+import {projects} from '../site/role-projects/contracts.mjs';
 import {drills} from '../site/security/drills.mjs';
 import {merge,storageKey,answerRecord,summary,nextStep} from '../site/security/state.mjs';
-import {findCourses} from '../site/guide/catalog.mjs';
+import {names} from '../site/guide/tracks.mjs';
+import {findCourses,lookup} from '../site/guide/catalog.mjs';
 
 test('all roles lead to the searchable course and their own projects, readings and drills',()=>{
   assert.deepEqual([...roleMap.keys()],Object.keys(drills));
@@ -95,10 +97,41 @@ test('independent logs retain earliest choice and latest edit across devices inc
 });
 test('offline workbook is reproducible and separates answer key from all lesson prompts',()=>{
   const book=execFileSync(process.execPath,['scripts/security-book.mjs'],{encoding:'utf8'});
-  const [tasks,key]=book.split('## پاسخ‌نامه');
+  const [tasks,key]=book.split('## Answer key');
   for(const u of units.values()){
     assert.ok(tasks.includes(u.fixture)&&tasks.includes(u.question));
     assert.ok(key.includes(u.why));
   }
-  for(const r of roleMap.values())assert.ok(tasks.includes(r.interview)&&key.includes(r.review));
+  for(const r of roleMap.values()){
+    assert.ok(tasks.includes(r.interview)&&key.includes(r.review));
+    assert.ok(tasks.includes(hostedIDE(r.id)));
+    const project=projects[r.id];
+    assert.ok(tasks.includes(project.mission)&&tasks.includes(JSON.stringify(project.expected,null,2)));
+    for(const rule of project.rules)assert.ok(tasks.includes(rule));
+  }
+  assert.doesNotMatch(book,/\p{Script=Arabic}/u);
+});
+
+test('the roadmap covers each role once and links to the corresponding hosted final',()=>{
+  assert.deepEqual(roadmap.map(step=>step.role.id),['backend','stores','engineer','cyber','specialist','central','senior']);
+  assert.deepEqual(new Set(roadmap.map(step=>step.role)),new Set(roleMap.values()));
+  for(const {role,reason} of roadmap){
+    assert.ok(reason.length>40);
+    assert.ok(role.title?.length);
+    const url=new URL(hostedIDE(role.id));
+    assert.equal(url.origin,'https://mastery-lab-parsaaemm.solar-ant-6095.chatgpt.site');
+    assert.equal(url.pathname,'/final.html');
+    assert.equal(url.search,'?final='+role.id);
+  }
+});
+
+
+test('the study plan links every core course once with a concrete completion task',()=>{
+  assert.equal(studyPlan.length,13);
+  assert.deepEqual(new Set(studyPlan.map(course=>course.id)),new Set([...Object.keys(names),'security-lab']));
+  for(const {id,goal,title,href} of studyPlan){
+    assert.equal(title,lookup.get(id).title);
+    assert.equal(href,id==='security-lab'?'#home':'./'+lookup.get(id).href);
+    assert.ok(goal.length>40);
+  }
 });

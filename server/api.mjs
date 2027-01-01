@@ -28,7 +28,7 @@ async function history(db,owner){
   return json({attempts:results.map(r=>({...r,bands:JSON.parse(r.bands),target:Boolean(r.target),passed:Boolean(r.passed)}))});
 }
 
-export function createService({assets,catalog,exam,interpreters}){
+export function createService({assets,catalog,exam,interpreters,references={}}){
   async function dispatch(req,env){
     const {origin,pathname}=new URL(req.url);
     if(req.method==='GET'&&Object.hasOwn(assets,pathname)){
@@ -38,7 +38,7 @@ export function createService({assets,catalog,exam,interpreters}){
     const owner=req.headers.get('oai-authenticated-user-id');
     if(!owner)return error(401,'signin');
     if(pathname==='/api/progress'&&req.method==='GET')return history(env.DB,owner);
-    if(!['/api/sample','/api/grade'].includes(pathname))return error(404,'missing');
+    if(!['/api/sample','/api/grade','/api/demo','/api/reference'].includes(pathname))return error(404,'missing');
     if(req.method!=='POST')return error(405,'method');
     if(req.headers.get('Origin')!==origin)return error(403,'origin');
     if(req.headers.get('Content-Type')?.split(';')[0]!=='application/json')return error(415,'format');
@@ -47,7 +47,12 @@ export function createService({assets,catalog,exam,interpreters}){
     try{
       body=await new Response(req.body.pipeThrough(limit(65536))).json();
     }catch{return error(400,'format');}
-    const {area,lang,code}=body||{};
+    const {area,lang}=body||{};
+    const demo=pathname==='/api/demo';
+    const download=pathname==='/api/reference';
+    const role=typeof area==='string'&&Object.hasOwn(references,area);
+    if((demo||download)&&!role)return error(400,'submission');
+    const code=demo||download?references[area][lang]:body?.code;
     if(typeof area!=='string'||!Object.hasOwn(catalog,area)||!['js','py'].includes(lang)||
        typeof code!=='string'||!code.trim()||code.includes('\0')||new TextEncoder().encode(code).length>24576)
       return error(400,'submission');
@@ -59,8 +64,14 @@ export function createService({assets,catalog,exam,interpreters}){
     ).bind(owner,Math.floor(created/60000)).first();
     if(quota.hits>12)return error(429,'quota');
 
+    if(download){
+      const passed=await env.DB.prepare('SELECT 1 AS ok FROM attempts WHERE owner=? AND area=? AND target=1 LIMIT 1')
+        .bind(owner,area).first();
+      if(!passed)return error(403,'locked');
+      return json({code});
+    }
     const run=await interpreters[lang]();
-    if(pathname==='/api/sample'){
+    if(demo||pathname==='/api/sample'){
       const input=Object.hasOwn(body,'input')?body.input:catalog[area].sample;
       if(new TextEncoder().encode(JSON.stringify(input)).length>16384)return error(413,'size');
       try{

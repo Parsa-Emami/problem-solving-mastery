@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#101014">
+  <title>Project studio · Mastery Lab</title>
+  <link rel="stylesheet" href="./role-projects/editor.css">
+  <script type="module" src="./role-projects/editor.mjs"></script>
+</head>
+<body>
+  <header>
+    <nav class="frame row" aria-label="Studio navigation">
+      <a class="brand" id="course" href="https://parsa-emami.github.io/problem-solving-mastery/security.html">Mastery <span>Lab</span></a>
+      <a id="brief" href="#requirements">Project brief</a>
+      <a href="./studio.html">Core studio</a>
+      <a id="direct" target="_blank" rel="noopener">Private studio ↗</a>
+    </nav>
+  </header>
+  <main class="frame">
+    <p hidden id="bridge" role="status">Linked to the course. Leave this window open and return to the original editor.</p>
+    <div class="row spread">
+      <div><p id="role" class="label"></p><h1 id="title">Project studio</h1></div>
+      <label class="stack">Choose a project<select id="project"></select></label>
+    </div>
+    <p id="mission"></p>
+    <div class="workspace">
+      <section id="requirements" aria-labelledby="spec">
+        <h2 id="spec">Implementation contract</h2>
+        <ol id="rules"></ol>
+        <details>
+          <summary>Input conventions</summary>
+          <p>Use the JSON shapes below. Identifiers use ASCII letters, digits, underscores and hyphens. Pair and triple keys are ordered tuples. Use exact, case-sensitive comparisons. Numbers and intermediate products fit signed 31-bit integers. Arrays can be empty. Preserve array order unless the rule specifies sorting.</p>
+          <p>Write a synchronous solve(data) and return a JSON value. Use built-ins only. The online Python runtime is MicroPython. Avoid printing and external imports.</p>
+        </details>
+        <details open>
+          <summary>Example input and result</summary>
+          <pre id="example"></pre>
+          <h3>Expected result</h3><pre id="expected"></pre>
+        </details>
+        <details><summary>Run the project on disk</summary>
+          <p>Download your code and open the <a id="kit" href="https://github.com/Parsa-Emami/problem-solving-mastery/tree/main/labs/role-projects">SQLite runner</a>. Run the first command from the repository root with Node 24. For the second, choose Workload and Save input first. Python submissions also require Python 3. Only run code you trust.</p>
+          <pre id="cli"></pre><p id="extension"></p>
+        </details>
+      </section>
+      <div class="stack workbench">
+        <section class="editor" aria-label="Code editor">
+          <div class="row spread">
+            <label>Language <select id="lang"><option value="js">JavaScript</option><option value="py">Python</option></select></label>
+            <div class="row"><button id="download">Save code</button><button id="reset">Reset</button></div>
+          </div>
+          <div class="file row spread"><label for="code" id="filename">Solution</label><span id="saved"></span></div>
+          <div class="source">
+            <pre id="lines" aria-hidden="true"></pre>
+            <textarea id="code" aria-describedby="keys" wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off"></textarea>
+          </div>
+          <p id="keys">Ctrl / ⌘ + Enter runs your code. Tab moves focus. Use spaces to indent.</p>
+          <div class="row">
+            <label>Run on <select id="fixture"><option value="sample">Example</option><option value="benchmark">Workload</option><option value="custom">Custom JSON</option></select></label>
+            <button id="demo">Run reference</button><button id="run" class="action">Run my code</button>
+            <button id="grade" class="primary">Submit for grading</button>
+          </div>
+          <div hidden id="custom">
+            <label class="stack">Input JSON<textarea id="input" spellcheck="false" rows="7"></textarea></label>
+          </div>
+          <p id="explain"></p>
+          <div class="row"><button id="batch">Save input</button><button id="export" hidden>Save output</button></div>
+          <p class="notice" id="status" role="status">Run the reference on the example, then implement your own solution.</p>
+          <pre id="output" hidden tabindex="0"></pre>
+          <p id="privacy">Use synthetic data. Executions require private sign-in. Source and input are sent only when you run or submit. Grades stay in your account and drafts stay in this browser.</p>
+        </section>
+        <section aria-label="Grading history">
+          <div class="row spread"><h2>Private assessment</h2><button id="sync">Load scores</button></div>
+          <p>20 hidden cases × 5 points. Pass with at least 95, all conflict and recovery checks, and no errors or inconsistent results.</p>
+          <div id="scores" class="row"></div>
+          <p id="record">No scores loaded.</p>
+          <ol id="history"></ol>
+          <div class="row">
+            <button id="reference" hidden>Download passed project reference</button>
+            <button id="next" hidden></button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

@@ -25,7 +25,8 @@ test('applied units offer original evidence tasks and misconception-specific fee
     assert.ok(strings.every(text=>text.trim().length>12&&!/[\u202a-\u202e\u2066-\u2069]/u.test(text)),name);
   }
   for(const [id,item] of entries){
-    assert.match(item.question,/؟$/,id);
+    assert.match(item.question,id==='security-lab' ? /\?$/ : /؟$/,id);
+    if(id==='security-lab') assert.doesNotMatch(JSON.stringify(item),/\p{Script=Arabic}/u,id);
     assert.equal(item.steps.length,2,id);
     assert.equal(item.evidence.length,2,id);
     assert.equal(item.choices.length,3,id);
@@ -53,6 +54,7 @@ test('capacity, latency, recovery and alert arithmetic agree with the displayed 
   assert.equal(answer('ops'),numeral(6/100*100)+'٪');
   assert.equal(answer('cloudlab'),numeral(Math.ceil(900*1.2/(3-1))));
   assert.equal(answer('security'),numeral(9/12*100)+'٪');
+  assert.ok(answer('security-lab').includes((8/10*100)+'%'));
   assert.equal(answer('patch'),numeral(92-85));
   assert.equal(answer('th200'),numeral((40-25)*4));
   const at=(h,m)=>60*h+m;

@@ -22,7 +22,7 @@ test('public editor sends source only to its linked private window and receives 
       return route.fulfill({json:result});
     }
     const name=url.pathname.slice(1)||'studio.html';
-    if(!['studio.html','studio.css','studio.mjs','practice40.json','data/workshop/studio/courses.json'].includes(name))return route.abort();
+    if(!['studio.html','studio.css','studio.mjs','role-projects/bridge.mjs','practice40.json','data/workshop/studio/courses.json'].includes(name))return route.abort();
     const file=await readFile(join('dist',assets,name),'utf8');
     const body=url.origin===grader&&name==='studio.html'?file.replace('<html ','<html data-hosted '):file;
     const contentType=name.endsWith('html')?'text/html':name.endsWith('css')?'text/css':name.endsWith('json')?'application/json':'text/javascript';

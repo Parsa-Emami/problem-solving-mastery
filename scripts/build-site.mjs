@@ -33,7 +33,7 @@ for (const [name,flags] of [['practice40.zip',[]],['practice40.json',['--catalog
 const javascript = bundle.filter(([name]) => name.endsWith('.mjs'));
 const workshop = name => name==='europe-views.mjs'||name.startsWith('workshops/')||name.startsWith('data/workshop/')||
   ['data/europe/launch.mjs','data/europe/practice.mjs'].includes(name);
-const extension = name => name.startsWith('security/') || name.startsWith('ielts/') || name.startsWith('extension/') || name === 'transfer-cases.mjs';
+const extension = name => name.startsWith('role-projects/') || name.startsWith('security/') || name.startsWith('ielts/') || name.startsWith('extension/') || name === 'transfer-cases.mjs';
 const application = javascript.filter(([name]) => !name.startsWith('guide/') && !extension(name) && !name.startsWith('data/')&&!workshop(name));
 const interview = javascript.filter(([name]) => name.startsWith('data/interview/'));
 const devops = javascript.filter(([name]) => name.startsWith('data/devops/'));
@@ -78,7 +78,7 @@ const evidence=name=>/^ielts\/(?:validation-view|evidence-writing|evidence-speak
 const evidenceSize=compressed(javascript.filter(([name])=>evidence(name)));
 if (!evidenceSize||evidenceSize>14000) throw Error('Check the optional IELTS validation page.');
 console.log('IELTS validation '+evidenceSize+' / 14000 bytes');
-for (const [group,limit] of [['security/',115000],['extension/',16000],['ielts/',165000],['transfer-cases.mjs',36000]]) {
+for (const [group,limit] of [['role-projects/',23000],['security/',115000],['extension/',16000],['ielts/',165000],['transfer-cases.mjs',36000]]) {
   const size = compressed(javascript.filter(([name]) => name.startsWith(group)&&!name.startsWith('ielts/coach-')&&name!==acoustic&&!gradingAsset(name)&&!recordedBank(name)&&!evidence(name)));
   if (!size || size > limit) throw Error(group+' exceeds its separate gzip budget.');
   console.log(group+' '+size+' / '+limit+' bytes');
