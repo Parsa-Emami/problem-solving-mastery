@@ -15,7 +15,7 @@ const source = fileURLToPath(new URL('../site/',import.meta.url));
 const dist = fileURLToPath(new URL('../dist/',import.meta.url));
 const filePaths = (await readdir(source,{recursive:true,withFileTypes:true}))
   .filter(entry => entry.isFile()).map(entry => join(entry.parentPath.slice(source.length),entry.name)).sort();
-const workspaces = ['ielts.html','challenges.html'];
+const workspaces = ['ielts.html','challenges.html','security.html'];
 const staticFiles = filePaths.filter(name => !workspaces.includes(name) && name !== 'index.html' && name !== 'data/daily.json');
 const validationIndex = Buffer.from([
   'export const capstoneGate = '+JSON.stringify(capstoneGate)+';',
@@ -33,7 +33,7 @@ for (const [name,flags] of [['practice40.zip',[]],['practice40.json',['--catalog
 const javascript = bundle.filter(([name]) => name.endsWith('.mjs'));
 const workshop = name => name==='europe-views.mjs'||name.startsWith('workshops/')||name.startsWith('data/workshop/')||
   ['data/europe/launch.mjs','data/europe/practice.mjs'].includes(name);
-const extension = name => name.startsWith('ielts/') || name.startsWith('extension/') || name === 'transfer-cases.mjs';
+const extension = name => name.startsWith('security/') || name.startsWith('ielts/') || name.startsWith('extension/') || name === 'transfer-cases.mjs';
 const application = javascript.filter(([name]) => !name.startsWith('guide/') && !extension(name) && !name.startsWith('data/')&&!workshop(name));
 const interview = javascript.filter(([name]) => name.startsWith('data/interview/'));
 const devops = javascript.filter(([name]) => name.startsWith('data/devops/'));
@@ -78,7 +78,7 @@ const evidence=name=>/^ielts\/(?:validation-view|evidence-writing|evidence-speak
 const evidenceSize=compressed(javascript.filter(([name])=>evidence(name)));
 if (!evidenceSize||evidenceSize>14000) throw Error('Check the optional IELTS validation page.');
 console.log('IELTS validation '+evidenceSize+' / 14000 bytes');
-for (const [group,limit] of [['extension/',16000],['ielts/',165000],['transfer-cases.mjs',36000]]) {
+for (const [group,limit] of [['security/',115000],['extension/',16000],['ielts/',165000],['transfer-cases.mjs',36000]]) {
   const size = compressed(javascript.filter(([name]) => name.startsWith(group)&&!name.startsWith('ielts/coach-')&&name!==acoustic&&!gradingAsset(name)&&!recordedBank(name)&&!evidence(name)));
   if (!size || size > limit) throw Error(group+' exceeds its separate gzip budget.');
   console.log(group+' '+size+' / '+limit+' bytes');
@@ -173,7 +173,7 @@ await Promise.all(bundle.map(async ([name,content]) => {
 }));
 await Promise.all([
   writeFile(join(dist,'index.html'),index),
-  ...pages.map(([name,html]) => writeFile(join(dist,name),html.replaceAll('="./extension/','="./'+prefix+'/extension/').replaceAll('="./ielts/','="./'+prefix+'/ielts/'))),
+  ...pages.map(([name,html]) => writeFile(join(dist,name),html.replaceAll('="./security/','="./'+prefix+'/security/').replaceAll('="./extension/','="./'+prefix+'/extension/').replaceAll('="./ielts/','="./'+prefix+'/ielts/'))),
   writeFile(join(dist,'offline.js'),offline),
   copyFile(join(source,'data/daily.json'),join(dist,'data/daily.json')),
   writeFile(join(dist,'release.json'),JSON.stringify({revision:process.env.MASTERY_RELEASE_SHA ?? 'local', assets:prefix})+'\n'),

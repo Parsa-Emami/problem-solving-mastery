@@ -9,9 +9,17 @@ A training lab for independent problem solving, engineering judgment and technic
 
 [**Course library**](https://parsa-emami.github.io/problem-solving-mastery/#courses) · [Languages](https://parsa-emami.github.io/problem-solving-mastery/#languages) · [IELTS coach](https://parsa-emami.github.io/problem-solving-mastery/ielts.html#coach) · [راهنمای انتخاب دوره](docs/course-library-fa.md)
 
-Browse seven subjects or search 49 entries, including programmes and their individual courses. The twelve engineering workspaces keep their previous links and records. Use **Switch course** for keyboard navigation. A [study recommendation](docs/course-coach.md) shows a next step, reason and time estimate based on this browser’s records. Follow an [applied exercise](docs/course-studios-fa.md) to predict a result, test the decision and record evidence. The main progress backup includes these checks.
+Browse seven subjects or search 50 entries, including programmes and their individual courses. The twelve engineering workspaces keep their previous links and records. Use **Switch course** for keyboard navigation. A [study recommendation](docs/course-coach.md) shows a next step, reason and time estimate based on this browser’s records. Follow an [applied exercise](docs/course-studios-fa.md) to predict a result, test the decision and record evidence. The main progress backup includes these checks.
 
 Choose a language for its own vocabulary queue, conversation and writing practice. The [IELTS tutor](docs/ielts-coach-fa.md) uses a separate record for short diagnostic checks, confidence, feedback and scheduled recall. Short checks do not count toward a band score.
+
+## Security Engineering & Backend
+
+[**Open the course**](https://parsa-emami.github.io/problem-solving-mastery/security.html) · [Choose a role](https://parsa-emami.github.io/problem-solving-mastery/security.html#roles) · [راهنمای فارسی](docs/security-engineering-fa.md) · [Coding exercises](labs/security-lab/README.md)
+
+Study 24 core weeks and eight focused workshops in Persian. Choose from seven role projects covering email operations, AWS and delivery controls, senior AppSec, backend systems, central security, mainframe access and Stores AppSec. Each lesson includes synthetic data, a worked example, a decision check and a changed requirement. Compare predictions with the browser model or implement the seven functions locally and run 84 published cases with Node.js 24.
+
+The course has its own progress export. The directory’s [entry exercise](https://parsa-emami.github.io/problem-solving-mastery/#applied/security-lab) uses the main progress backup. Save the site from the weekly planner for offline practice, or read SECURITY.md in the lab kit.
 
 ## IELTS and advanced practice
 

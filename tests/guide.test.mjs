@@ -11,15 +11,16 @@ test('directory names, groups and deep links match the workspaces and studio',as
   const studio=JSON.parse(await readFile(new URL('../site/data/workshop/studio/courses.json',import.meta.url),'utf8'));
   assert.equal(Object.keys(sections).length,7);
   assert.deepEqual(Object.fromEntries(studio.slice(0,12).map(c=>[c.id==='interview'?'interview-90':c.id,c.label])),names);
-  assert.equal(new Set(courses.map(c=>c.href)).size,49);
-  assert.equal(courses.length,49);
+  assert.equal(new Set(courses.map(c=>c.href)).size,50);
+  assert.equal(courses.length,50);
   for(const c of courses){
     assert.ok(c.scope&&c.title&&Object.hasOwn(sections,c.group),c.id);
+    if(c.id==='security-lab'){assert.equal(c.href,'./security.html');continue;}
     if(c.id==='ielts'){assert.equal(c.href,'./ielts.html');continue;}
     const {track,route}=resolveCurriculumRoute(c.href.slice(1));
     assert.equal(courseFor(track,route),c.id,c.href);
   }
-  assert.deepEqual(Object.values(securityGroups).map(keys=>keys.split(' ').length),[4,10,11]);
+  assert.deepEqual(Object.values(securityGroups).map(keys=>keys.split(' ').length),[5,10,11]);
   for(const [query,id] of [['زبان هلندی','nl'],['سوئدي','sv'],['آیلتس','ielts'],['Principal 90','principal-90'],
     ['Q1 2027','q1'],['بک‌اند','backend'],['Node.js','node'],['Security 2027','security']]){
     assert.ok(findCourses(query).some(c=>c.id===id),query);
