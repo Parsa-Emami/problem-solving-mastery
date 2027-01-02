@@ -32,6 +32,26 @@ class Ledger(unittest.TestCase):
         with self.assertRaises(sqlite3.IntegrityError):
             db.execute(seed)
 
+    def test_wal_write_conflict_and_stale_snapshot(self):
+        for delta in (7, 11):
+            with self.subTest(delta=delta):
+                result = subprocess.run(
+                    [sys.executable, str(LAB / "wal_trace.py"), "--delta", str(delta)],
+                    capture_output=True, text=True, check=True, timeout=10,
+                )
+                report = json.loads(result.stdout)
+                self.assertEqual(report.pop("sqlite"), sqlite3.sqlite_version)
+                self.assertEqual(report, {
+                    "journal_mode": "wal",
+                    "initial": 10,
+                    "during_write": 10,
+                    "competing_writer": "SQLITE_BUSY",
+                    "after_commit_same_snapshot": 10,
+                    "stale_snapshot": "SQLITE_BUSY_SNAPSHOT",
+                    "after_restart": 10 + delta,
+                    "final": 11 + delta,
+                })
+
     def test_data_bounds(self):
         result = subprocess.run([sys.executable, 'metrics.py'], cwd=LAB, check=True,
                                 text=True, capture_output=True)

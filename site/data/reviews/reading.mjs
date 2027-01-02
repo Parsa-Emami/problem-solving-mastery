@@ -1,6 +1,11 @@
 // Each entry has a type, title, source URL, edition or access note and a reading task.
 export const reviewed='2026-12-21';
 export const readings={
+  pg19:["Vendor documentation",
+    "PostgreSQL 19 · Logical replication restrictions",
+    "https://www.postgresql.org/docs/19/logical-replication-restrictions.html",
+    "Released version · Reviewed 2 January 2027",
+    "Record the publisher version, how the subscription tracks sequences, and which check proves a new ID is safe after cutover."],
   decisions:["Preprint",
     "Agarwal et al. · Tracing Decisions to Value",
     "https://arxiv.org/abs/2612.01940",

@@ -88,6 +88,19 @@ A posting is one signed amount expressed in the minor units of a single currency
 
 The local and delivery checks above cover SQLite, PostgreSQL and MySQL. The [native comparison laboratory](../engine-matrix/README.md) extends the same fixture to MariaDB and Oracle Free, including concurrent readers and lock contention. SQL Server and Db2 are separate unverified exercises that require explicit license acceptance. Record versions, configuration and execution evidence for each run. The simplified integer exercise omits conversion, tax rules, durable settlement, policy approval and the operational controls required by a financial system.
 
+### SQLite WAL snapshot and write conflict
+
+Use Python 3.11+ so the driver reports the SQLite error names. Run from a clean checkout or the extracted kit.
+
+~~~sh
+python3 labs/europe/wal_trace.py
+python3 labs/europe/wal_trace.py --delta 11
+~~~
+
+Before running, predict the balance after each transaction event. The reader sees 10 while the writer holds the lock and receives SQLITE_BUSY if it tries to write then. The same reader still sees 10 after the other connection commits. Its attempted upgrade now returns SQLITE_BUSY_SNAPSHOT. Starting over in a fresh transaction reads 17 and commits 18. With the changed delta, those last two results become 21 and 22. Keep the initial prediction, actual error names and fresh-read value. Ask a peer to choose another delta and reproduce the trace in a clean copy. Read the [SQLite isolation guide](https://sqlite.org/isolation.html).
+
+This execution exercises SQLite WAL. For MariaDB and Oracle Free, use the observed conflict and rollback recorded in the [engine matrix](../engine-matrix/README.md). For a PostgreSQL 19 logical replication promotion, independently test the first generated identity on the new writer. A caught-up ledger can still have an unsafe sequence. Check which publisher versions and tracked sequences support refresh in the [versioned PostgreSQL documentation](https://www.postgresql.org/docs/19/logical-replication-restrictions.html). Record a design prediction separately from a server run.
+
 ## 8. Laravel and Docker Compose
 
 Use the [three-day Laravel workshop](laravel/README.md) to trace Nginx, PHP-FPM, MySQL, Redis and a separate queue worker. The delivery workflow runs the same four checks under Docker.

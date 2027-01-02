@@ -1,11 +1,11 @@
-export const checked='2026-12-26';
+export const checked='2027-01-02';
 const eures=country=>['EURES · living and working','https://eures.europa.eu/living-and-working/living-and-working-conditions-europe/living-and-working-conditions-'+country+'_en'];
 export const destinations={
   se:{name:'سوئد',route:'Employee · work permit',languages:['sv'],
     focus:'در آگهی‌های Backend، Java و Platform دنبال arbetstillstånd و relocation بگرد. زبان مصاحبه، جلسات و تماس با مشتری را جدا بپرس.',
     steps:[
       'برای استخدام عادی از خارج اتحادیه و منطقهٔ اقتصادی اروپا، قرارداد امضاشده و هویت کارفرما را بررسی کن. از او دربارهٔ مراحل جذب، شروع درخواست و شرایط جمعی شغل بپرس. وضعیت اولین درخواست از خارج و استثناهای محل اقدام را در راهنمای اداره تطبیق بده.',
-      'قاعدهٔ عمومی در تاریخ بررسی، ۹۰٪ میانهٔ دستمزد هنگام درخواست، فعلاً ۳۴٬۴۷۰ کرون سوئد در ماه است. قرارداد جمعی یا عرف حرفه ممکن است بالاتر باشد. استثناهای شغلی و قواعد تمدید را جدا بررسی کن. قبل از اقدام عدد تازه را بخوان.',
+      'قاعدهٔ عمومی در تاریخ بررسی، ۹۰٪ میانهٔ دستمزد هنگام درخواست، ۳۴٬۴۷۰ کرون سوئد در ماه است. این رقم از ۱۶ ژوئن ۲۰۲۶ اعمال می‌شود و به آخرین میانهٔ منتشرشده در زمان درخواست بستگی دارد. قرارداد جمعی یا عرف حرفه ممکن است بالاتر باشد. استثناهای شغلی و قواعد تمدید را جدا بررسی کن. قبل از اقدام عدد تازه را بخوان.',
       'از شروع کار وضعیت پوشش درمان، عمر، حوادث کار و بازنشستگی شغلی را کتبی بگیر. برای اشتغال حداکثر یک سال، شرط بیمهٔ درمانی جامع یا اثبات اقدام برای آن را هم بررسی کن.',
     ],
     question:'Will your team initiate the permit process for this vacancy, confirm the applicable salary standard and specify when insurance and relocation cover begin?',
@@ -16,7 +16,7 @@ export const destinations={
     focus:'نام ثبتی شرکت استخدام‌کننده را با فهرست IND تطبیق بده. برای جست‌وجو از Java developer، backend engineer، kennismigrant و relocation استفاده کن. شرکت واسطه و طرف قرارداد را یکی فرض نکن.',
     steps:[
       'برای این مسیر، کارفرمای مورد تأیید IND درخواست می‌دهد. قرارداد در هلند، تناسب دستمزد با بازار، شرایط عمومی و شرط درآمد را بررسی کن. فهرست رسمی فقط وضعیت شرکت را نشان می‌دهد. حمایت از همین جایگاه و هزینهٔ جابه‌جایی نیازمند پاسخ جداست.',
-      'برای درخواست اول، آستانهٔ ناخالص ماهانه بدون حق تعطیلات را در تاریخ درخواست بخوان. در ۲۰۲۶ برای زیر ۳۰ سال ۴٬۳۵۷ یورو، برای ۳۰ سال به بالا ۵٬۹۴۲ و برای واجدان شرط کاهش‌یافته ۳٬۱۲۲ است. از ۱ ژانویهٔ ۲۰۲۷ ارقام اعلامی به همین ترتیب ۴٬۵۲۳، ۶٬۱۶۸ و ۳٬۲۴۱ یورو هستند. برای تعویض کارفرما یا تمدید جدول رسمی متفاوت را بررسی کن.',
+      'برای درخواست اول، آستانهٔ ناخالص ماهانه بدون حق تعطیلات را در تاریخ درخواست بخوان. از ۱ ژانویهٔ ۲۰۲۷ رقم جاری برای زیر ۳۰ سال ۴٬۵۲۳ یورو، برای ۳۰ سال به بالا ۶٬۱۶۸ و برای واجدان معیار کاهش‌یافته ۳٬۲۴۱ یورو در ماه است. ارقام سال ۲۰۲۶ به همین ترتیب ۴٬۳۵۷، ۵٬۹۴۲ و ۳٬۱۲۲ یورو فقط برای مقایسهٔ تاریخی‌اند. برای تعویض کارفرما یا تمدید جدول رسمی متفاوت را بررسی کن.',
       'کاهش آستانه را صرفاً از روی سن یا مدرک نتیجه نگیر. با کارفرما مسیر واقعی، اجزای قابل‌احتساب حقوق، لزوم MVV، مدارک ترجمه‌شده، زمان مراجعه و تاریخ مجاز شروع را از چک‌لیست زنده مشخص کن. برای Blue Card شرایط جداگانه بخوان.',
     ],
     question:'Which legal entity will employ me and submit the application? Could you confirm the fixed monthly salary excluding holiday allowance, moving budget and temporary housing in writing?',
@@ -28,18 +28,18 @@ export const destinations={
     steps:[
       'برای استخدام مشمول مجوز از بیرون منطقهٔ اقتصادی اروپا و سوئیس و کار بیش از ۹۰ روز، کارفرما معمولاً درخواست یکپارچه را از طریق درگاه مرکزی برای مرجع محل اشتغال ثبت می‌کند. مسیر کوتاه‌مدت، معافیت‌ها و محل کار چندمنطقه‌ای را جداگانه بررسی کن.',
       'شهر محل انجام کار، دستهٔ شغل، مدرک، مدت و واحد حقوق را مشخص کن. برای فلاندر، بروکسل، والونی و جامعهٔ آلمانی‌زبان مرجع درست را باز کن. معیار یک منطقه را به دیگری منتقل نکن. مجوز کار و تصمیم اقامت را هر دو پیگیری کن.',
-      'نمونهٔ بروکسل برای نیروی بسیار ماهر در پایان ۲۰۲۶ ماهی ۳٬۷۰۳٫۴۴ یورو است. در صفحهٔ بررسی‌شده مبنای ۲۰۲۷ هنوز با قید تأیید دولت آمده است. قبل از اتکا به جدول سال جدید، وضعیت و نحوهٔ محاسبهٔ اجزای دستمزد را دوباره بررسی کن.',
+      'فلاندر جدول مستقل قابل‌اجرا از ۱ ژانویهٔ ۲۰۲۷ را منتشر کرده است. صفحهٔ بروکسل برای نیروی بسیار ماهر رقم ماهانهٔ ۳٬۷۰۳٫۴۴ یورو در پایان ۲۰۲۶ و ۴٬۰۱۵٫۴۴ یورو برای ۲۰۲۷ را نشان می‌دهد، اما مبنای ۲۰۲۷ همچنان به تأیید دولت مشروط است. از مرجع محل کار تأیید کتبی بگیر. آستانهٔ والونی یا جامعهٔ آلمانی‌زبان را جدا استعلام کن.',
     ],
     question:'Where will the work actually take place, which authority and category will handle the single permit, and what language is used in customer meetings?',
     challenge:'دفتر ثبت‌شده در بروکسل است اما موقعیت شغلی را در خنت انجام می‌دهی. آیا کافی است حقوق را با جدول بروکسل مقایسه کنی؟',
     key:'خیر. خنت در فلاندر است. محل واقعی کار و مرجع صالح را تأیید کن و مقررات همان منطقه را بخوان. در صورت چند محل، از کارفرما تعیین مرجع را بخواه.',
-    links:[['Working in Belgium','https://onestopcounter.workinginbelgium.be/en/index.html'],['Flanders','https://www.vlaanderen.be/en/working-enterprise-and-investment/working/employing-a-foreigner-in-flanders/categories/highly-skilled'],['Brussels · filing','https://economie-emploi.brussels/autorisation-travail-personnel-hautement-qualifie'],['Brussels · salary','https://economie-emploi.brussels/permis-unique-remuneration-minimum'],['Wallonia','https://emploi.wallonie.be/home/travailleurs-etrangers/permis-de-travail/vous-etes-employeur/que-devez-vous-faire/personnel-hautement-qualifie-3.html'],['Ostbelgien','https://ostbelgienlive.be/desktopdefault.aspx/tabid-3918/linkid-162/desktopdefault.aspx/tabid-269/'],['Brussels · languages','https://be.brussels/en/about-region/structure-and-organisations/community-associations-and-committees'],eures('belgium')]},
+    links:[['Working in Belgium','https://onestopcounter.workinginbelgium.be/en/index.html'],['Flanders','https://www.vlaanderen.be/en/working-enterprise-and-investment/working/employing-a-foreigner-in-flanders/categories/highly-skilled'],['Flanders · 2027 wages','https://www.vlaanderen.be/en/working-enterprise-and-investment/working/employing-a-foreigner-in-flanders/wages-and-allowances'],['Brussels · filing','https://economie-emploi.brussels/autorisation-travail-personnel-hautement-qualifie'],['Brussels · salary','https://economie-emploi.brussels/permis-unique-remuneration-minimum'],['Wallonia','https://emploi.wallonie.be/home/travailleurs-etrangers/permis-de-travail/vous-etes-employeur/que-devez-vous-faire/personnel-hautement-qualifie-3.html'],['Ostbelgien','https://ostbelgienlive.be/desktopdefault.aspx/tabid-3918/linkid-162/desktopdefault.aspx/tabid-269/'],['Brussels · languages','https://be.brussels/en/about-region/structure-and-organisations/community-associations-and-committees'],eures('belgium')]},
   no:{name:'نروژ',route:'Skilled worker · faglært',languages:['nb'],
     focus:'برای systemutvikler و backend engineer سطح مهارت مورد نیاز خود نقش، محل کار و درصد اشتغال را بخوان. پرسش دربارهٔ کمک جابه‌جایی را از الزام تأیید پیشنهاد جدا کن.',
     steps:[
       'مسیر عمومی کارفرمای نروژی به پیشنهاد مشخص از یک کارفرما، نیاز واقعی نقش به مهارت و احراز آن مهارت نیاز دارد. در درخواست شخصی از خارج، مسیر تأیید پیشنهاد به دست کارفرما و کد لازم را در UDI بررسی کن. کد را در یادداشت دوره ننویس.',
       'اصل بر کار تمام‌وقت است. UDI در راهنمای بررسی‌شده حداقل ۸۰٪ را هم می‌پذیرد. تناسب مدارک و وظایف و لزوم شناسایی صلاحیت برای حرفهٔ مشمول مقررات را جدا بسنج.',
-      'قرارداد جمعی قابل‌اعمال را در اولویت بررسی کن. در نبود آن، عرف همان شغل و محل مهم است. مبالغ راهنمای سالانه قبل از مالیات برای شغل نیازمند کارشناسی ۵۴۵٬۴۰۰ و کارشناسی ارشد ۶۲۴٬۷۰۰ کرون نروژ است. مبلغ پایین‌تر به شواهد قوی و ارزیابی مرجع نیاز دارد. برای کار پاره‌وقت محاسبه را مستقیماً تأیید کن.',
+      'قرارداد جمعی قابل‌اعمال را در اولویت بررسی کن. در نبود آن، عرف همان شغل و محل مهم است. مبالغ راهنمای سالانهٔ فعلی قبل از مالیات برای شغل نیازمند کارشناسی ۵۴۵٬۴۰۰ و کارشناسی ارشد ۶۲۴٬۷۰۰ کرون نروژ است. مبلغ پایین‌تر به شواهد قوی و ارزیابی مرجع نیاز دارد. برای کار پاره‌وقت محاسبه را مستقیماً تأیید کن.',
     ],
     question:'Can you confirm the position percentage, qualification required by the role, applicable pay agreement and who confirms the offer to UDI for an overseas application?',
     challenge:'متقاضی کارشناسی ارشد دارد اما موقعیت تمام‌وقت در شرح شغل صرفاً کارشناسی می‌خواهد. عدد کدام ردیف را ابتدا می‌خوانی؟',
