@@ -71,6 +71,10 @@ test('role screens, language models, technical routes and level exams fit 320px'
   await expect(page.locator(area+' textarea')).toHaveValue(/Verified/);
   for(const [code,title] of Object.entries({se:'سوئد',nl:'هلند',be:'بلژیک',no:'نروژ'}))await visit(page,'/jobs/'+code,title);
   await audit(page);
+  await visit(page,'/jobs/nl','هلند');
+  await expect(page.getByText(/رقم جاری.*۴٬۵۲۳/)).toBeVisible();
+  await visit(page,'/jobs/be','بلژیک');
+  await expect(page.getByText(/۴٬۰۱۵٫۴۴.*مشروط/)).toBeVisible();
   await visit(page,'/skills','Engineering');
   await visit(page,'/java','Java & Spring');
   await visit(page,'/fullstack','Full-stack project');

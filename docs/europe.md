@@ -18,6 +18,13 @@
 
 برای سه‌ماههٔ اول ۲۰۲۷، [۱۳ نوبت ساخت پروندهٔ حرفه‌ای](https://parsa-emami.github.io/problem-solving-mastery/#academy/europe/profile13) و [راهنمای جست‌وجوی کار](relocation-workshop-fa.md) دو روش تقسیم همان زمان‌اند. اگر اولویتت تمرین مهندسی است، تاریخ‌های مسیر ۱۳نوبتی را انتخاب کن. اگر دنبال فرصت‌های فعال هستی، تقویم کارگاه استخدام را دنبال کن و از همان شواهد فنی برای رزومه استفاده کن.
 
+## بازبینی مسیر کار و زبان در ۲ ژانویهٔ ۲۰۲۷
+
+- برای درخواست نخست نیروی متخصص در هلند، جدول ۲۰۲۷ از اول ژانویه جاری است. در مقایسهٔ نمونه، ۴٬۴۰۰ یورو برای فرد زیر ۳۰ سال با معیار عادی، ۱۲۳ یورو کمتر از آستانهٔ جاری است. وضعیت اسپانسر ثبتی، اقدام برای همین شغل و مسکن را جدا ثبت کن. [جدول رسمی IND](https://ind.nl/en/news/fees-and-required-amounts-for-2027-known)
+- سوئد همچنان رقم عمومی ۳۴٬۴۷۰ کرون در ماه را بر مبنای میانهٔ ۱۶ ژوئن ۲۰۲۶ نشان می‌دهد. UDI در دسته‌های کارشناسی و کارشناسی ارشد مبالغ سالانهٔ خودش را با توجه به نیاز واقعی شغل و شرایط پرداخت منتشر کرده است. [مرجع سوئد](https://www.migrationsverket.se/en/word-explanations/salary-requirements-for-a-work-permit.html) · [مرجع نروژ](https://www.udi.no/en/word-definitions/pay-and-working-conditions-in-norway/)
+- جدول فلاندر از اول ژانویه معتبر است. رقم ۴٬۰۱۵٫۴۴ یورو برای نیروی بسیار ماهر بروکسل در جدول ۲۰۲۷ آمده و مبنای آن در همان صفحه مشروط به تأیید دولت است. برای والونی راهنمای رسمی در نتایج نمایه‌شده یافت شد و مشاهدهٔ مستقیم صفحه در این بازبینی در دسترس نبود. عدد تازه‌ای برای والونی یا بخش آلمانی‌زبان ثبت نشده است. [درگاه بلژیک](https://onestopcounter.workinginbelgium.be/en/index.html) · [جدول فلاندر](https://www.vlaanderen.be/en/working-enterprise-and-investment/working/employing-a-foreigner-in-flanders/wages-and-allowances) · [جدول بروکسل](https://economie-emploi.brussels/permis-unique-remuneration-minimum)
+- در تمرین هلندی A2، ساعت را پس از شنیدن واژهٔ منطقه‌ای با پرسش مستقیم تأیید کن. نمونهٔ رسمی را در NedBox با صدای گوینده تمرین کن و ساعت را در بازآزمون عوض کن. [راهنمای زبان فلاندر](https://www.vlaanderen.be/team-taaladvies/taaladviezen/voormiddag-namiddag-middag) · [NedBox](https://www.nedbox.be/)
+
 ## What the audit established
 
 The 26 December 2026 repository snapshot contained 40 technical study areas and 1,852 primary entries including the reserved benchmarks. The inventory counts material, not demonstrated mastery. The supplementary material maps eight learning goals to practice, observable outcomes and explicit limits. No private chat transcripts, job applications or personal identifiers belong in this public repository.

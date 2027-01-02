@@ -37,6 +37,10 @@ In a private copy, remove currency from the audit grouping while retaining valid
 
 Passing this lab establishes these single-session semantics for the recorded builds. To study overlapping writers, continue with [the contention lab](../delivery/contend.php) and document lock order, isolation and observed retries separately.
 
+## Compare a SQLite restart with a server row lock
+
+Run the [two-connection WAL exercise](../europe/README.md#sqlite-wal-snapshot-and-write-conflict) and save the output next to the vendor server traces. SQLite first reports SQLITE_BUSY while the other connection writes. After that writer commits, the same reader still holds its original snapshot and receives SQLITE_BUSY_SNAPSHOT on promotion to a writer. Release the snapshot and reread before deciding on a write. In the MariaDB and Oracle cases below, compare the conflict issued by a locking read and the EUR observation after rollback. These traces use different statements and transaction end conditions. Describe each result using its actual command and version.
+
 ## Observe two concurrent sessions
 
 After verifying the ledger, the MariaDB and Oracle Free jobs hold a write open in session A. Session A sees its change to SEK. An independent session tries to lock the same row with `FOR UPDATE NOWAIT`. The synchronization point is a real lock failure, never a fixed wait. A plain reader must still see EUR. Once A rolls back, another locking read must return EUR. The experiment has bounded client and synchronization timeouts. The [MariaDB NOWAIT syntax](https://mariadb.com/docs/server/reference/sql-statements/transactions/wait-and-nowait) and [Oracle lock error](https://docs.oracle.com/error-help/db/ora-00054/) explain what to expect.

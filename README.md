@@ -91,7 +91,7 @@ Each of the 40 study areas has project lessons with written output checks. The 3
 
 [Choose a course](https://parsa-emami.github.io/problem-solving-mastery/#academy/practice) · [Start with a lost acknowledgement](https://parsa-emami.github.io/problem-solving-mastery/#academy/course/craft/1) · [Five study routes](https://parsa-emami.github.io/problem-solving-mastery/#academy/roadmap) · [Study guide and time estimates](docs/academy.md) · [Run the labs](labs/academy/README.md)
 
-Build a reliable booking flow, diagnose a missing receipt, decide whether to promote a release and defend your recovery plan. The Academy adds **17 English courses, 439 lessons, 145 sources and books in the shared library and 109 independent self-reviews**. Each lesson combines a worked idea, an assignment, a changed assumption, a reasoning check and a private evidence record. Choose any course in Weekly planner. The offline kit includes all 102 model checks and two integrated drills.
+Build a reliable booking flow, diagnose a missing receipt, decide whether to promote a release and defend your recovery plan. The Academy adds **17 English courses, 439 lessons, 146 sources and books in the shared library and 109 independent self-reviews**. Each lesson combines a worked idea, an assignment, a changed assumption, a reasoning check and a private evidence record. Choose any course in Weekly planner. The offline kit includes all 102 model checks and two integrated drills.
 
 | Course | Path | Lessons | Project outcome |
 | --- | --- | ---: | --- |

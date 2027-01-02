@@ -18,7 +18,7 @@ export const projects={
   migration:{
     title:'Move a live ledger without losing history',
     keys:['design','archlab','backend','node','web300'],
-    problem:'A tenant moves to a new writer. Corrections can arrive late, the old reader supports fewer types and the rollback window is closing. A matching row count will not detect a missing event replaced by a duplicate.',
+    problem:'A tenant moves to a new writer. Corrections can arrive late, the old reader supports fewer types and the rollback window is closing. Matching row counts can conceal a missing event replaced by a duplicate. After logical replication, matching rows can also coexist with an unsafe next identity on the new writer.',
     delivery:'Deliver a local ledger, an ordered replay trace and a cutover record. Bound buffered work. Interrupt the relay after commit, resume it, then demonstrate that a late adjustment cannot result in two refunds.',
     contract:'Input [checkpoint,target,supportedTypes,rows]. Each row [sequence,type] is a delivered event. Replays always keep their type. Consider only checkpoint < sequence <= target. Return [largest contiguous received sequence,missing sequences,received sequences with unsupported types,cutover allowed bit]. Both lists are sorted and unique. Require complete receipt and compatibility. Sequence span at most 50.',
     tests:[
@@ -27,7 +27,7 @@ export const projects={
       [[10,12,[2],[[10,1],[12,3],[11,2],[12,3]]],[12,[],[12],0],'A complete prefix does not guarantee rollback compatibility.'],
       [[8,8,[],[]],[8,[],[],1],'An empty interval is already covered.'],
     ],
-    extension:'Inject two different types for the same sequence. Reject inconsistent history explicitly. Compare the change with the original input contract and add a migration rollback rehearsal.'
+    extension:'Keep the replay check and writer readiness separate. With replicated IDs 1–50 and a subscriber next ID of 43, hold cutover even if the output bit is 1. Prepare the sequence and demonstrate a new unique ID under the agreed writer fence. Change the publisher to PostgreSQL 18 and describe a manual sequence preparation path. Record the commands, a clean rerun and a peer observation.'
   },
   product:{
     title:'Deliver one accessible receipt',

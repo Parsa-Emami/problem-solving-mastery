@@ -38,11 +38,12 @@ export const languages={
 export const flemish=[
   ['Pre-A1','Goeiedag, mag ik uw naam?','در باجه با u شروع کن. یک سلام محاوره‌ای و سپس شکل نوشتاری رسمی Goedendag را امتحان کن.'],
   ['A1','Kan ik met mijn bankkaart betalen?','در بلژیک bankkaart و در هلند bankpas یا pinpas را تشخیص بده. درخواست یکسان را با دو گوینده تمرین کن.'],
-  ['A2','Kan het in de voormiddag? Bedoelt u om tien uur?','voormiddag در بلژیک معمولاً اواخر صبح و در هلند اغلب اوایل بعدازظهر است. به جای حدس، ساعت دقیق بپرس.'],
+  ['A2','Kan het in de voormiddag? Bedoelt u om tien uur?','در کاربرد رایج بلژیکی حدود ۹ تا ۱۲ و در کاربرد هلندی حدود ۱۲ تا ۱۴ است. یک هم‌تمرین زمان را نامشخص بخواند. بپرس «Hoe laat precies?» و فقط پس از پاسخ، ساعت را بازگو کن. کلید نمونهٔ بالا «Om tien uur» است. بار دوم «Om één uur ’s middags» را بشنو و ساعت ۱۳ را ثبت کن.'],
   ['B1','Ik bel u straks terug. Op welk gsm-nummer kan ik u bereiken?','در مکالمهٔ فلاندری gsm را تشخیص بده و با mobiel بازگو کن. بعد یک پیام رسمی با زمان مشخص بنویس.'],
   ['B2','U stelde een proefperiode voor. Welke criteria bepalen of we doorgaan?','یک گزارش NedBox را برای همکار هلندی بازگو کن. سه تفاوت در تلفظ و انتخاب واژه را با شاهد زمانی ثبت کن و به نقد او پاسخ بده. در نوشتار از استاندارد استفاده کن.'],
 ];
 export const method=[
+  ['Vlaanderen · voormiddag / namiddag','https://www.vlaanderen.be/team-taaladvies/taaladviezen/voormiddag-namiddag-middag'],
   ['CEFR · Companion Volume','https://rm.coe.int/common-european-frameworkof-reference-for-languages-learning-teaching/16809ea0d4'],
   ['Kim & Webb · Spaced practice','https://onlinelibrary.wiley.com/doi/abs/10.1111/lang.12479'],
   ['Lyster & Saito · Oral feedback','https://www.cambridge.org/core/journals/studies-in-second-language-acquisition/article/abs/oral-feedback-in-classroom-sla/4999EE1C8379B2BF026B148EAF373CA1'],

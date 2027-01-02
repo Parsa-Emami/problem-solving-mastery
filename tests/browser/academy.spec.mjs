@@ -33,7 +33,7 @@ test('Academy phone catalog, project routes, editable models and every course ou
   await page.getByRole('link',{name:'Roadmap',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Academy study routes'})).toBeVisible();
   await page.locator('#specialization-roadmap summary').last().click();
-  await expect(page.locator('#specialization-roadmap details').last().locator('a')).toHaveCount(145);
+  await expect(page.locator('#specialization-roadmap details').last().locator('a')).toHaveCount(146);
   await audit(page);
   for(const c of courses){
     await page.goto('/'+c.href);

@@ -64,12 +64,14 @@ with zipfile.ZipFile(sys.argv[1]) as archive:
     assert {'labs/europe/.dockerignore','labs/europe/Booking.java','labs/europe/metrics.py','labs/europe/metrics.ipynb','labs/europe/compose.yaml','labs/europe/README.md',
             'labs/europe/lab.py','labs/europe/student.py','labs/europe/serve.py',
             'labs/europe/Dockerfile','tests/test_europe.py','docs/europe.md'} <= set(archive.namelist())
-    for path in ['labs/europe/lab.py','labs/europe/windows.py']:
+    for path in ['labs/europe/lab.py','labs/europe/windows.py','labs/europe/wal_trace.py']:
         archive.extract(path, sys.argv[2])
     workbook = archive.read('EUROPE.md').decode()
     assert workbook.count("### شروع ۱۲ روزه") == 5 and workbook.count("**مکالمه**") == 120
     assert "Professional evidence · Q1 2027" in workbook and "26–31 Mar · Independent review" in workbook
     assert "Turn a rounding complaint into a regression test" in workbook
+    assert "SQLITE_BUSY_SNAPSHOT" in workbook and "۴٬۰۱۵٫۴۴" in workbook
+    assert "به تأیید دولت مشروط" in workbook and "۴٬۵۲۳" in workbook
     import posixpath, re
     for doc in ("docs/principal-90.md","docs/decision-studio-fa.md","docs/docker-practicum-fa.md",
                 "docs/relocation-workshop-fa.md","docs/europe.md","labs/engine-matrix/README.md",
@@ -198,6 +200,9 @@ with zipfile.ZipFile(sys.argv[1]) as archive:
     execFileSync('python3',['labs/engine-matrix/test_runner.py'],offline);
     assert.match(execFileSync('python3',['labs/europe/lab.py','--reference'],offline),/ledger verified/);
     assert.match(execFileSync('python3',['labs/europe/windows.py'],offline),/2186 input cases verified/);
+    const snapshot=JSON.parse(execFileSync('python3',['labs/europe/wal_trace.py','--delta','11'],offline));
+    assert.equal(snapshot.stale_snapshot,'SQLITE_BUSY_SNAPSHOT');
+    assert.equal(snapshot.final,22);
     const replay = execFileSync(process.execPath,['labs/appsec/check.mjs','all','--reference'],{
       cwd:join(scratch,'offline'),encoding:'utf8',
     });

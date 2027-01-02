@@ -16,7 +16,7 @@ import {reference} from '../labs/reviews/reference.mjs';
 
 test('40 distinct review assignments, worked examples and follow-ups map to eight rotating projects',()=>{
   const report=reviewAudit('2026-12-26');
-  assert.deepEqual(report.totals,{areas:40,projects:8,cases:33,readings:34,books:8});
+  assert.deepEqual(report.totals,{areas:40,projects:8,cases:33,readings:35,books:8});
   assert.equal(report.deeperReview,'strategy');
   assert.deepEqual(Array.from({length:8},(_,n)=>reviewAudit(addDays('2026-12-26',n*7)).priorityAreas).flat().sort(),Object.keys(briefs).sort());
   const guide=readFileSync('docs/professional-reviews.md','utf8');

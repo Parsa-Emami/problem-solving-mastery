@@ -16,7 +16,7 @@ Passing one output check, completing a lesson and defending an implementation ar
 
 ## Beyond the transfer check
 
-Use [Professional reviews](https://parsa-emami.github.io/problem-solving-mastery/#academy/review) for an applied assignment in any of the 40 areas. Pick a project that connects five decisions, run the [starter code](../labs/reviews/README.md) and ask for an independent reproduction. Keep a separate 30-day observation. The [field guide](professional-reviews.md) links every area, eight books, role expectations and current technical examples. The shared reading list combines 111 course sources with 34 annotated review sources. A full book purchase is optional.
+Use [Professional reviews](https://parsa-emami.github.io/problem-solving-mastery/#academy/review) for an applied assignment in any of the 40 areas. Pick a project that connects five decisions, run the [starter code](../labs/reviews/README.md) and ask for an independent reproduction. Keep a separate 30-day observation. The [field guide](professional-reviews.md) links every area, eight books, role expectations and current technical examples. The shared reading list combines 111 course sources with 35 annotated review sources. A full book purchase is optional.
 
 ## Choose a starting point
 
